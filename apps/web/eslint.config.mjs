@@ -23,6 +23,8 @@ const eslintConfig = defineConfig([
     'out/**',
     'build/**',
     'next-env.d.ts',
+    // The journeys create and delete it while this runs.
+    'test-results/**',
   ]),
 ]);
 

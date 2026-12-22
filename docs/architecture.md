@@ -193,7 +193,7 @@ La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el ch
 | Que el cliente vea algo interno | Un acceso propio, que solo devuelve piezas visibles y comentarios compartidos |
 | Adivinar un enlace de cliente | Firma larga, límite de intentos y páginas fuera de buscadores |
 | Enlace reenviado | Advertencia al copiar, vencimiento y anulación inmediata |
-| Robo de sesión | Cookies que el código de la página no puede leer, solo por conexión segura |
+| Robo de sesión | Cookies que el código de la página no puede leer, solo por conexión segura. La web pone la sesión al pasar cada petición a la API |
 | Archivos con contenido peligroso | Lista de tipos permitidos, revisión del tipo real, y se sirven desde otro dominio. Un SVG nunca se inserta como código |
 | Instrucciones escondidas en un brief | La IA trata el contenido como datos. Solo propone: crear piezas o reemplazar texto necesita un clic de la persona |
 | Avisos falsos de Stripe | Se comprueba la firma, se descartan los repetidos y se pregunta a Stripe el estado actual. Solo se aceptan claves de prueba |

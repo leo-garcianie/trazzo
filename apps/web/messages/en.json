@@ -11,7 +11,17 @@
     "intro": "Your projects are right where you left them.",
     "google": "Continue with Google",
     "demo": "Try the demo without an account",
-    "motto": "From the first stroke to delivery, all in one place."
+    "pending": "One moment…",
+    "motto": "From the first stroke to delivery, all in one place.",
+    "errors": {
+      "busy": "Too many demos were opened from your network. Try again in an hour.",
+      "failed": "We could not let you in. Try again."
+    }
+  },
+  "workspace": {
+    "hello": "Hello, {name}",
+    "leave": "Log out",
+    "loading": "Loading…"
   },
   "notFound": {
     "title": "This page does not exist",

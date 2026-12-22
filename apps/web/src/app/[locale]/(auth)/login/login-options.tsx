@@ -1,0 +1,55 @@
+'use client';
+
+import type { Locale } from '@trazzo/contracts';
+import { useLocale, useTranslations } from 'next-intl';
+import { useActionState } from 'react';
+import { Button } from '@/components/button/button';
+import { Icon } from '@/components/icon/icon';
+import type { EnterError } from '@/server/actions';
+import styles from './page.module.css';
+
+export function LoginOptions({
+  enter,
+}: {
+  enter: (last: EnterError | null, form: FormData) => Promise<EnterError>;
+}) {
+  const t = useTranslations('login');
+  const locale: Locale = useLocale();
+  const [error, action, pending] = useActionState(enter, null);
+  return (
+    <form action={action} className={styles.options}>
+      {error && !pending && (
+        <p role="alert" className={styles.error}>
+          {t(`errors.${error}`)}
+        </p>
+      )}
+      <input type="hidden" name="locale" value={locale} />
+      <Button
+        type="submit"
+        name="method"
+        value="google"
+        size="large"
+        wide
+        disabled={pending}
+      >
+        <Icon name="google" />
+        {t('google')}
+      </Button>
+      <Button
+        type="submit"
+        name="method"
+        value="demo"
+        variant="secondary"
+        size="large"
+        wide
+        disabled={pending}
+      >
+        {t('demo')}
+      </Button>
+      {/* Filling the demo takes a couple of seconds. */}
+      <p role="status" className={styles.status}>
+        {pending && t('pending')}
+      </p>
+    </form>
+  );
+}

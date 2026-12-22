@@ -27,12 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({
   children,
 }: LayoutProps<'/[locale]'>) {
-  const { error } = await getMessages();
+  const { error, login } = await getMessages();
   return (
     <html lang={await getLocale()} className={hanken.variable}>
       <body>
         {/* The browser only gets the texts it uses there. */}
-        <NextIntlClientProvider messages={{ error }}>
+        <NextIntlClientProvider messages={{ error, login }}>
           {children}
         </NextIntlClientProvider>
       </body>

@@ -1,17 +1,18 @@
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { PGlite, type Transaction } from '@electric-sql/pglite';
 import type { TestProject } from 'vitest/node';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 import { PARSERS } from './../src/database/connection.js';
 import type { Identity } from './../src/database/database.service.js';
 
-const MIGRATIONS = join(import.meta.dirname, '../../../supabase/migrations');
+// From apps/api, where every script runs.
+const MIGRATIONS = resolve('../../supabase/migrations');
 
 const options = { extensions: { pg_trgm }, parsers: PARSERS };
 
 /** Applies every migration to PostgreSQL running inside this process. */
-async function migrate() {
+export async function migrate() {
   const db = new PGlite(options);
   // The parts of Supabase that the migrations use. A live update is a row in
   // realtime.messages, as in the real one.
