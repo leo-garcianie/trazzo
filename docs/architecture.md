@@ -150,6 +150,8 @@ El mensaje dice «cambió la pieza X, versión 8». La pantalla la vuelve a pedi
 
 Los avisos salen de la base de datos con cada cambio. No hace falta otra clave ni otra petición desde la API.
 
+La sesión vive en cookies que el código de la página no puede leer. Para escuchar, la página pide a `/live` un permiso temporal: el token de acceso, que dura una hora como máximo. Se queda en memoria y no sirve para renovar la sesión; quien lo robara la perdería al vencer.
+
 ### 4. La cola vive en PostgreSQL
 Se usa `pg-boss`, que guarda las tareas en la misma base de datos. La tarea se crea en la misma transacción que el cambio que la provoca: o pasan las dos cosas o ninguna. Evita sumar Redis, y sobra para este volumen.
 
