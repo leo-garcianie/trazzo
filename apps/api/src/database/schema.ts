@@ -36,6 +36,14 @@ export interface Database {
     revoked_at: Date | null;
     created_at: Generated<Date>;
   };
+  'app.activity_events': {
+    id: Generated<string>;
+    workspace_id: string;
+    type: string;
+    actor_kind: 'person' | 'client' | 'ai' | 'system';
+    actor_profile_id: string | null;
+    data: Record<string, unknown>;
+  };
   'app.comment_threads': { id: Generated<string>; piece_id: string };
   'app.comments': {
     thread_id: string;

@@ -65,7 +65,7 @@ El rol se asigna por espacio. El enlace del cliente abre un solo proyecto. Quien
 | CU-2 | Entrar, cerrar sesión y recuperar su contraseña | El enlace de recuperación sirve una sola vez |
 | CU-3 | Editar nombre, puesto, foto, idioma y zona horaria | El cambio se ve en toda la app sin volver a entrar |
 | CU-4 | Tener varios espacios y cambiar entre ellos | Al cambiar, no queda a la vista nada del espacio anterior |
-| CU-5 | Invitar por correo con un rol | La invitación vence a los 7 días y se puede reenviar o anular |
+| CU-5 | Invitar a un correo con un rol, copiando el enlace | Solo sirve para ese correo, vence a los 7 días y se puede renovar o anular |
 | CU-6 | Cambiar el rol de alguien o quitarlo del espacio | Pierde el acceso de inmediato y su trabajo se conserva |
 | CU-7 | Salir de un espacio | Su trabajo se conserva. El único propietario primero entrega el espacio |
 
@@ -132,8 +132,10 @@ El nombre del cliente es el que él mismo escribe. Quien reenvíe el enlace da a
 | AC-1 | Ver en Inicio sus proyectos, lo que espera su revisión y los archivos recientes | Un espacio nuevo muestra cómo crear el primer proyecto |
 | AC-2 | Ver la actividad del espacio por día y filtrarla | Incluye las acciones del cliente |
 | AC-3 | Recibir avisos en la app por menciones, asignaciones, revisiones y respuestas | Nadie recibe avisos de sus propias acciones |
-| AC-4 | Recibir por correo solo invitaciones y enlaces de cuenta (confirmar correo y contraseña) | El correo llega en el idioma de cada persona |
+| AC-4† | Recibir por correo solo invitaciones y enlaces de cuenta (confirmar correo y contraseña) | El correo llega en el idioma de cada persona |
 | AC-5 | Buscar proyectos, piezas, briefs y archivos | Los resultados respetan los permisos |
+
+† Apagado mientras Trazzo no tenga dominio. Hasta entonces, la invitación se comparte copiando su enlace, se entra con Google y el registro con correo queda oculto.
 
 ## Trazzo IA y kit de marca
 

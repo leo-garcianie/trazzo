@@ -371,7 +371,7 @@ erDiagram
   }
 ```
 
-- Toda acción crea una fila en `activity_events`, en la misma transacción que el cambio. De ahí salen la actividad y los avisos.
+- Toda acción crea una fila en `activity_events`, en la misma transacción que el cambio. Lo leen todos los miembros y no se puede editar, así que nunca guarda correos, importes ni contenido. Las invitaciones no se anotan: solo las ve el propietario. De ahí salen la actividad y los avisos.
 - El autor puede ser una persona, un cliente, la IA o el sistema. En las acciones de la IA se guarda también quién la pidió.
 
 ## Trazzo IA y créditos

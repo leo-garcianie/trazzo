@@ -49,10 +49,11 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 | `PATCH /workspaces/:id/members/:profileId` | Cambiar rol | P | CU-6 |
 | `DELETE /workspaces/:id/members/:profileId` | Quitar persona, o salir si soy yo | P. Cualquiera, a sí mismo | CU-6, CU-7 |
 | `POST /workspaces/:id/invitations` | Invitar | P | CU-5 |
-| `POST /invitations/:id/resend` | Reenviar | P | CU-5 |
+| `POST /invitations/:id/resend` | Crear un enlace nuevo, por otros 7 días | P | CU-5 |
 | `DELETE /invitations/:id` | Anular | P | CU-5 |
 | `POST /invitations/accept` | Aceptar con el token | Sesión | CU-5 |
 
+- Los correos están apagados: invitar y reenviar devuelven `token`, y el propietario copia el enlace. Solo se conoce en ese momento; para tener otro hay que reenviar, y el anterior deja de servir.
 - Una invitación pendiente ocupa lugar en el plan, aunque haya vencido, hasta que se anula.
 - Aceptar dos veces la misma invitación no da error si la persona sigue en el espacio.
 - La invitación se compara con el correo de la sesión, así que Supabase debe exigir que se confirme.

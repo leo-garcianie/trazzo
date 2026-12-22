@@ -15,9 +15,9 @@ import {
   inviteSchema,
   workspaceNameSchema,
   type ChangeRole,
-  type Invitation,
   type Invite,
   type Members,
+  type SentInvitation,
   type Workspace,
   type WorkspaceName,
 } from '@trazzo/contracts';
@@ -85,7 +85,7 @@ export class WorkspacesController {
     @CurrentSession() session: Session,
     @Param('id', ParseUUIDPipe) id: string,
     @Body({ schema: inviteSchema }) invite: Invite,
-  ): Promise<Invitation> {
+  ): Promise<SentInvitation> {
     return this.invitations.invite(session, id, invite);
   }
 }
