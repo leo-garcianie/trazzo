@@ -1,0 +1,167 @@
+# API
+
+API interna: la usa solo la web de Trazzo. No es pública ni se documenta para terceros.
+
+## Reglas comunes
+
+- Todas las rutas empiezan con `/api/v1` y usan JSON. Los nombres van en inglés.
+- La persona se identifica con su sesión de Supabase. El cliente, con la cookie de su enlace.
+- Lo que cuelga de un espacio lleva su id en la ruta solo al crear o listar. En lo demás, el espacio se deduce del recurso.
+- Las listas largas se piden por partes con `cursor` y `limit` (máximo 100).
+- Para cambiar una pieza o un brief se manda `revision`, la versión que se tenía.
+- Crear, cobrar y generar aceptan `Idempotency-Key`. Repetir la petición con la misma clave devuelve el mismo resultado.
+- Los importes van en centavos con su moneda. El lector y el cliente no reciben esos campos.
+
+### Errores
+
+```json
+{ "code": "piece.revision_conflict", "message": "Piece was changed by someone else", "requestId": "…", "details": {} }
+```
+
+La web traduce a partir de `code`. `message` es solo para quien desarrolla.
+
+| Estado | Cuándo |
+|---|---|
+| 400 | Los datos no son válidos |
+| 401 | Falta la sesión o venció |
+| 402 | No alcanzan los créditos o el plan |
+| 403 | El rol no permite la acción |
+| 404 | No existe, o no se tiene acceso |
+| 409 | Alguien lo cambió antes, o el estado no lo permite |
+| 413 | El archivo pasa de 50 MB o el espacio está lleno |
+| 429 | Demasiados intentos |
+
+## Rutas
+
+P = propietario, E = editor, L = lector, C = cliente con enlace.
+
+### Cuenta y espacios
+
+| Ruta | Hace | Quién | Cubre |
+|---|---|---|---|
+| `GET /me` | Perfil y espacios | Sesión | CU-3, CU-4 |
+| `PATCH /me` | Editar perfil, idioma y zona horaria | Sesión | CU-3 |
+| `GET /me/export` | Descargar mis datos | Sesión | GE-11 |
+| `DELETE /me` | Eliminar mi cuenta | Sesión | GE-11 |
+| `POST /workspaces` | Crear espacio | Sesión | CU-4 |
+| `PATCH /workspaces/:id` | Cambiar el nombre | P | CU-4 |
+| `GET /workspaces/:id/members` | Miembros. Las invitaciones pendientes, solo al propietario | P E L | CU-5 |
+| `PATCH /workspaces/:id/members/:profileId` | Cambiar rol | P | CU-6 |
+| `DELETE /workspaces/:id/members/:profileId` | Quitar persona | P | CU-6 |
+| `POST /workspaces/:id/invitations` | Invitar | P | CU-5 |
+| `POST /invitations/:id/resend` | Reenviar | P | CU-5 |
+| `DELETE /invitations/:id` | Anular | P | CU-5 |
+| `POST /invitations/accept` | Aceptar con el token | Sesión | CU-5 |
+
+### Proyectos y piezas
+
+| Ruta | Hace | Quién | Cubre |
+|---|---|---|---|
+| `GET /workspaces/:id/home` | Proyectos, revisiones pendientes y archivos recientes | P E L | AC-1 |
+| `GET /workspaces/:id/projects` | Lista, con filtro de archivados y eliminados | P E L | PR-5 |
+| `POST /workspaces/:id/projects` | Crear | P E | PR-1 a PR-4 |
+| `GET /projects/:id` | Encabezado del proyecto | P E L | PR-4 |
+| `PATCH /projects/:id` | Editar | P E | PR-2, PR-4 |
+| `POST /projects/:id/archive` | Archivar | P E | PR-5 |
+| `POST /projects/:id/restore` | Recuperar. De eliminado, solo el propietario | P E | PR-5 |
+| `DELETE /projects/:id` | Eliminar, con 30 días para deshacer | P | PR-5 |
+| `GET /projects/:id/pieces` | Piezas para tablero, lista y cronograma | P E L | TA-3, VI-1, VI-2 |
+| `POST /projects/:id/pieces` | Crear una o varias | P E | TA-1, IA-5 |
+| `GET /pieces/:id` | Detalle | P E L | TA-4 |
+| `PATCH /pieces/:id` | Editar datos y fechas, también desde el brief | P E | TA-1, VI-2, BR-2 |
+| `POST /pieces/:id/move` | Cambiar estado o posición | P E | TA-2 |
+| `DELETE /pieces/:id` | Eliminar, con 30 días para deshacer | P E | TA-1 |
+| `POST /pieces/:id/restore` | Recuperar una pieza eliminada | P E | TA-1 |
+
+### Briefs
+
+| Ruta | Hace | Quién | Cubre |
+|---|---|---|---|
+| `GET /workspaces/:id/briefs` | Todos los briefs del espacio | P E L | BR-1 |
+| `GET /pieces/:id/document` | Contenido y quién edita | P E L | BR-1, BR-5 |
+| `PUT /pieces/:id/document` | Guardar y renovar el turno | P E | BR-1 |
+| `POST /pieces/:id/document/lock` | Tomar el turno | P E | BR-5 |
+| `DELETE /pieces/:id/document/lock` | Soltar el turno | P E | BR-5 |
+| `GET /pieces/:id/document/versions` | Historial | P E L | BR-4 |
+| `POST /document-versions/:id/restore` | Recuperar | P E | BR-4 |
+
+### Archivos, creativos y revisión
+
+| Ruta | Hace | Quién | Cubre |
+|---|---|---|---|
+| `POST /workspaces/:id/files` | Pedir enlace para subir | P E | CR-1 |
+| `POST /files/:id/complete` | Confirmar la subida | P E | CR-1 |
+| `GET /files/:id/url` | Enlace temporal para ver o descargar | P E L C | GE-7 |
+| `GET /workspaces/:id/assets` | Todos los creativos, por formato | P E L | CR-6 |
+| `POST /pieces/:id/assets` | Agregar variación o archivo | P E | CR-2 |
+| `POST /assets/:id/versions` | Agregar versión | P E | CR-3 |
+| `DELETE /assets/:id` | Quitar variación o archivo | P E | CR-2 |
+| `POST /pieces/:id/reviews` | Aprobar o pedir cambios | P E C | CR-5, CL-4 |
+| `GET /pieces/:id/threads` | Comentarios | P E L C | BR-3, CR-4 |
+| `POST /pieces/:id/threads` | Comentar | P E L C | BR-3, CR-4 |
+| `POST /threads/:id/comments` | Responder | P E L C | BR-3 |
+| `PATCH /threads/:id` | Resolver o reabrir | P E | BR-3 |
+| `PATCH /comments/:id` | Editar el propio | Su autor | BR-3 |
+| `DELETE /comments/:id` | Eliminar el propio | Su autor | BR-3 |
+
+### Cliente
+
+| Ruta | Hace | Quién | Cubre |
+|---|---|---|---|
+| `GET /projects/:id/share-link` | Enlace vigente | P E | CL-1 |
+| `PUT /projects/:id/share-link` | Crear, o cambiar vencimiento e idioma | P E | CL-1, CL-2, CL-5 |
+| `DELETE /projects/:id/share-link` | Anular | P E | CL-2 |
+| `POST /shared/open` | Abrir el enlace y recibir la cookie | Cualquiera | CL-1 |
+| `GET /shared/project` | Proyecto con piezas visibles | C | CL-4 |
+| `GET /shared/pieces/:id` | Detalle de una pieza visible | C | CL-4 |
+| `POST /shared/identity` | Dar nombre y correo | C | CL-3 |
+
+### Actividad, avisos y búsqueda
+
+| Ruta | Hace | Quién | Cubre |
+|---|---|---|---|
+| `GET /workspaces/:id/activity` | Actividad, con filtros | P E L | AC-2 |
+| `GET /me/notifications` | Mis avisos | Sesión | AC-3 |
+| `POST /me/notifications/read` | Marcar leídos | Sesión | AC-3 |
+| `GET /workspaces/:id/search?q=` | Buscar | P E L | AC-5 |
+
+### Trazzo IA y kit de marca
+
+| Ruta | Hace | Quién | Cubre |
+|---|---|---|---|
+| `GET /projects/:id/conversations` | Mis conversaciones | P E | IA-1 |
+| `POST /projects/:id/conversations` | Nueva conversación | P E | IA-1 |
+| `GET /conversations/:id/messages` | Mensajes | Su autor | IA-1 |
+| `POST /conversations/:id/messages` | Preguntar o retomar. Responde poco a poco | Su autor | IA-1, IA-2, IA-6 |
+| `POST /messages/:id/stop` | Detener | Su autor | IA-2 |
+| `POST /pieces/:id/rewrite` | Proponer otro texto para un fragmento | P E | IA-3 |
+| `POST /projects/:id/images/quote` | Costo antes de generar | P E | IA-4 |
+| `POST /projects/:id/images` | Generar imágenes | P E | IA-4, MA-2 |
+| `GET /ai-requests/:id` | Estado y resultado | Su autor | IA-4 |
+| `GET /workspaces/:id/brand-kits` | Kits de marca | P E L | MA-1 |
+| `POST /workspaces/:id/brand-kits` | Crear kit | P E | MA-1 |
+| `PATCH /brand-kits/:id` | Editar kit | P E | MA-1 |
+| `DELETE /brand-kits/:id` | Eliminar kit | P E | MA-1 |
+
+### Plan y demo
+
+| Ruta | Hace | Quién | Cubre |
+|---|---|---|---|
+| `GET /workspaces/:id/usage` | Saldo de créditos y límites. El detalle, solo al propietario | P E | PA-2 |
+| `GET /workspaces/:id/plan` | Plan y próximo cobro | P | PA-1 |
+| `POST /workspaces/:id/plan/checkout` | Pasar a Equipo | P | PA-1 |
+| `POST /workspaces/:id/plan/downgrade` | Pasar a Gratis al final del mes | P | PA-1 |
+| `POST /workspaces/:id/plan/resume` | Quedarse en Equipo | P | PA-1 |
+| `POST /workspaces/:id/plan/portal` | Abrir tarjeta y recibos en Stripe | P | PA-1 |
+| `POST /demo` | Crear copia de la demo | Sesión anónima | DE-1 a DE-4 |
+| `POST /webhooks/stripe` | Recibir avisos de Stripe | Firma de Stripe | PA-1 |
+| `POST /webhooks/auth-email` | Enviar correos de cuenta | Firma de Supabase | AC-4 |
+
+## Avisos en vivo
+
+| Canal | Quién escucha | Mensajes |
+|---|---|---|
+| `project:{id}` | Miembros del espacio | `piece.changed`, `document.changed`, `thread.changed` |
+| `profile:{id}` | Esa persona | `notification.created`, `ai_request.changed` |
+
+Cada mensaje lleva solo el id y la versión. El cliente con enlace no usa tiempo real: su pantalla se actualiza al volver a ella.

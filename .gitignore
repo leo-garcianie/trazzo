@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.next/
+.amplify/
+coverage/
+*.log
+*.tsbuildinfo
+.env*
+!.env.example
+.idea/
+.DS_Store
