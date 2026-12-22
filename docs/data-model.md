@@ -1,6 +1,6 @@
 # Modelo de datos
 
-El detalle de columnas, restricciones e índices está en [schema.sql](schema.sql). Los diagramas por área se generaron a partir de ese archivo.
+El detalle de columnas, restricciones e índices está en las [migraciones](../supabase/migrations). Los diagramas por área se generaron a partir de ellas.
 
 ## Vista general
 
@@ -452,21 +452,35 @@ Todas las tablas tienen los permisos por fila encendidos y nada se permite por d
 |---|---|---|
 | `profiles` | Uno mismo y quienes comparten espacio | Uno mismo |
 | `workspaces` | Miembro | Propietario |
-| `memberships` | Miembro | Propietario |
+| `memberships` | Miembro | El propietario cambia roles y quita personas. Nadie agrega a otro: se entra aceptando una invitación |
 | `invitations` | Propietario | Propietario |
 | `subscriptions`, `credit_entries` | Propietario; el editor consulta el saldo por la API | Solo el servicio |
 | `projects`, `pieces`, `documents`, `document_versions`, `assets`, `asset_versions`, `files`, `brand_kits` | Miembro | Propietario y editor |
 | `project_budgets`, `piece_costs` | Propietario y editor | Propietario y editor |
 | `share_links` | Propietario y editor | Propietario y editor |
-| `clients` | Miembro | El cliente, al identificarse |
+| `clients` | Miembro. El cliente, solo su ficha | El cliente, al identificarse |
 | `comment_threads`, `comments`, `comment_mentions` | Miembro | Miembro; cada quien edita solo lo suyo |
 | `reviews` | Miembro | Propietario y editor |
 | `activity_events` | Miembro | Se agrega con cada acción |
-| `notifications` | Su destinatario | Su destinatario, para marcarlas leídas |
-| `ai_conversations`, `ai_messages`, `ai_requests` | Quien la inició | Quien la inició, si es propietario o editor |
+| `notifications` | Su destinatario | Las crea el servicio. Su destinatario las marca leídas |
+| `ai_conversations`, `ai_messages`, `ai_requests` | Quien la inició | Quien la inició, si es propietario o editor. Respuestas, estados y costos, solo el servicio |
 | `ai_daily_spend`, `stripe_events` | Nadie | Solo el servicio |
 
 **El cliente con enlace** usa un rol de base de datos propio. Lee su proyecto, las piezas que no están en borrador, sus archivos, textos y versiones, y los hilos compartidos. Escribe comentarios y decisiones a su nombre. No alcanza ninguna otra tabla.
+
+### Cómo se aplican
+
+Las tablas viven en el esquema `app`, que Supabase no expone: el navegador no puede llegar a ellas ni con una sesión válida. La API entra con `trazzo_api`, que solo no puede leer nada, y en cada transacción toma un rol:
+
+| Rol | Quién | Datos que lleva |
+|---|---|---|
+| `app_member` | Una persona con cuenta | `app.profile_id` |
+| `app_client` | Un cliente con enlace | `app.share_link_id` y `app.client_id` |
+| `app_service` | Tareas y avisos de Stripe | Ninguno. No tiene permisos por fila |
+
+- Los cambios se permiten por columna. Por ejemplo, nadie puede mover un proyecto a otro espacio.
+- Crear un espacio y aceptar una invitación se hacen con `create_workspace` y `accept_invitation`, porque la persona todavía no es miembro.
+- Pendiente para la etapa de cuentas: mostrar el nombre de quien ya salió del espacio, y el del equipo al cliente. Hoy `profiles` solo se ve entre quienes comparten espacio.
 
 ## Qué pasa al borrar
 

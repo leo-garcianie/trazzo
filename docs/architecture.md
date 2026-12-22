@@ -175,7 +175,7 @@ Flare es el más barato de los que escriben bien dentro de la imagen. Antes de p
 | API y tareas | Railway, plan Hobby, en un solo servicio con dos procesos | $5 al mes, con $5 de uso incluido |
 | Datos, cuentas y archivos | Supabase | Falta revisar los límites del plan gratis |
 
-Al inicio de la etapa 2 se prueba que el chat llegue poco a poco al pasar `/api` por Amplify. Si no, el navegador llama a la API en su propio subdominio. Se usa Next 16.2 o posterior, que es lo que recomienda Amplify.
+La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el chat llegue poco a poco al pasar `/api` por Amplify. Si no, el navegador llama a la API en su propio subdominio. Se usa Next 16.2 o posterior, que es lo que recomienda Amplify.
 
 ## Seguridad
 
