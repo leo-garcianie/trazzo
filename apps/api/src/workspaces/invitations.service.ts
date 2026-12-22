@@ -1,13 +1,18 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { AcceptedInvitation, Invitation, Invite } from '@trazzo/contracts';
+import type {
+  AcceptedInvitation,
+  Invite,
+  SentInvitation,
+} from '@trazzo/contracts';
 import { sql, type UpdateObject } from 'kysely';
 import type { Session } from '../access/session.js';
+import { recordActivity } from '../activity/record.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Database, Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
 import { Mailer } from '../mail/mailer.js';
-import { openAccount } from './account.js';
+import { myWorkspaces, openAccount } from './account.js';
 import { notFound, requireRole } from './roles.js';
 
 const MAX_PEOPLE = { free: 1, team: 10 };
@@ -23,7 +28,7 @@ export class InvitationsService {
     session: Session,
     workspaceId: string,
     { email, role }: Invite,
-  ): Promise<Invitation> {
+  ): Promise<SentInvitation> {
     const { token, tokenHash } = newToken();
     const invitation = await this.as(session, async (tx) => {
       await requireRole(tx, workspaceId, session.profileId, 'owner');
@@ -51,17 +56,22 @@ export class InvitationsService {
       return { id, email, role, expiresAt: expires_at.toISOString() };
     });
     await this.mailer.sendInvitation({ email, token });
-    return invitation;
+    return { ...invitation, token };
   }
 
   /** The previous link stops working and the 7 days start again. */
-  async resend(session: Session, id: string) {
+  async resend(session: Session, id: string): Promise<SentInvitation> {
     const { token, tokenHash } = newToken();
-    const { email } = await this.changePending(session, id, {
-      token_hash: tokenHash,
-      expires_at: sql<Date>`now() + interval '7 days'`,
-    });
-    await this.mailer.sendInvitation({ email, token });
+    const { expires_at, ...invitation } = await this.changePending(
+      session,
+      id,
+      {
+        token_hash: tokenHash,
+        expires_at: sql<Date>`now() + interval '7 days'`,
+      },
+    );
+    await this.mailer.sendInvitation({ email: invitation.email, token });
+    return { ...invitation, expiresAt: expires_at.toISOString(), token };
   }
 
   async revoke(session: Session, id: string) {
@@ -71,10 +81,22 @@ export class InvitationsService {
   async accept(session: Session, token: string): Promise<AcceptedInvitation> {
     const workspaceId = await this.as(session, async (tx) => {
       await openAccount(tx, session);
+      const before = await myWorkspaces(tx, session).execute();
       const { rows } = await sql<{ id: string | null }>`
         select app.accept_invitation(${hash(token)}, ${session.email ?? ''}) as id
       `.execute(tx);
-      return rows[0].id;
+      const workspaceId = rows[0].id;
+      if (!workspaceId) return null;
+      // Whoever was already a member keeps their role: nothing changed.
+      if (before.some(({ id }) => id === workspaceId)) return workspaceId;
+      const { role } = await myWorkspaces(tx, session)
+        .where('w.id', '=', workspaceId)
+        .executeTakeFirstOrThrow();
+      const { profileId } = session;
+      await recordActivity(tx, { workspaceId, profileId }, 'member.joined', {
+        role,
+      });
+      return workspaceId;
     });
     return {
       workspaceId: workspaceId ?? (await this.explain(session, token)),
@@ -142,7 +164,7 @@ export class InvitationsService {
         .where('id', '=', id)
         .where('accepted_at', 'is', null)
         .where('revoked_at', 'is', null)
-        .returning('email')
+        .returning(['id', 'email', 'role', 'expires_at'])
         .executeTakeFirst(),
     );
     if (!invitation) throw notFound('Invitation');

@@ -1,6 +1,7 @@
 import { localeSchema } from '@trazzo/contracts';
 import { sql } from 'kysely';
 import { sessionRequired, type Session } from '../access/session.js';
+import { recordActivity } from '../activity/record.js';
 import type { Tx } from '../database/schema.js';
 
 const MAX_WORKSPACE_NAME = 80;
@@ -24,7 +25,9 @@ export async function openAccount(tx: Tx, session: Session) {
     .onConflict((conflict) => conflict.column('id').doNothing())
     .returning('id')
     .executeTakeFirst();
-  if (created) await createWorkspace(tx, fullName.slice(0, MAX_WORKSPACE_NAME));
+  if (created) {
+    await createWorkspace(tx, profileId, fullName.slice(0, MAX_WORKSPACE_NAME));
+  }
 
   const profile = await tx
     .selectFrom('app.profiles')
@@ -44,11 +47,13 @@ export async function openAccount(tx: Tx, session: Session) {
 }
 
 /** With its owner and the free plan. Returns the id. */
-export async function createWorkspace(tx: Tx, name: string) {
+export async function createWorkspace(tx: Tx, profileId: string, name: string) {
   const { rows } = await sql<{
     id: string;
   }>`select app.create_workspace(${name}) as id`.execute(tx);
-  return rows[0].id;
+  const [{ id: workspaceId }] = rows;
+  await recordActivity(tx, { workspaceId, profileId }, 'workspace.created', {});
+  return workspaceId;
 }
 
 export function myWorkspaces(tx: Tx, { profileId }: Session) {

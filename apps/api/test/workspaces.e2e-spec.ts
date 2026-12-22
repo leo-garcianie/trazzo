@@ -4,9 +4,9 @@ import type { INestApplication } from '@nestjs/common';
 import {
   accountExportSchema,
   errorSchema,
-  invitationSchema,
   meSchema,
   membersSchema,
+  sentInvitationSchema,
   workspaceSchema,
   type MemberRole,
 } from '@trazzo/contracts';
@@ -15,20 +15,14 @@ import { sql } from 'kysely';
 import request from 'supertest';
 import { DatabaseService } from './../src/database/database.service.js';
 import type { Tx } from './../src/database/schema.js';
-import { Mailer, type InvitationMail } from './../src/mail/mailer.js';
 import { createTestApp, signSession } from './app.js';
 
 describe('Workspaces (e2e)', () => {
   let app: INestApplication<Server>;
   let key: CryptoKey;
-  const sent: InvitationMail[] = [];
 
   beforeAll(async () => {
     ({ app, privateKey: key } = await createTestApp());
-    vi.spyOn(app.get(Mailer), 'sendInvitation').mockImplementation((mail) => {
-      sent.push(mail);
-      return Promise.resolve();
-    });
   });
   afterAll(() => app.close());
 
@@ -76,8 +70,7 @@ describe('Workspaces (e2e)', () => {
       const res = await owner
         .post(`/workspaces/${id}/invitations`, { email, role })
         .expect(201);
-      const { token } = sent.at(-1)!;
-      return { ...invitationSchema.parse(res.body), token };
+      return sentInvitationSchema.parse(res.body);
     };
     const join = async (role: MemberRole) => {
       const person = await newPerson();
@@ -193,6 +186,56 @@ describe('Workspaces (e2e)', () => {
     });
   });
 
+  it('keeps a history of who did what', async () => {
+    const { id, path, owner, invite, join } = await newTeam();
+    const editor = await join('editor');
+    // Inviting a member again changes nothing.
+    const { token } = await invite(editor.email, 'owner');
+    await editor.post('/invitations/accept', { token }).expect(200);
+    const viewer = await join('viewer');
+    const second = await join('editor');
+    const member = `${path}/members/${editor.id}`;
+    await owner.patch(path, { name: 'Nuevo' }).expect(200);
+    await owner.patch(path, { name: 'Nuevo' }).expect(200);
+    await owner.patch(member, { role: 'viewer' }).expect(204);
+    await owner.patch(member, { role: 'viewer' }).expect(204);
+    await owner.delete(member).expect(204);
+    await viewer.delete(`${path}/members/${viewer.id}`).expect(204);
+    const own = (await myWorkspaces(second)).find((w) => w.role === 'owner')!;
+    await second.delete('/me', { deleteWorkspaces: [own.id] }).expect(204);
+    // What fails leaves no trace.
+    await owner.delete(`${path}/members/${owner.id}`).expect(409);
+
+    const events = await service((tx) =>
+      tx
+        .selectFrom('app.activity_events')
+        .where('workspace_id', '=', id)
+        .orderBy('id')
+        .select(['type', 'actor_profile_id as by', 'data'])
+        .execute(),
+    );
+    const change = { profileId: editor.id, from: 'editor', to: 'viewer' };
+    expect(events).toEqual([
+      { type: 'workspace.created', by: owner.id, data: {} },
+      { type: 'member.joined', by: editor.id, data: { role: 'editor' } },
+      { type: 'member.joined', by: viewer.id, data: { role: 'viewer' } },
+      { type: 'member.joined', by: second.id, data: { role: 'editor' } },
+      {
+        type: 'workspace.renamed',
+        by: owner.id,
+        data: { from: owner.id, to: 'Nuevo' },
+      },
+      { type: 'member.role_changed', by: owner.id, data: change },
+      {
+        type: 'member.removed',
+        by: owner.id,
+        data: { profileId: editor.id },
+      },
+      { type: 'member.left', by: viewer.id, data: {} },
+      { type: 'member.left', by: second.id, data: {} },
+    ]);
+  });
+
   describe('leaving', () => {
     it('lets anyone go, and their colleagues stay', async () => {
       const { id, path, owner, join } = await newTeam();
@@ -268,7 +311,7 @@ describe('Workspaces (e2e)', () => {
       const { id, owner, path, join } = await newTeam();
       const editor = await join('editor');
       const second = workspaceSchema.parse(
-        (await owner.post('/workspaces', { name: 'Zeta' })).body,
+        (await owner.post('/workspaces', { name: 'zeta' })).body,
       );
       const erase = (deleteWorkspaces: string[]) =>
         owner.delete('/me', { deleteWorkspaces });
@@ -280,7 +323,7 @@ describe('Workspaces (e2e)', () => {
         return details.workspaces;
       };
       const team = { id, name: owner.id, people: 2 };
-      const alone = { id: second.id, name: 'Zeta', people: 1 };
+      const alone = { id: second.id, name: 'zeta', people: 1 };
       expect(await missing([])).toEqual([team, alone]);
       expect(await missing([second.id])).toEqual([team]);
       expect(await myWorkspaces(owner)).toHaveLength(2);
@@ -386,9 +429,9 @@ describe('Workspaces (e2e)', () => {
       const { owner, invite } = await newTeam();
       const person = await newPerson();
       const { id, token } = await invite(person.email);
-      await owner.post(`/invitations/${id}/resend`).expect(204);
+      const res = await owner.post(`/invitations/${id}/resend`).expect(200);
       await person.post('/invitations/accept', { token }).expect(404);
-      const again = sent.at(-1)!;
+      const again = sentInvitationSchema.parse(res.body);
       expect(again.email).toBe(person.email);
       await person
         .post('/invitations/accept', { token: again.token })

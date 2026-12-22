@@ -28,6 +28,11 @@ export const invitationSchema = z.strictObject({
   expiresAt: z.iso.datetime(),
 });
 
+/** The token is only known now: later, a new link has to be made. */
+export const sentInvitationSchema = invitationSchema.extend({
+  token: z.string(),
+});
+
 export const membersSchema = z.strictObject({
   members: z.array(memberSchema),
   // Pending ones, expired included. Always empty unless you are an owner.
@@ -53,7 +58,7 @@ export type MemberRole = z.infer<typeof memberRoleSchema>;
 export type Workspace = z.infer<typeof workspaceSchema>;
 export type WorkspaceName = z.infer<typeof workspaceNameSchema>;
 export type Members = z.infer<typeof membersSchema>;
-export type Invitation = z.infer<typeof invitationSchema>;
+export type SentInvitation = z.infer<typeof sentInvitationSchema>;
 export type ChangeRole = z.infer<typeof changeRoleSchema>;
 export type Invite = z.infer<typeof inviteSchema>;
 export type AcceptInvitation = z.infer<typeof acceptInvitationSchema>;
