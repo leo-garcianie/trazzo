@@ -1,0 +1,65 @@
+.card {
+  min-width: 0;
+  padding: 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.card[draggable='true'] {
+  cursor: grab;
+}
+
+.dragged {
+  opacity: 0.45;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.1875rem 0.4375rem;
+  border-radius: 2px;
+  background: var(--oat);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+}
+
+.title {
+  margin-bottom: 0.1875rem;
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+.summary,
+.facts {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  margin-top: 0.1875rem;
+}
+
+.assignee {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 0.625rem;
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: var(--medium);
+}

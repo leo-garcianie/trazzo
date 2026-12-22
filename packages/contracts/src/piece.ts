@@ -9,6 +9,17 @@ export const pieceStatusSchema = z.enum([
   'delivered',
 ]);
 
+/** Where each piece can go: docs/states.md. */
+export const PIECE_MOVES = {
+  draft: ['in_review'],
+  in_review: ['approved', 'draft'],
+  approved: ['delivered', 'draft'],
+  delivered: ['draft'],
+} as const satisfies Record<
+  z.infer<typeof pieceStatusSchema>,
+  z.infer<typeof pieceStatusSchema>[]
+>;
+
 export const pieceSchema = z.strictObject({
   id: z.uuid(),
   projectId: z.uuid(),

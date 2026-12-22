@@ -3,7 +3,9 @@ import {
   errorSchema,
   fileUrlSchema,
   homeSchema,
+  membersSchema,
   meSchema,
+  pieceSchema,
   projectSchema,
 } from '@trazzo/contracts';
 import { headers } from 'next/headers';
@@ -83,6 +85,12 @@ export const getProjects = cache((workspaceId: string) =>
 export const getProject = cache((id: string) =>
   api(`/projects/${id}`, projectSchema),
 );
+
+export const getPieces = (projectId: string) =>
+  api(`/projects/${projectId}/pieces`, pieceSchema.array());
+
+export const getMembers = async (workspaceId: string) =>
+  (await api(`/workspaces/${workspaceId}/members`, membersSchema)).members;
 
 /** For a while only. Null when the files are not available. */
 export async function getFileUrl(id: string) {
