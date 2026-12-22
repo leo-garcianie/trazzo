@@ -2,7 +2,8 @@ import type { Member, Piece, Project } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { Avatar } from '@/components/avatar/avatar';
 import { ProjectChip } from '@/projects/project-chip';
-import { countPieces, daysUntil } from '@/projects/project-status';
+import { daysBetween } from '@/projects/days';
+import { countPieces } from '@/projects/project-status';
 import { useDueDate } from '@/projects/use-due-date';
 import { useMoney } from '@/projects/use-money';
 import styles from './summary.module.css';
@@ -24,7 +25,7 @@ export function Summary({
   const { dueOn, budget, lead } = project;
   const total = countPieces(project.pieces);
   const ready = project.pieces.approved + project.pieces.delivered;
-  const days = dueOn ? daysUntil(dueOn, today) : 0;
+  const days = dueOn ? daysBetween(today, dueOn) : 0;
   const assigned = pieces.reduce(
     (sum, { cost }) => sum + (cost?.amountMinor ?? 0),
     0,

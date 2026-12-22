@@ -91,3 +91,68 @@ test('adds a piece and finds it', async ({ page }) => {
     .selectOption({ label: 'Archivos' });
   await expect(page.getByRole('article')).toHaveCount(0);
 });
+
+test('shows the same pieces as a list, in the order they choose', async ({
+  page,
+}) => {
+  await openProject(page, 'Lanzamiento de primavera');
+  await page.getByRole('searchbox').fill('colección');
+  await page.getByRole('button', { name: 'Lista' }).click();
+  const names = page.getByRole('rowheader');
+  await expect(names).toHaveText([
+    'Concepto de la colección',
+    'Logo de la colección',
+  ]);
+  await checkPage(page);
+  await page.getByRole('button', { name: 'Costo' }).click();
+  await page.getByRole('button', { name: 'Costo' }).click();
+  await expect(names.first()).toHaveText('Logo de la colección');
+  await expect(
+    page.getByRole('columnheader', { name: 'Costo' }),
+  ).toHaveAttribute('aria-sort', 'descending');
+  await page.reload();
+  await expect(names).toHaveCount(2);
+});
+
+test('changes the dates in the timeline', async ({ page, isMobile }) => {
+  await openProject(page, 'Lanzamiento de primavera');
+  await page.getByRole('button', { name: 'Cronograma' }).click();
+  // It opens where today is, even if all the weeks do not fit.
+  const { x: left } = (await page
+    .getByText('Hoy', { exact: true })
+    .boundingBox())!;
+  expect(left).toBeGreaterThan(0);
+  expect(left).toBeLessThan(page.viewportSize()!.width - 20);
+  await checkPage(page);
+  const bar = page.getByRole('button', { name: /^Kit de prensa/ });
+  await bar.click();
+  const dialog = page.getByRole('dialog', { name: 'Fechas de Kit de prensa' });
+  await dialog.getByLabel('Inicio').fill('2030-01-07');
+  await dialog.getByLabel('Fecha de entrega').fill('2030-01-20');
+  await checkPage(page);
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(bar).toHaveAccessibleName(
+    'Kit de prensa, del 7 ene 2030 al 20 ene 2030',
+  );
+  await expect(page.getByRole('status')).toContainText('Cambiaron las fechas');
+
+  if (!isMobile) {
+    const other = page.getByRole('button', { name: /^Textos de la landing/ });
+    const before = await other.getAttribute('aria-label');
+    await other.scrollIntoViewIfNeeded();
+    const { x, y } = (await other.boundingBox())!;
+    const saved = page.waitForResponse(
+      (response) => response.request().method() === 'PATCH',
+    );
+    await page.mouse.move(x + 5, y + 5);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y + 5, { steps: 5 });
+    await page.mouse.up();
+    expect((await saved).status()).toBe(200);
+    await expect(other).not.toHaveAccessibleName(before!);
+    await expect(dialog).toBeHidden();
+  }
+  // The board shows the same.
+  await page.getByRole('button', { name: 'Tablero' }).click();
+  await expect(card(page, 'Kit de prensa')).toContainText('20 ene 2030');
+});
