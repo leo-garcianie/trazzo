@@ -10,6 +10,7 @@ export async function addPieces(
   project: { id: string; workspaceId: string },
   profileId: string,
   pieces: CreatePieces['pieces'],
+  { byAi = false } = {},
 ) {
   const { last } = await tx
     .selectFrom('app.pieces')
@@ -31,6 +32,7 @@ export async function addPieces(
         starts_on: piece.startsOn,
         due_on: piece.dueOn,
         position: last + index + 1,
+        made_with_ai: byAi,
         created_by: profileId,
       })
       .returning('id')
@@ -54,6 +56,7 @@ export async function addPieces(
         profileId,
         projectId: project.id,
         pieceId: id,
+        byAi,
       },
       'piece.created',
       {},

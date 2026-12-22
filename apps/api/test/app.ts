@@ -15,7 +15,9 @@ import { SIGNING_KEYS } from './../src/access/session.js';
 import { configureApp } from './../src/configure-app.js';
 import { KYSELY } from './../src/database/database.service.js';
 import { FileStorage } from './../src/files/file-storage.js';
+import { TextModel } from './../src/ai/text-model.js';
 import { createDatabase } from './database.js';
+import { FakeTextModel } from './ai.js';
 import { FakeStorage } from './storage.js';
 
 /** The real app, with an in-memory database and its own signing keys. */
@@ -25,6 +27,7 @@ export async function createTestApp(controllers: Type[] = []) {
   const dialect = new PGliteDialect({ pglite: await createDatabase() });
 
   const storage = new FakeStorage();
+  const textModel = new FakeTextModel();
   const module = await Test.createTestingModule({
     imports: [AppModule],
     controllers,
@@ -33,13 +36,15 @@ export async function createTestApp(controllers: Type[] = []) {
     .useValue(keys)
     .overrideProvider(FileStorage)
     .useValue(storage)
+    .overrideProvider(TextModel)
+    .useValue(textModel)
     .overrideProvider(KYSELY)
     .useValue(new Kysely({ dialect }))
     .compile();
   const app = module.createNestApplication<NestExpressApplication<Server>>();
   configureApp(app);
   await app.init();
-  return { app, privateKey, storage };
+  return { app, privateKey, storage, textModel };
 }
 
 /** A session like the ones Supabase issues. */

@@ -1,4 +1,5 @@
 import type { DatabaseService } from '../database/database.service.js';
+import { recoverAnswers } from '../ai/recover.js';
 import { renewFreeCredits } from '../billing/renew-credits.js';
 import { cleanFiles } from '../files/clean-files.js';
 import type { FileStorage } from '../files/file-storage.js';
@@ -23,6 +24,11 @@ export function scheduledJobs(
   storage: FileStorage,
 ): Job[] {
   return [
+    {
+      name: 'ai.recover',
+      cron: '*/10 * * * *',
+      run: () => recoverAnswers(database),
+    },
     {
       name: 'credits.renew',
       cron: '5 0 * * *',

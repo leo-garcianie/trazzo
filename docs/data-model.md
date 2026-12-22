@@ -404,6 +404,7 @@ erDiagram
     text content
     ai_message_status status
     jsonb sources
+    jsonb proposal "nullable"
     timestamptz created_at
   }
   ai_requests {
@@ -436,7 +437,7 @@ erDiagram
 
 - Saldo = suma de `credit_entries.amount` del periodo vigente. No existe una columna de saldo que se pueda desajustar.
 - Cuántos créditos da cada plan lo dice solo `app_private.plan_credits`. Un espacio nuevo recibe los suyos al crearse, y cada mes empieza con `app.start_credit_period`. Los que sobran no pasan al mes siguiente.
-- `ai_requests.cost_usd` es lo que cobra el proveedor. `ai_daily_spend` lleva la suma del día y hace cumplir el tope.
+- `ai_requests.cost_usd` es lo más que puede costar mientras está en curso, y lo que cobró el proveedor al terminar. `ai_daily_spend` lleva la suma del día y hace cumplir el tope.
 
 ## Reglas que cruzan tablas
 
