@@ -54,7 +54,6 @@
   "project": {
     "pieces": "{count, plural, =0 {Sin piezas todavía} one {# pieza} other {# piezas}}",
     "due": "Entrega: {date}",
-    "noDue": "Sin fecha de entrega",
     "status": {
       "draft": "Borrador",
       "in_review": "En revisión",
@@ -69,6 +68,21 @@
       "in_review": "En revisión",
       "approved": "Aprobado",
       "delivered": "Entregado"
+    },
+    "due": "Para el {date}",
+    "unassigned": "Sin asignar",
+    "kind": {
+      "copy": "Copy",
+      "brief": "Brief",
+      "creative": "Creativos",
+      "files": "Archivos"
+    },
+    "fields": {
+      "title": "Título",
+      "kind": "Tipo",
+      "assignee": "Responsable",
+      "due": "Fecha de entrega",
+      "cost": "Costo"
     }
   },
   "newProject": {
@@ -140,5 +154,46 @@
       "gift": "Regalo",
       "balloons": "Globos"
     }
+  },
+  "board": {
+    "title": "Tablero",
+    "columns": "Estado",
+    "search": "Buscar piezas",
+    "anyKind": "Todos los tipos",
+    "anyone": "Todas las personas",
+    "none": "Sin piezas",
+    "options": "Opciones de {title}",
+    "moveTo": "Pasar a {status}",
+    "up": "Subir",
+    "down": "Bajar",
+    "moved": "«{title}» pasó a {status}.",
+    "errors": {
+      "empty": "«{title}» todavía está vacía. Agrega su texto o un archivo antes de mandarla a revisión.",
+      "invalid_move": "«{title}» no puede pasar directo a {status}.",
+      "client_approval_required": "En este proyecto solo el cliente puede aprobar «{title}».",
+      "revision_conflict": "Alguien más cambió «{title}». Así quedó.",
+      "failed": "No pudimos mover «{title}». Inténtalo otra vez."
+    },
+    "first": "Añade la primera pieza. Un brief es buen punto de partida: deja claro el objetivo antes de diseñar."
+  },
+  "addPiece": {
+    "title": "Añadir pieza",
+    "cancel": "Cancelar",
+    "save": "Añadir",
+    "pending": "Añadiendo…",
+    "failed": "No pudimos añadir la pieza. Revisa los datos e inténtalo otra vez."
+  },
+  "summary": {
+    "title": "Resumen",
+    "due": "Entrega",
+    "noDue": "Sin fecha",
+    "daysLeft": "{count, plural, =0 {Es hoy} one {En # día} other {En # días}}",
+    "daysAgo": "{count, plural, one {Hace # día} other {Hace # días}}",
+    "ready": "{ready} de {total} piezas listas",
+    "budget": "Presupuesto",
+    "noBudget": "Sin definir",
+    "assigned": "{amount} asignados",
+    "team": "Equipo",
+    "lead": "Dirige {name}"
   }
 }

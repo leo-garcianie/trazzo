@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
-import { useTranslations } from 'next-intl';
+import { NextIntlClientProvider, useTranslations } from 'next-intl';
+import { getMessages } from 'next-intl/server';
 import type { Project } from '@trazzo/contracts';
 import { notFound } from 'next/navigation';
 import { Cover } from '@/components/cover/cover';
-import { ProjectChip } from '@/projects/project-chip';
 import { countPieces, todayIn } from '@/projects/project-status';
-import { useDueDate } from '@/projects/use-due-date';
-import { getProject, getWorkspace } from '@/server/api';
+import { getMembers, getPieces, getProject, getWorkspace } from '@/server/api';
+import { Board } from './_board/board';
+import { Summary } from './summary';
 import styles from './page.module.css';
 
 type Props = PageProps<'/[locale]/w/[workspaceId]/projects/[projectId]'>;
@@ -18,24 +19,43 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { workspaceId, projectId } = await params;
-  const [{ profile }, project] = await Promise.all([
+  const [{ profile, workspace }, project, pieces, members] = await Promise.all([
     getWorkspace(workspaceId),
     getProject(projectId),
+    getPieces(projectId),
+    getMembers(workspaceId),
   ]);
   if (project.workspaceId !== workspaceId) notFound();
-  return <ProjectHeader project={project} today={todayIn(profile.timezone)} />;
+  const today = todayIn(profile.timezone);
+  const { board, piece, addPiece } = await getMessages();
+  return (
+    <div className={styles.page}>
+      <ProjectHeader project={project} />
+      <Summary
+        project={project}
+        pieces={pieces}
+        members={members}
+        today={today}
+      />
+      <NextIntlClientProvider messages={{ board, piece, addPiece }}>
+        <Board
+          projectId={projectId}
+          pieces={pieces}
+          members={members}
+          today={today}
+          canEdit={workspace.role !== 'viewer' && project.state === 'active'}
+        />
+      </NextIntlClientProvider>
+    </div>
+  );
 }
 
 function ProjectHeader({
-  project,
-  today,
+  project: { name, cover, pieces },
 }: {
   project: Project;
-  today: string;
 }) {
   const t = useTranslations('project');
-  const dueDate = useDueDate(today);
-  const { name, cover, dueOn, pieces } = project;
   return (
     <header className={styles.header}>
       <span className={styles.cover}>
@@ -44,9 +64,7 @@ function ProjectHeader({
       <div className={styles.text}>
         <h1 className={styles.name}>{name}</h1>
         <p className={styles.facts}>
-          <span>{t('pieces', { count: countPieces(pieces) })}</span>
-          <span>{dueOn ? t('due', { date: dueDate(dueOn) }) : t('noDue')}</span>
-          <ProjectChip project={project} today={today} />
+          {t('pieces', { count: countPieces(pieces) })}
         </p>
       </div>
     </header>

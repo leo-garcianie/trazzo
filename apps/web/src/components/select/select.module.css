@@ -1,0 +1,26 @@
+.wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.select {
+  width: 100%;
+  min-height: var(--control);
+  padding: 0 1.875rem 0 0.625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--white);
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+}
+
+.wrapper svg {
+  position: absolute;
+  right: 0.625rem;
+  pointer-events: none;
+}
