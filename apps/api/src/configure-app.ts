@@ -1,12 +1,11 @@
-import {
-  HttpStatus,
-  StandardSchemaValidationPipe,
-  type INestApplication,
-} from '@nestjs/common';
+import { HttpStatus, StandardSchemaValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppError } from './errors/app-error.js';
 
 // Shared by main.ts and the e2e tests, so both run the same app.
-export function configureApp(app: INestApplication) {
+export function configureApp(app: NestExpressApplication) {
+  // Room for a long brief. Files never go through here.
+  app.useBodyParser('json', { limit: '1mb' });
   app.setGlobalPrefix('api/v1');
   app.useGlobalPipes(
     new StandardSchemaValidationPipe({

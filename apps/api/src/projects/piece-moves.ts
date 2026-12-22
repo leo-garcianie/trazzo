@@ -1,6 +1,8 @@
 import { HttpStatus } from '@nestjs/common';
 import type { PieceKind, PieceStatus } from '@trazzo/contracts';
 import { sql } from 'kysely';
+import { recordActivity } from '../activity/record.js';
+import { saveVersion } from '../documents/save-version.js';
 import type { Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
 
@@ -10,6 +12,11 @@ const MOVES: Record<PieceStatus, PieceStatus[]> = {
   in_review: ['approved', 'draft'],
   approved: ['delivered', 'draft'],
   delivered: ['draft'],
+};
+
+export const NEXT_REVISION = {
+  revision: sql<number>`revision + 1`,
+  updated_at: sql<Date>`now()`,
 };
 
 type Move = {
@@ -28,7 +35,7 @@ export async function changeStatus(tx: Tx, move: Move) {
       to,
     });
   }
-  if (to === 'in_review') await sendToReview(tx, piece, profileId);
+  if (to === 'in_review') await sendToReview(tx, piece);
   if (to === 'approved') {
     if (requiresClientApproval) {
       throw conflict(
@@ -56,11 +63,7 @@ function isDocument(kind: PieceKind) {
   return kind === 'copy' || kind === 'brief';
 }
 
-async function sendToReview(
-  tx: Tx,
-  { id, kind }: Move['piece'],
-  profileId: string,
-) {
+async function sendToReview(tx: Tx, { id, kind }: Move['piece']) {
   if (!isDocument(kind)) {
     if ((await latestReadyVersions(tx, id)).length === 0) throw empty();
     return;
@@ -69,20 +72,10 @@ async function sendToReview(
     .selectFrom('app.documents')
     .where('piece_id', '=', id)
     .where('search_text', '<>', '')
-    .select('content')
+    .select('piece_id')
     .executeTakeFirst();
   if (!document) throw empty();
-  // What gets approved is this exact version, whatever is written later.
-  await tx
-    .insertInto('app.document_versions')
-    .values({
-      piece_id: id,
-      number: sql<number>`(select coalesce(max(number), 0) + 1
-        from app.document_versions where piece_id = ${id})`,
-      content: document.content,
-      created_by: profileId,
-    })
-    .execute();
+  await saveVersion(tx, id);
 }
 
 function empty() {
@@ -98,15 +91,11 @@ async function approve(tx: Tx, { id, kind }: Move['piece'], profileId: string) {
     actor_profile_id: profileId,
   } as const;
   if (isDocument(kind)) {
-    const version = await tx
-      .selectFrom('app.document_versions')
-      .where('piece_id', '=', id)
-      .orderBy('number', 'desc')
-      .select('id')
-      .executeTakeFirstOrThrow();
+    // What gets approved is this exact text, whatever is written later.
+    const version = await saveVersion(tx, id);
     await tx
       .insertInto('app.reviews')
-      .values({ ...review, document_version_id: version.id })
+      .values({ ...review, document_version_id: version })
       .execute();
     return;
   }
@@ -130,6 +119,37 @@ async function approve(tx: Tx, { id, kind }: Move['piece'], profileId: string) {
       'in',
       pending.map(({ asset_id }) => asset_id),
     )
+    .execute();
+}
+
+/** An approved piece goes back to the drafts when its content changes. */
+export async function loseApproval(
+  tx: Tx,
+  piece: { id: string; project_id: string; status: PieceStatus },
+  where: Parameters<typeof recordActivity>[1],
+) {
+  await forgetApproval(tx, piece.id);
+  await putLast(tx, piece, 'draft');
+  const change = { from: piece.status, to: 'draft' } as const;
+  await recordActivity(tx, where, 'piece.moved', change);
+}
+
+/** Changes the column of a piece that nobody dragged. */
+export async function putLast(
+  tx: Tx,
+  piece: { id: string; project_id: string },
+  status: Exclude<PieceStatus, 'delivered'>,
+) {
+  await tx
+    .updateTable('app.pieces')
+    .set({
+      status,
+      position: sql<number>`(select coalesce(max(position), 0) + 1
+        from app.pieces where project_id = ${piece.project_id}
+        and status = ${status})`,
+    })
+    .set(NEXT_REVISION)
+    .where('id', '=', piece.id)
     .execute();
 }
 

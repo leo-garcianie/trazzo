@@ -38,7 +38,11 @@ export async function addPieces(
     if (piece.kind === 'copy' || piece.kind === 'brief') {
       await tx
         .insertInto('app.documents')
-        .values({ piece_id: id, updated_by: profileId })
+        .values({
+          piece_id: id,
+          content: { type: 'doc', content: [] },
+          updated_by: profileId,
+        })
         .execute();
     }
     await saveCost(tx, id, project.workspaceId, piece.costMinor);

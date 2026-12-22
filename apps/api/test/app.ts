@@ -1,5 +1,6 @@
 import type { Server } from 'node:http';
-import type { INestApplication, Type } from '@nestjs/common';
+import type { Type } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import {
   createLocalJWKSet,
@@ -30,7 +31,7 @@ export async function createTestApp(controllers: Type[] = []) {
     .overrideProvider(KYSELY)
     .useValue(new Kysely({ dialect }))
     .compile();
-  const app: INestApplication<Server> = module.createNestApplication();
+  const app = module.createNestApplication<NestExpressApplication<Server>>();
   configureApp(app);
   await app.init();
   return { app, privateKey };

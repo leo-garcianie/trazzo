@@ -1,12 +1,13 @@
 import type {
   Cover,
+  DocumentContent,
   Locale,
   MemberRole,
   PieceKind,
   PieceStatus,
   ProjectTemplate,
 } from '@trazzo/contracts';
-import type { Generated, Transaction } from 'kysely';
+import type { Generated, Transaction, JSONColumnType } from 'kysely';
 
 // Only the tables and columns the code uses. Each module adds its own; the
 // e2e tests run the real migrations, so a wrong name fails there.
@@ -52,6 +53,7 @@ export interface Database {
     actor_kind: 'person' | 'client' | 'ai' | 'system';
     actor_profile_id: string | null;
     data: Record<string, unknown>;
+    created_at: Generated<Date>;
   };
   'app.projects': {
     id: Generated<string>;
@@ -100,16 +102,22 @@ export interface Database {
   };
   'app.documents': {
     piece_id: string;
-    content: Generated<object>;
+    content: JSONColumnType<DocumentContent, DocumentContent, DocumentContent>;
     search_text: Generated<string>;
+    revision: Generated<number>;
     updated_by: string;
+    updated_at: Generated<Date>;
+    editing_by: string | null;
+    editing_until: Date | null;
   };
   'app.document_versions': {
     id: Generated<string>;
     piece_id: string;
     number: number;
-    content: object;
+    content: JSONColumnType<DocumentContent, DocumentContent, DocumentContent>;
+    restored_from: string | null;
     created_by: string;
+    created_at: Generated<Date>;
   };
   'app.assets': {
     id: Generated<string>;
@@ -126,7 +134,12 @@ export interface Database {
     id: Generated<string>;
     status: Generated<'uploading' | 'ready' | 'failed'>;
   };
-  'app.comment_threads': { id: Generated<string>; piece_id: string };
+  'app.comment_threads': {
+    id: Generated<string>;
+    piece_id: string;
+    text_start: number | null;
+    text_end: number | null;
+  };
   'app.comments': {
     thread_id: string;
     body: string;
