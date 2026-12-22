@@ -53,6 +53,17 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 | `DELETE /invitations/:id` | Anular | P | CU-5 |
 | `POST /invitations/accept` | Aceptar con el token | Sesión | CU-5 |
 
+- Una invitación pendiente ocupa lugar en el plan, aunque haya vencido, hasta que se anula.
+- Aceptar dos veces la misma invitación no da error si la persona sigue en el espacio.
+- La invitación se compara con el correo de la sesión, así que Supabase debe exigir que se confirme.
+
+| Código | Estado | Cuándo |
+|---|---|---|
+| `plan.people_limit` | 402 | El plan no tiene lugar para más personas |
+| `workspace.last_owner` | 409 | El espacio se quedaría sin propietario |
+| `invitation.already_pending` | 409 | Ese correo ya tiene una invitación pendiente |
+| `invitation.wrong_email`, `.expired`, `.revoked`, `.used` | 409 | No se puede aceptar. `details` dice el espacio y a quién pedir otra |
+
 ### Proyectos y piezas
 
 | Ruta | Hace | Quién | Cubre |

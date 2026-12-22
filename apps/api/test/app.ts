@@ -42,13 +42,14 @@ export function signSession(
   key: CryptoKey,
   sub: string,
   {
+    email = 'ines@example.com',
     metadata = {},
     issuer = 'https://test.supabase.co/auth/v1',
     audience = 'authenticated',
     expires = '1h',
   } = {},
 ) {
-  return new SignJWT({ email: 'ines@example.com', user_metadata: metadata })
+  return new SignJWT({ email, user_metadata: metadata })
     .setProtectedHeader({ alg: 'ES256' })
     .setSubject(sub)
     .setIssuer(issuer)
