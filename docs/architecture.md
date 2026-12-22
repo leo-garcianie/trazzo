@@ -116,6 +116,7 @@ Son las mismas en español y en inglés: el idioma sale del perfil o del enlace,
 | `/invitations/accept` | Aceptar una invitación |
 | `/demo` | Probar la demo |
 | `/w/:workspaceId` | Inicio |
+| `/w/:workspaceId/more` | Más: cuenta y secciones, en celular |
 | `/w/:workspaceId/activity` | Actividad |
 | `/w/:workspaceId/creatives` | Creativos |
 | `/w/:workspaceId/briefs` | Briefs |

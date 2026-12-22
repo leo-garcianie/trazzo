@@ -21,7 +21,15 @@
   "workspace": {
     "hello": "Hello, {name}",
     "leave": "Log out",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "skip": "Skip to the content",
+    "nav": "Main",
+    "home": "Home",
+    "projects": "Projects",
+    "more": "More",
+    "account": "Account",
+    "workspaces": "Workspaces",
+    "demo": "This is a demo. It is deleted on {date}."
   },
   "notFound": {
     "title": "This page does not exist",
@@ -33,5 +41,34 @@
     "text": "It is not your fault. Try again in a moment.",
     "code": "Error code: {code}",
     "retry": "Try again"
+  },
+  "home": {
+    "title": "Home",
+    "toReview": "{count, plural, =0 {Nothing is waiting for your review} one {# piece is waiting for your review} other {# pieces are waiting for your review}}",
+    "projects": "Projects",
+    "empty": "There are no projects in this workspace yet.",
+    "waiting": "Waiting for your review",
+    "nothing": "When a piece goes to review, you will see it here.",
+    "files": "Recent files"
+  },
+  "project": {
+    "pieces": "{count, plural, =0 {No pieces yet} one {# piece} other {# pieces}}",
+    "due": "Due: {date}",
+    "noDue": "No due date",
+    "status": {
+      "draft": "Draft",
+      "in_review": "In review",
+      "on_time": "On time",
+      "late": "Late",
+      "delivered": "Delivered"
+    }
+  },
+  "piece": {
+    "status": {
+      "draft": "Draft",
+      "in_review": "In review",
+      "approved": "Approved",
+      "delivered": "Delivered"
+    }
   }
 }

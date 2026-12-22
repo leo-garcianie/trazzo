@@ -1,0 +1,33 @@
+.header {
+  display: flex;
+  gap: 0.875rem;
+}
+
+.cover {
+  flex: none;
+  width: 3.375rem;
+  height: 3.375rem;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+}
+
+.text {
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--text-lg);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  margin-top: 0.375rem;
+  color: var(--ink-muted);
+  font-weight: var(--medium);
+}

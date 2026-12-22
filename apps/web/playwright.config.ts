@@ -9,6 +9,9 @@ const AUTH_URL = 'http://localhost:3102';
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // They all share one API with its database in memory.
+  workers: 4,
+  expect: { timeout: 10_000 },
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',

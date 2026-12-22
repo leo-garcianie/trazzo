@@ -1,20 +1,88 @@
-import { getTranslations } from 'next-intl/server';
-import { notFound } from 'next/navigation';
-import { getMe } from '@/server/api';
+import type { Metadata } from 'next';
+import { getFormatter, getTranslations } from 'next-intl/server';
+import { FilePreview } from '@/components/file-preview/file-preview';
+import { ProjectCard } from '@/projects/project-card';
+import { todayIn } from '@/projects/project-status';
+import { getHome, getWorkspace } from '@/server/api';
+import { ReviewList } from './review-list';
 import styles from './page.module.css';
 
-export default async function WorkspacePage({
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('home');
+  return { title: t('title') };
+}
+
+export default async function HomePage({
   params,
 }: PageProps<'/[locale]/w/[workspaceId]'>) {
   const { workspaceId } = await params;
-  const { profile, workspaces } = await getMe();
-  const workspace = workspaces.find(({ id }) => id === workspaceId);
-  if (!workspace) notFound();
-  const t = await getTranslations('workspace');
+  const [{ profile }, { projects, toReview, files }] = await Promise.all([
+    getWorkspace(workspaceId),
+    getHome(workspaceId),
+  ]);
+  const t = await getTranslations();
+  const format = await getFormatter();
+  const today = todayIn(profile.timezone);
   return (
-    <>
-      <h1 className={styles.title}>{t('hello', { name: profile.fullName })}</h1>
-      <p className={styles.name}>{workspace.name}</p>
-    </>
+    <div className={styles.home}>
+      <header>
+        <h1 className={styles.title}>
+          {t('workspace.hello', { name: profile.fullName.split(' ')[0] })}
+        </h1>
+        <p className={styles.today}>
+          <time dateTime={today}>
+            {format.dateTime(new Date(today), {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'short',
+            })}
+          </time>
+          <span>{t('home.toReview', { count: toReview.length })}</span>
+        </p>
+      </header>
+
+      <section aria-labelledby="projects">
+        <h2 id="projects" className={styles.heading}>
+          {t('home.projects')}
+        </h2>
+        {projects.length === 0 && (
+          <p className={styles.empty}>{t('home.empty')}</p>
+        )}
+        <div className={styles.projects}>
+          {projects.map((project) => (
+            <ProjectCard key={project.id} project={project} today={today} />
+          ))}
+        </div>
+      </section>
+
+      <div className={styles.columns}>
+        <section aria-labelledby="waiting">
+          <h2 id="waiting" className={styles.heading}>
+            {t('home.waiting')}
+          </h2>
+          {toReview.length > 0 ? (
+            <ReviewList items={toReview} today={today} />
+          ) : (
+            <p className={styles.empty}>{t('home.nothing')}</p>
+          )}
+        </section>
+        {files.length > 0 && (
+          <section aria-labelledby="files">
+            <h2 id="files" className={styles.heading}>
+              {t('home.files')}
+            </h2>
+            <ul className={styles.files}>
+              {files.map(({ file, project }) => (
+                <li key={file.id}>
+                  <FilePreview file={file} />
+                  <p className={styles.file}>{file.name}</p>
+                  <p className={styles.where}>{project.name}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
   );
 }

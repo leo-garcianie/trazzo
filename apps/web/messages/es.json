@@ -21,7 +21,15 @@
   "workspace": {
     "hello": "Hola, {name}",
     "leave": "Cerrar sesión",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "skip": "Saltar al contenido",
+    "nav": "Principal",
+    "home": "Inicio",
+    "projects": "Proyectos",
+    "more": "Más",
+    "account": "Cuenta",
+    "workspaces": "Espacios",
+    "demo": "Esto es una demo. Se borra el {date}."
   },
   "notFound": {
     "title": "Esta página no existe",
@@ -33,5 +41,34 @@
     "text": "No es culpa tuya. Vuelve a intentarlo en un momento.",
     "code": "Código del error: {code}",
     "retry": "Volver a intentar"
+  },
+  "home": {
+    "title": "Inicio",
+    "toReview": "{count, plural, =0 {Nada espera tu revisión} one {# pieza espera tu revisión} other {# piezas esperan tu revisión}}",
+    "projects": "Proyectos",
+    "empty": "Todavía no hay proyectos en este espacio.",
+    "waiting": "Esperan tu revisión",
+    "nothing": "Cuando una pieza pase a revisión, la verás aquí.",
+    "files": "Archivos recientes"
+  },
+  "project": {
+    "pieces": "{count, plural, =0 {Sin piezas todavía} one {# pieza} other {# piezas}}",
+    "due": "Entrega: {date}",
+    "noDue": "Sin fecha de entrega",
+    "status": {
+      "draft": "Borrador",
+      "in_review": "En revisión",
+      "on_time": "En tiempo",
+      "late": "Atrasado",
+      "delivered": "Entregado"
+    }
+  },
+  "piece": {
+    "status": {
+      "draft": "Borrador",
+      "in_review": "En revisión",
+      "approved": "Aprobado",
+      "delivered": "Entregado"
+    }
   }
 }

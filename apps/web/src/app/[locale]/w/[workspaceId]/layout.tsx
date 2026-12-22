@@ -1,28 +1,42 @@
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { Button } from '@/components/button/button';
+import { Suspense } from 'react';
 import { Logo } from '@/components/logo/logo';
-import { leave } from '@/server/actions';
+import { DemoNotice } from './_shell/demo-notice';
+import { PhoneBar } from './_shell/phone-bar';
+import { Sidebar } from './_shell/sidebar';
 import styles from './layout.module.css';
 
 /** What surrounds everything inside a workspace. */
 export default function WorkspaceLayout({
   children,
+  params,
 }: LayoutProps<'/[locale]/w/[workspaceId]'>) {
   const t = useTranslations('workspace');
   return (
-    <>
-      <header className={styles.header}>
-        <Link href="/">
+    <div className={styles.page}>
+      <a href="#content" className={styles.skip}>
+        {t('skip')}
+      </a>
+      <header className={styles.side}>
+        <Link href="/" className={styles.brand}>
           <Logo />
         </Link>
-        <form action={leave}>
-          <Button type="submit" variant="secondary">
-            {t('leave')}
-          </Button>
-        </form>
+        <Suspense>
+          <Sidebar params={params} />
+        </Suspense>
       </header>
-      <main className={styles.main}>{children}</main>
-    </>
+      <div className={styles.content}>
+        <Suspense>
+          <DemoNotice params={params} />
+        </Suspense>
+        <main id="content" tabIndex={-1} className={styles.main}>
+          {children}
+        </main>
+      </div>
+      <Suspense>
+        <PhoneBar params={params} />
+      </Suspense>
+    </div>
   );
 }
