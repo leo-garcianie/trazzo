@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  activityPageSchema,
   assetSchema,
   conversationSchema,
   demoSchema,
   documentSchema,
+  homeSchema,
   meSchema,
   notificationsPageSchema,
   pieceSchema,
@@ -98,6 +100,15 @@ describe('Demo (e2e)', () => {
     for (const page of ['activity', 'assets', 'briefs', 'brand-kits']) {
       await visitor.get(`${path}/${page}`).expect(200);
     }
+    const { items } = activityPageSchema.parse(
+      (await visitor.get(`${path}/activity`)).body,
+    );
+    const dates = items.map(({ createdAt }) => createdAt);
+    expect(dates).toEqual([...dates].sort().reverse());
+    const home = homeSchema.parse((await visitor.get(`${path}/home`)).body);
+    expect(home.projects.map(({ name }) => name)).toEqual(
+      projects.map(({ name }) => name),
+    );
     const usage = await visitor.get(`${path}/usage`).expect(200);
     expect(usageSchema.parse(usage.body)).toMatchObject({
       plan: 'team',

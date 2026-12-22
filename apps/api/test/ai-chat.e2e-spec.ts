@@ -270,6 +270,18 @@ describe('Trazzo IA: chat and rewriting (e2e)', () => {
     await team.owner.post(path, { ...body, aiMessageId: plain.id }).expect(404);
   });
 
+  it('knows what day it is where the person lives', async () => {
+    const days: string[] = [];
+    // There are 25 hours between them: it is never the same day.
+    for (const timezone of ['Pacific/Pago_Pago', 'Pacific/Kiritimati']) {
+      await team.owner.patch('/me', { timezone }).expect(200);
+      await (await newChat()).send({ text: 'Hola' });
+      const { context } = test.textModel.chats.at(-1)!;
+      days.push((JSON.parse(context) as { today: string }).today);
+    }
+    expect(days[0] < days[1]).toBe(true);
+  });
+
   it('closes what a dead process left halfway', async () => {
     test.textModel.waits = true;
     const chat = await newChat();

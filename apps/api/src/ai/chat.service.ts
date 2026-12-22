@@ -135,7 +135,7 @@ export class ChatService implements BeforeApplicationShutdown {
           .orderBy('id', 'desc')
           .limit(MAX_TURNS)
           .execute();
-        const read = await readContext(tx, project_id);
+        const read = await readContext(tx, project_id, profileId);
         return { project, history: rows.reverse(), ...read };
       },
     );
@@ -397,8 +397,10 @@ function titleOf(text: string) {
   return `${line.slice(0, TITLE_LENGTH - 1)}…`;
 }
 
-// Both are written in the same transaction: clock_timestamp keeps the order.
+// Both are written in the same transaction. The answer goes a bit later, so
+// it is always after its question even if the clock did not move.
 const NOW = sql<Date>`clock_timestamp()`;
+const NEXT = sql<Date>`clock_timestamp() + interval '1 millisecond'`;
 
 async function addQuestion(tx: Tx, conversationId: string, content: string) {
   const row = await tx
@@ -443,7 +445,7 @@ async function startAnswer(
           ...values,
           conversation_id: message.conversationId,
           role: 'assistant',
-          created_at: NOW,
+          created_at: NEXT,
         })
         .onConflict((conflict) =>
           conflict

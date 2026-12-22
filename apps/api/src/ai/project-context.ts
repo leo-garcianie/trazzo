@@ -8,7 +8,11 @@ const MAX_LETTERS = 60_000;
  * What Trazzo IA reads: the project as this person sees it, because the
  * queries run with their permissions. Never amounts, comments or clients.
  */
-export async function readContext(tx: Tx, projectId: string) {
+export async function readContext(
+  tx: Tx,
+  projectId: string,
+  profileId: string,
+) {
   const project = await tx
     .selectFrom('app.projects as p')
     .leftJoin('app.brand_kits as k', 'k.id', 'p.brand_kit_id')
@@ -20,7 +24,9 @@ export async function readContext(tx: Tx, projectId: string) {
       'p.content_locale as locale',
       'l.full_name as lead',
       'k.voice',
-      sql<string>`current_date::text`.as('today'),
+      // Where the person is: at night it may be tomorrow for the server.
+      sql<string>`(select (now() at time zone timezone)::date::text
+        from app.profiles where id = ${profileId})`.as('today'),
     ])
     .executeTakeFirstOrThrow();
   const rows = await tx

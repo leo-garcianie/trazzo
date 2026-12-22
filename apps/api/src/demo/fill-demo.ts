@@ -163,6 +163,7 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
       created_by: visitorId,
       // The newest goes first in the list.
       created_at: ago(31 + index),
+      updated_at: ago(31 + index),
     });
     if (project.budget) {
       add('app.project_budgets', {
@@ -203,6 +204,8 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
         due_on: piece.dueIn === undefined ? null : day(piece.dueIn),
         created_by: visitorId,
         delivered_at: piece.status === 'delivered' ? ago(closed) : null,
+        // The home page shows first the project that moved last.
+        updated_at: ago(closed + index),
       });
       event('piece.created', started);
       if (piece.cost) {
@@ -342,6 +345,11 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
       created_at: ago(0.05 - order * 0.001),
     });
   }
+
+  // The history is read in the order it was written.
+  const when = (event: { created_at?: unknown }) =>
+    (event.created_at as Date).getTime();
+  rows['app.activity_events']?.sort((a, b) => when(a) - when(b));
 
   // A file may belong to a project, and a kit has a logo: the logo goes first.
   const [logo, ...images] = files;
