@@ -204,6 +204,10 @@ Quién recibe aviso, siempre sin contar a quien hizo la acción:
 | `POST /me/notifications/read` | Marcar leídos | Sesión | AC-3 |
 | `GET /workspaces/:id/search?q=` | Buscar | P E L | AC-5 |
 
+- La actividad se filtra con `projectId`, con `profileId` o con `actor=client`, para ver todo lo que hicieron los clientes. La pantalla la agrupa por día en la zona horaria de la persona.
+- Los avisos traen también cuántos faltan por leer. `read` recibe `ids`, o nada para marcarlos todos.
+- La búsqueda pide al menos 2 letras. No distingue mayúsculas, pero sí acentos. Trae hasta 10 resultados de cada tipo.
+
 ### Trazzo IA y kit de marca
 
 | Ruta | Hace | Quién | Cubre |

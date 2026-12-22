@@ -9,6 +9,8 @@ import { DatabaseModule } from './database/database.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { ErrorFilter } from './errors/error.filter.js';
 import { HealthController } from './health/health.controller.js';
+import { ActivityModule } from './activity/activity.module.js';
+import { OverviewModule } from './overview/overview.module.js';
 import { SharingModule } from './sharing/sharing.module.js';
 import { ReviewsModule } from './reviews/reviews.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
@@ -24,6 +26,8 @@ import { ProjectsModule } from './projects/projects.module.js';
     AssetsModule,
     ReviewsModule,
     SharingModule,
+    ActivityModule,
+    OverviewModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_FILTER, useClass: ErrorFilter }],
