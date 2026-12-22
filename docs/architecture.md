@@ -88,7 +88,7 @@ flowchart LR
 |---|---|---|
 | Permisos | `access` | |
 | Actividad y avisos | `activity` | `activity_events`, `notifications` |
-| Cola de tareas | `jobs` | Las propias de la cola |
+| Cola de tareas | `jobs`, `idempotency` | Las propias de la cola, `idempotency_keys` |
 | Espacios | `workspaces` | `profiles`, `workspaces`, `memberships`, `former_members`, `invitations` |
 | Proyectos y piezas | `projects` | `projects`, `project_budgets`, `pieces`, `piece_costs` |
 | Briefs y textos | `documents` | `documents`, `document_versions` |
@@ -146,7 +146,9 @@ La conexión usa un rol que no puede saltarse esos permisos. Solo las tareas en 
 El mensaje dice «cambió la pieza X, versión 8». La pantalla la vuelve a pedir a la API. Así el presupuesto no llega a un lector por esa vía, y perder un mensaje no deja datos equivocados. Al reconectar, la pantalla pide todo de nuevo.
 
 ### 4. La cola vive en PostgreSQL
-Se propone `pg-boss`, que guarda las tareas en la misma base de datos. La tarea se crea en la misma transacción que el cambio que la provoca: o pasan las dos cosas o ninguna. Evita sumar Redis, y sobra para este volumen.
+Se usa `pg-boss`, que guarda las tareas en la misma base de datos. La tarea se crea en la misma transacción que el cambio que la provoca: o pasan las dos cosas o ninguna. Evita sumar Redis, y sobra para este volumen.
+
+Sus tablas viven en el esquema `pgboss` y se crean con las migraciones, porque la conexión de la API no puede cambiar tablas. Al subir `pg-boss` de versión hay que agregar la migración que él mismo genera; si falta, el proceso de tareas no arranca. Una tarea que falla se reintenta 5 veces, cada vez con más espera.
 
 ### 5. El enlace del cliente está firmado
 La dirección lleva el id del enlace y una firma hecha con una clave del servidor. No se guarda ningún secreto en la base de datos, y el equipo puede copiarlo cuantas veces quiera. En cada petición se revisa que no esté anulado ni vencido. Si la clave se cambia, todos los enlaces dejan de servir y hay que volver a copiarlos.
@@ -195,6 +197,7 @@ La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el ch
 
 | Tarea | Cuándo |
 |---|---|
+| Borrar las respuestas guardadas de peticiones con `Idempotency-Key` de hace más de un día. **Ya funciona** | Cada día |
 | Borrar proyectos eliminados hace 30 días, con sus archivos | Cada día |
 | Borrar copias de la demo vencidas | Cada hora |
 | Borrar subidas que nunca terminaron | Cada día |

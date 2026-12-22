@@ -143,6 +143,7 @@ describe('Row permissions (e2e)', () => {
     documents: 1,
     files: 2,
     former_members: null,
+    idempotency_keys: 0,
     memberships: 3,
     pieces: 3,
     profiles: 3,
