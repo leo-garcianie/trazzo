@@ -51,6 +51,14 @@ export async function createWorkspace(tx: Tx, name: string) {
   return rows[0].id;
 }
 
+export function myWorkspaces(tx: Tx, { profileId }: Session) {
+  return tx
+    .selectFrom('app.memberships as m')
+    .innerJoin('app.workspaces as w', 'w.id', 'm.workspace_id')
+    .where('m.profile_id', '=', profileId)
+    .select(['w.id', 'w.name', 'w.currency', 'm.role']);
+}
+
 function nameFrom({ metadata, email }: Session) {
   const options = [metadata.full_name, metadata.name, email?.split('@')[0]];
   const name = options.find(
