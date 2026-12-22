@@ -6,14 +6,15 @@
     "node": ">=22.22.3"
   },
   "scripts": {
-    "dev": "pnpm -r --parallel run dev",
+    "build:contracts": "pnpm --filter @trazzo/contracts run build",
+    "dev": "pnpm build:contracts && pnpm -r --parallel run dev",
     "build": "pnpm -r run build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "pnpm -r run lint",
-    "typecheck": "pnpm -r run typecheck",
-    "test": "pnpm -r run test",
-    "test:e2e": "pnpm -r run test:e2e"
+    "lint": "pnpm build:contracts && pnpm -r run lint",
+    "typecheck": "pnpm build:contracts && pnpm -r run typecheck",
+    "test": "pnpm build:contracts && pnpm -r run test",
+    "test:e2e": "pnpm build:contracts && pnpm -r run test:e2e"
   },
   "devDependencies": {
     "prettier": "^3.10.3"
