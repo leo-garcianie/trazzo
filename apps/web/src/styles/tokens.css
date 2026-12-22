@@ -50,6 +50,8 @@
   --sage: #e2e8db;
   --stone: #edebe4;
   --oat: #eeeae0;
+  /* Over the page, behind a window. */
+  --backdrop: rgb(0 0 0 / 24%);
 
   /* Lines */
   --line: #e6e2d9;

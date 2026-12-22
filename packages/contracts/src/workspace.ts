@@ -59,6 +59,7 @@ export const acceptedInvitationSchema = z.strictObject({
 export type MemberRole = z.infer<typeof memberRoleSchema>;
 export type Workspace = z.infer<typeof workspaceSchema>;
 export type WorkspaceName = z.infer<typeof workspaceNameSchema>;
+export type Member = z.infer<typeof memberSchema>;
 export type Members = z.infer<typeof membersSchema>;
 export type SentInvitation = z.infer<typeof sentInvitationSchema>;
 export type ChangeRole = z.infer<typeof changeRoleSchema>;

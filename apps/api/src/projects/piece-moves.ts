@@ -1,18 +1,14 @@
 import { HttpStatus } from '@nestjs/common';
-import type { PieceKind, PieceStatus } from '@trazzo/contracts';
+import {
+  PIECE_MOVES,
+  type PieceKind,
+  type PieceStatus,
+} from '@trazzo/contracts';
 import { sql } from 'kysely';
 import { recordActivity, type Where } from '../activity/record.js';
 import { saveVersion } from '../documents/save-version.js';
 import type { Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
-
-// docs/states.md. Asking for changes is a review, not a move.
-const MOVES: Record<PieceStatus, PieceStatus[]> = {
-  draft: ['in_review'],
-  in_review: ['approved', 'draft'],
-  approved: ['delivered', 'draft'],
-  delivered: ['draft'],
-};
 
 export const NEXT_REVISION = {
   revision: sql<number>`revision + 1`,
@@ -29,7 +25,9 @@ type Move = {
 /** Checks the change of status and does what comes with it. */
 export async function changeStatus(tx: Tx, move: Move) {
   const { piece, to, profileId, requiresClientApproval } = move;
-  if (!MOVES[piece.status].includes(to)) {
+  // Asking for changes is a review, not a move.
+  const allowed: readonly PieceStatus[] = PIECE_MOVES[piece.status];
+  if (!allowed.includes(to)) {
     throw conflict('piece.invalid_move', 'This change is not allowed', {
       from: piece.status,
       to,
