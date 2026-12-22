@@ -1,0 +1,70 @@
+.page {
+  display: grid;
+  min-height: 100dvh;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-7) clamp(var(--space-5), 4vw, 3rem);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.main {
+  width: 100%;
+  max-width: 23.75rem;
+  margin: auto;
+  padding: var(--space-10) 0;
+}
+
+/* It only decorates: a phone keeps the space for what matters. */
+.poster {
+  display: none;
+}
+
+@media (width >= 60rem) {
+  .page {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .poster {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    background: var(--stone);
+  }
+}
+
+.motto {
+  max-width: 28.75rem;
+  padding: var(--space-14) var(--space-14) 0;
+  font-size: var(--text-xl);
+  font-weight: var(--medium);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.hills {
+  width: 100%;
+  height: auto;
+}
+
+.hills circle {
+  fill: var(--clay);
+}
+
+.hills path {
+  fill: var(--leaf);
+}
+
+.hills path:last-child {
+  fill: var(--charcoal);
+}

@@ -1,0 +1,42 @@
+'use client';
+
+import type { Locale } from '@trazzo/contracts';
+import { Icon } from '@/components/icon/icon';
+import { LOCALE_COOKIE, LOCALE_SECONDS } from '@/i18n/routing';
+import styles from './language-select.module.css';
+
+/** Each one in its own language, so whoever needs it can find it. */
+const LANGUAGES: Record<Locale, string> = { es: 'Español', en: 'English' };
+
+export function LanguageSelect({
+  label,
+  current,
+}: {
+  label: string;
+  current: Locale;
+}) {
+  return (
+    <span className={styles.wrapper}>
+      <Icon name="globe" />
+      <select
+        aria-label={label}
+        defaultValue={current}
+        className={styles.select}
+        onChange={(event) => changeLanguage(event.target.value)}
+      >
+        {Object.entries(LANGUAGES).map(([locale, name]) => (
+          <option key={locale} value={locale} lang={locale}>
+            {name}
+          </option>
+        ))}
+      </select>
+      <Icon name="chevronDown" size={13} />
+    </span>
+  );
+}
+
+/** The whole page changes, even its `lang`: it is loaded again. */
+function changeLanguage(locale: string) {
+  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_SECONDS}; samesite=lax`;
+  window.location.reload();
+}
