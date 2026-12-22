@@ -1,5 +1,6 @@
 import type { CreatePieces } from '@trazzo/contracts';
 import { sql } from 'kysely';
+import { notify } from '../activity/notify.js';
 import { recordActivity } from '../activity/record.js';
 import type { Tx } from '../database/schema.js';
 
@@ -46,7 +47,7 @@ export async function addPieces(
         .execute();
     }
     await saveCost(tx, id, project.workspaceId, piece.costMinor);
-    await recordActivity(
+    const event = await recordActivity(
       tx,
       {
         workspaceId: project.workspaceId,
@@ -57,6 +58,7 @@ export async function addPieces(
       'piece.created',
       {},
     );
+    await notify(tx, event, 'assignment', [piece.assigneeId ?? null]);
   }
   return ids;
 }

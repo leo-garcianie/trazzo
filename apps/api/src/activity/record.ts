@@ -30,30 +30,41 @@ type Events = {
   'asset.created': { assetId: string };
   'asset.version_added': { assetId: string };
   'asset.deleted': { assetId: string };
+  'comment.created': { threadId: string };
+  // The variation, or null for a text.
+  'review.approved': { assetId: string | null };
+  'review.changes_requested': { assetId: string | null };
 };
+
+/** Where something happened and who did it: a person, or a client. */
+export type Where = {
+  workspaceId: string;
+  projectId?: string;
+  pieceId?: string;
+} & ({ profileId: string } | { clientId: string });
 
 /** Adds an entry in the same transaction as the change it tells about. */
 export async function recordActivity<T extends keyof Events>(
   tx: Tx,
-  where: {
-    workspaceId: string;
-    profileId: string;
-    projectId?: string;
-    pieceId?: string;
-  },
+  where: Where,
   type: T,
   data: Events[T],
 ) {
-  await tx
+  const actor =
+    'clientId' in where
+      ? ({ actor_kind: 'client', actor_client_id: where.clientId } as const)
+      : ({ actor_kind: 'person', actor_profile_id: where.profileId } as const);
+  const { id } = await tx
     .insertInto('app.activity_events')
     .values({
       workspace_id: where.workspaceId,
       project_id: where.projectId,
       piece_id: where.pieceId,
       type,
-      actor_kind: 'person',
-      actor_profile_id: where.profileId,
+      ...actor,
       data,
     })
-    .execute();
+    .returning('id')
+    .executeTakeFirstOrThrow();
+  return id;
 }

@@ -1,7 +1,7 @@
 import { HttpStatus } from '@nestjs/common';
 import type { PieceKind, PieceStatus } from '@trazzo/contracts';
 import { sql } from 'kysely';
-import { recordActivity } from '../activity/record.js';
+import { recordActivity, type Where } from '../activity/record.js';
 import { saveVersion } from '../documents/save-version.js';
 import type { Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
@@ -66,6 +66,13 @@ function isDocument(kind: PieceKind) {
 async function sendToReview(tx: Tx, { id, kind }: Move['piece']) {
   if (!isDocument(kind)) {
     if ((await latestReadyVersions(tx, id)).length === 0) throw empty();
+    // Whoever sends it again says the changes are done.
+    await tx
+      .updateTable('app.assets')
+      .set({ status: 'pending' })
+      .where('piece_id', '=', id)
+      .where('status', '=', 'changes_requested')
+      .execute();
     return;
   }
   const document = await tx
@@ -129,7 +136,7 @@ async function approve(tx: Tx, { id, kind }: Move['piece'], profileId: string) {
 export async function settleReview(
   tx: Tx,
   piece: { id: string; project_id: string; status: PieceStatus },
-  where: Parameters<typeof recordActivity>[1],
+  where: Where,
 ) {
   const assets = await tx
     .selectFrom('app.assets')
@@ -140,6 +147,14 @@ export async function settleReview(
   const approved =
     assets.length > 0 && assets.every(({ status }) => status === 'approved');
   if (!approved) return backToDraft(tx, piece, where);
+  await approvePiece(tx, piece, where);
+}
+
+export async function approvePiece(
+  tx: Tx,
+  piece: { id: string; project_id: string; status: PieceStatus },
+  where: Where,
+) {
   await putLast(tx, piece, 'approved');
   const change = { from: piece.status, to: 'approved' } as const;
   await recordActivity(tx, where, 'piece.moved', change);
@@ -149,7 +164,7 @@ export async function settleReview(
 export async function loseApproval(
   tx: Tx,
   piece: { id: string; project_id: string; status: PieceStatus },
-  where: Parameters<typeof recordActivity>[1],
+  where: Where,
 ) {
   await forgetApproval(tx, piece.id);
   await backToDraft(tx, piece, where);
@@ -158,7 +173,7 @@ export async function loseApproval(
 export async function backToDraft(
   tx: Tx,
   piece: { id: string; project_id: string; status: PieceStatus },
-  where: Parameters<typeof recordActivity>[1],
+  where: Where,
 ) {
   await putLast(tx, piece, 'draft');
   const change = { from: piece.status, to: 'draft' } as const;

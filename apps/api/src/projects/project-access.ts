@@ -19,6 +19,7 @@ export async function readableProject(
       'id',
       'workspace_id as workspaceId',
       'archived_at as archivedAt',
+      'lead_id as leadId',
       'requires_client_approval as requiresClientApproval',
     ])
     .executeTakeFirst();
@@ -34,6 +35,11 @@ export async function editableProject(
   profileId: string,
 ) {
   const project = await readableProject(tx, projectId, profileId, 'editor');
+  requireActive(project);
+  return project;
+}
+
+export function requireActive(project: { archivedAt: Date | null }) {
   if (project.archivedAt) {
     throw new AppError(
       HttpStatus.CONFLICT,
@@ -41,7 +47,6 @@ export async function editableProject(
       'Recover the project to change it',
     );
   }
-  return project;
 }
 
 export async function requireMember(

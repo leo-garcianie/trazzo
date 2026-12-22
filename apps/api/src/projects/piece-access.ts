@@ -1,5 +1,5 @@
 import type { MemberRole } from '@trazzo/contracts';
-import { recordActivity } from '../activity/record.js';
+import type { Where } from '../activity/record.js';
 import type { Tx } from '../database/schema.js';
 import { notFound } from '../workspaces/roles.js';
 import { editableProject, readableProject } from './project-access.js';
@@ -70,7 +70,7 @@ function whereOf(
   piece: { id: string },
   project: { id: string; workspaceId: string },
   profileId: string,
-): Parameters<typeof recordActivity>[1] {
+): Where {
   return {
     workspaceId: project.workspaceId,
     profileId,
