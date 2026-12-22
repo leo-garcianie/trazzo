@@ -1,0 +1,94 @@
+.picker {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.label {
+  margin-bottom: 0.4375rem;
+  padding: 0;
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.cover,
+.background {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.cover {
+  width: 3.375rem;
+  height: 3.375rem;
+}
+
+.background {
+  width: 2.125rem;
+  height: 2.125rem;
+  border: 1px solid var(--line);
+}
+
+/* Around it, with a gap, so it is seen on any background. */
+.cover:has(:checked),
+.background:has(:checked) {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.cover:has(:focus-visible),
+.background:has(:focus-visible) {
+  outline: 3px solid var(--charcoal);
+  outline-offset: 2px;
+}
+
+.radio {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.all {
+  min-height: 3.375rem;
+  padding: 0 0.9375rem;
+  border: 1px dashed var(--draft-line);
+  border-radius: var(--radius-small);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+  cursor: pointer;
+}
+
+.oat {
+  background: var(--cover-oat);
+}
+
+.sage {
+  background: var(--cover-sage);
+}
+
+.rose {
+  background: var(--cover-rose);
+}
+
+.ink {
+  background: var(--charcoal);
+}

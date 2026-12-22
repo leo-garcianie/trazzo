@@ -26,6 +26,16 @@ export const projectTemplateSchema = z.enum([
   'social',
   'blank',
 ]);
+/** For whoever does not choose one. */
+export const TEMPLATE_COVERS: Record<
+  z.infer<typeof projectTemplateSchema>,
+  z.infer<typeof illustrationSchema>
+> = {
+  identity: { key: 'stamp', background: 'sage' },
+  launch: { key: 'megaphone', background: 'rose' },
+  social: { key: 'phone', background: 'oat' },
+  blank: { key: 'sketch', background: 'oat' },
+};
 export const projectStateSchema = z.enum(['active', 'archived', 'deleted']);
 
 export const personSchema = z.strictObject({
@@ -95,5 +105,6 @@ export type ProjectTemplate = z.infer<typeof projectTemplateSchema>;
 export type ProjectState = z.infer<typeof projectStateSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export type CreateProject = z.infer<typeof createProjectSchema>;
+export type NewProject = z.input<typeof createProjectSchema>;
 export type UpdateProject = z.infer<typeof updateProjectSchema>;
 export type ListProjects = z.infer<typeof listProjectsSchema>;
