@@ -102,6 +102,7 @@ erDiagram
 ```
 
 - `profiles.id` es el mismo id de la cuenta en Supabase Auth. Al eliminar una cuenta, la ficha queda anónima y el trabajo del equipo se conserva.
+- `idempotency_keys` guarda un día lo que se respondió a cada `Idempotency-Key`, por persona. No sale en el diagrama, igual que las tablas de la cola, que viven en el esquema `pgboss`.
 - `former_members` recuerda quién salió, para seguir mostrando su nombre junto a su trabajo. No da acceso.
 - La invitación guarda solo una huella del token. Reenviarla crea un token nuevo y vuelve a contar los 7 días.
 - `subscriptions` existe para todos los espacios, también los de Gratis.

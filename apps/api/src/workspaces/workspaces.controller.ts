@@ -23,6 +23,7 @@ import {
 } from '@trazzo/contracts';
 import { Access, CurrentSession } from '../access/access.js';
 import type { Session } from '../access/session.js';
+import { IdempotencyKey } from '../idempotency/idempotency-key.js';
 import { InvitationsService } from './invitations.service.js';
 import { WorkspacesService } from './workspaces.service.js';
 
@@ -38,8 +39,9 @@ export class WorkspacesController {
   create(
     @CurrentSession() session: Session,
     @Body({ schema: workspaceNameSchema }) { name }: WorkspaceName,
+    @IdempotencyKey() key?: string,
   ): Promise<Workspace> {
-    return this.workspaces.create(session, name);
+    return this.workspaces.create(session, name, key);
   }
 
   @Patch(':id')

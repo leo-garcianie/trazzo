@@ -87,6 +87,11 @@ export class AccountService {
   delete(session: Session, deleteWorkspaces: string[]): Promise<void> {
     return this.as(session, async (tx) => {
       await openAccount(tx, session);
+      // Saved answers may include names the person chose.
+      await tx
+        .deleteFrom('app.idempotency_keys')
+        .where('profile_id', '=', session.profileId)
+        .execute();
       const { rows } = await sql<{ id: string }>`
         select app.delete_account(${deleteWorkspaces}::uuid[]) as id
       `.execute(tx);
