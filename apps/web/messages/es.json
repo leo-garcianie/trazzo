@@ -82,8 +82,12 @@
       "kind": "Tipo",
       "assignee": "Responsable",
       "due": "Fecha de entrega",
-      "cost": "Costo"
-    }
+      "cost": "Costo",
+      "starts": "Inicio",
+      "status": "Estado"
+    },
+    "noDates": "Sin fecha",
+    "noCost": "Sin costo"
   },
   "newProject": {
     "title": "Nuevo proyecto",
@@ -156,7 +160,6 @@
     }
   },
   "board": {
-    "title": "Tablero",
     "columns": "Estado",
     "search": "Buscar piezas",
     "anyKind": "Todos los tipos",
@@ -174,7 +177,14 @@
       "revision_conflict": "Alguien más cambió «{title}». Así quedó.",
       "failed": "No pudimos mover «{title}». Inténtalo otra vez."
     },
-    "first": "Añade la primera pieza. Un brief es buen punto de partida: deja claro el objetivo antes de diseñar."
+    "first": "Añade la primera pieza. Un brief es buen punto de partida: deja claro el objetivo antes de diseñar.",
+    "view": "Vista",
+    "views": {
+      "board": "Tablero",
+      "list": "Lista",
+      "timeline": "Cronograma"
+    },
+    "dated": "Cambiaron las fechas de «{title}»."
   },
   "addPiece": {
     "title": "Añadir pieza",
@@ -195,5 +205,15 @@
     "assigned": "{amount} asignados",
     "team": "Equipo",
     "lead": "Dirige {name}"
+  },
+  "timeline": {
+    "today": "Hoy",
+    "hint": "Arrastra una barra para mover sus fechas, o tócala para escribirlas.",
+    "noDates": "Sin fechas",
+    "addDates": "Sin fechas: poner las de {title}",
+    "fromTo": "{title}, del {from} al {to}",
+    "until": "{title}, hasta el {to}",
+    "datesOf": "Fechas de {title}",
+    "save": "Guardar"
   }
 }
