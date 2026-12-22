@@ -15,7 +15,7 @@ import { requireMember } from '../projects/project-access.js';
 import { notFound } from '../workspaces/roles.js';
 
 /** What a conversation needs to know about its piece. */
-type Piece = { id: string; assignee_id: string | null };
+type Piece = { id: string; assignee_id: string | null; created_by: string };
 
 export function actorColumns(where: Where) {
   return 'clientId' in where
@@ -222,6 +222,8 @@ export async function addComment(
   await notify(tx, event, 'mention', people);
   await notify(tx, event, 'reply', [
     piece.assignee_id,
+    // A client does not know whom to mention, so someone always hears.
+    'clientId' in where ? piece.created_by : null,
     ...before.map(({ actor_profile_id }) => actor_profile_id),
   ]);
   return id;

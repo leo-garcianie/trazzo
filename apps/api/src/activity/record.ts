@@ -30,6 +30,8 @@ type Events = {
   'asset.created': { assetId: string };
   'asset.version_added': { assetId: string };
   'asset.deleted': { assetId: string };
+  'share_link.created': Record<string, never>;
+  'share_link.revoked': Record<string, never>;
   'comment.created': { threadId: string };
   // The variation, or null for a text.
   'review.approved': { assetId: string | null };

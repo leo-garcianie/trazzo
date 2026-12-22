@@ -1,14 +1,17 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { createRemoteJWKSet } from 'jose';
 import type { Env } from '../config/env.js';
 import { AccessGuard } from './access.guard.js';
 import { SessionReader, SIGNING_KEYS } from './session.js';
+import { ShareTokens } from './share.js';
 
+@Global()
 @Module({
   providers: [
     SessionReader,
+    ShareTokens,
     { provide: APP_GUARD, useClass: AccessGuard },
     {
       provide: SIGNING_KEYS,
@@ -21,5 +24,6 @@ import { SessionReader, SIGNING_KEYS } from './session.js';
       },
     },
   ],
+  exports: [ShareTokens],
 })
 export class AccessModule {}

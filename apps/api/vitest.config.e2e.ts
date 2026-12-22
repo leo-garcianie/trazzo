@@ -10,6 +10,7 @@ export default defineConfig({
     env: {
       SUPABASE_URL: 'https://test.supabase.co',
       DATABASE_URL: 'postgresql://trazzo_api@localhost:1/none',
+      SHARE_LINK_SECRET: 'only-for-tests-only-for-tests-only',
     },
     root: './',
     include: ['**/*.e2e-spec.ts'],
