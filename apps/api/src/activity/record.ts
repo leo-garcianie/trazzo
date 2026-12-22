@@ -40,6 +40,8 @@ type Events = {
 
 /** Where something happened and who did it: a person, or a client. */
 export type Where = {
+  /** Trazzo IA did it, for this person. */
+  byAi?: boolean;
   workspaceId: string;
   projectId?: string;
   pieceId?: string;
@@ -55,7 +57,10 @@ export async function recordActivity<T extends keyof Events>(
   const actor =
     'clientId' in where
       ? ({ actor_kind: 'client', actor_client_id: where.clientId } as const)
-      : ({ actor_kind: 'person', actor_profile_id: where.profileId } as const);
+      : ({
+          actor_kind: where.byAi ? 'ai' : 'person',
+          actor_profile_id: where.profileId,
+        } as const);
   const { id } = await tx
     .insertInto('app.activity_events')
     .values({

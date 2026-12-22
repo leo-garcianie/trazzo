@@ -5,6 +5,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module.js';
 import { AccessModule } from './access/access.module.js';
 import { AssetsModule } from './assets/assets.module.js';
 import { envSchema } from './config/env.js';
+import { AiModule } from './ai/ai.module.js';
 import { BillingModule } from './billing/billing.module.js';
 import { BrandKitsModule } from './brand-kits/brand-kits.module.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -32,6 +33,7 @@ import { ProjectsModule } from './projects/projects.module.js';
     OverviewModule,
     BrandKitsModule,
     BillingModule,
+    AiModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_FILTER, useClass: ErrorFilter }],

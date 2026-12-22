@@ -14,7 +14,7 @@ import { DatabaseService } from '../database/database.service.js';
 import type { Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
 import { once } from '../idempotency/once.js';
-import { requireRole } from '../workspaces/roles.js';
+import { notFound, requireRole } from '../workspaces/roles.js';
 import { addPieces, saveCost } from './add-pieces.js';
 import { editablePiece } from './piece-access.js';
 import { pieceRows, readPiece, toPiece } from './piece-rows.js';
@@ -57,22 +57,29 @@ export class PiecesService {
   create(
     session: Session,
     projectId: string,
-    { pieces }: CreatePieces,
+    { pieces, aiMessageId }: CreatePieces,
     key?: string,
   ): Promise<Piece[]> {
     const { profileId } = session;
     return this.as(session, async (tx) => {
       const { workspaceId } = await editableProject(tx, projectId, profileId);
       const request = { profileId, key, action: 'piece.create' };
-      return once(tx, { ...request, projectId, pieces }, async () => {
-        for (const piece of pieces) {
-          requireOrder(piece.startsOn, piece.dueOn);
-          await requireMember(tx, workspaceId, piece.assigneeId);
-        }
-        const project = { id: projectId, workspaceId };
-        const ids = await addPieces(tx, project, profileId, pieces);
-        return Promise.all(ids.map((id) => readPiece(tx, session, id)));
-      });
+      return once(
+        tx,
+        { ...request, projectId, pieces, aiMessageId },
+        async () => {
+          if (aiMessageId) await requireProposal(tx, projectId, aiMessageId);
+          for (const piece of pieces) {
+            requireOrder(piece.startsOn, piece.dueOn);
+            await requireMember(tx, workspaceId, piece.assigneeId);
+          }
+          const project = { id: projectId, workspaceId };
+          const ids = await addPieces(tx, project, profileId, pieces, {
+            byAi: aiMessageId !== undefined,
+          });
+          return Promise.all(ids.map((id) => readPiece(tx, session, id)));
+        },
+      );
     });
   }
 
@@ -259,6 +266,19 @@ async function findPosition(
       .execute();
   }
   return between(await column())!;
+}
+
+/** An answer with pieces, from one of their conversations here. */
+async function requireProposal(tx: Tx, projectId: string, messageId: string) {
+  const message = await tx
+    .selectFrom('app.ai_messages as m')
+    .innerJoin('app.ai_conversations as c', 'c.id', 'm.conversation_id')
+    .where('m.id', '=', messageId)
+    .where('c.project_id', '=', projectId)
+    .where('m.proposal', 'is not', null)
+    .select('m.id')
+    .executeTakeFirst();
+  if (!message) throw notFound('Message');
 }
 
 function requireOrder(startsOn?: string | null, dueOn?: string | null) {

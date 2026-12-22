@@ -328,7 +328,8 @@ sequenceDiagram
   alt Sin créditos
     A-->>W: Cuándo se renuevan
   else Tope diario alcanzado
-    A-->>W: Ejemplo ya hecho, marcado como ejemplo
+    A-->>W: Tope alcanzado
+    W-->>E: Ejemplo ya hecho, marcado como ejemplo
   else Hay saldo
     A->>B: Lee el proyecto con los permisos de la persona
     A->>I: Instrucciones, contexto y mensaje

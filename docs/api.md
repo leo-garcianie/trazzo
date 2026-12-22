@@ -226,6 +226,22 @@ Quién recibe aviso, siempre sin contar a quien hizo la acción:
 | `PATCH /brand-kits/:id` | Editar kit | P E | MA-1 |
 | `DELETE /brand-kits/:id` | Eliminar kit. Sus proyectos se quedan sin kit | P E | MA-1 |
 
+- Una pregunta es `{ text, locale? }` y retomar es `{ resume: true }`. Se retoma la última respuesta si se detuvo, se cortó o falló.
+- La respuesta llega como `text/event-stream`. Cada línea `data:` es un JSON: `start` con la pregunta y la respuesta vacía, varios `text`, y `end` con la respuesta completa y los créditos usados. Si algo falla antes de empezar, es un error normal; si falla después, `end` trae `error`.
+- Si la persona cierra la página, la respuesta se termina y se guarda.
+- `sources` dice qué textos leyó. `proposal` trae piezas propuestas: se agregan con `POST /projects/:id/pieces` y `aiMessageId`, y quedan marcadas como hechas con IA.
+- Una respuesta aparta 10 créditos y cobra de 1 a 10, según lo que costó. Reescribir cuesta 1. Lo que falla no se cobra.
+
+| Código | Estado | Cuándo |
+|---|---|---|
+| `credits.not_enough` | 402 | No alcanzan. `details` trae cuántos faltan y cuándo se renuevan |
+| `ai.daily_limit` | 429 | Se llegó al tope diario de toda la app. La web muestra un ejemplo ya hecho y lo dice |
+| `ai.unavailable` | 503 | Falta la clave del proveedor. La web también muestra el ejemplo |
+| `ai.busy` | 409 | Todavía responde la pregunta anterior |
+| `ai.nothing_to_resume` | 409 | La última respuesta está completa |
+| `ai.failed` | 502, o en `end` | El proveedor falló |
+| `ai.refused` | En `end` | El proveedor no quiso responder eso |
+
 - El kit de un proyecto se elige con `brandKitId` al crearlo o editarlo.
 - El logo es una imagen subida sin `projectId`. Al cambiarlo por otro, el anterior se borra.
 - Dos kits del mismo espacio no pueden llamarse igual: responde 409 con `brand_kit.name_taken`.

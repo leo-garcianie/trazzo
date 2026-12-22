@@ -1,4 +1,5 @@
 import type {
+  AiMessage,
   AssetStatus,
   BrandColor,
   Illustration,
@@ -9,6 +10,7 @@ import type {
   PieceStatus,
   Plan,
   ProjectTemplate,
+  ProposedPiece,
 } from '@trazzo/contracts';
 import type {
   ColumnType,
@@ -233,12 +235,38 @@ export interface Database {
   };
   'app.ai_conversations': {
     id: Generated<string>;
+    project_id: string;
     profile_id: string;
     title: Generated<string>;
     created_at: Generated<Date>;
+    updated_at: Generated<Date>;
   };
+  'app.ai_requests': {
+    id: Generated<string>;
+    workspace_id: string;
+    project_id: string | null;
+    profile_id: string;
+    kind: 'chat' | 'text' | 'image';
+    status: 'queued' | 'running' | 'done' | 'partial' | 'failed';
+    input: Record<string, unknown>;
+    // What was reserved, until it finishes. Decimals arrive as text.
+    cost_usd: ColumnType<string, number, number>;
+    error: string | null;
+    created_at: Generated<Date>;
+    finished_at: Date | null;
+  };
+  'app.ai_daily_spend': { day: string; spent_usd: Generated<string> };
   'app.ai_messages': {
+    id: Generated<string>;
     conversation_id: string;
+    ai_request_id: string | null;
+    status: Generated<AiMessage['status']>;
+    sources: JSONColumnType<AiMessage['sources'], string | undefined, string>;
+    proposal: JSONColumnType<
+      ProposedPiece[] | null,
+      string | null | undefined,
+      string | null
+    >;
     role: 'user' | 'assistant';
     content: Generated<string>;
     created_at: Generated<Date>;

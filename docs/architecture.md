@@ -171,7 +171,7 @@ La IA, los pagos y el correo se usan a través de una interfaz propia. Sirve par
 | Uso | Modelo | Precio publicado al 21 dic 2026 |
 |---|---|---|
 | Chat y planes | `claude-sonnet-5-6` | $2 por millón de tokens de entrada y $10 de salida |
-| Reescribir fragmentos de un brief | `claude-haiku-5-5` | $0.10 y $0.50, con instrucciones de hasta 100,000 tokens |
+| Reescribir fragmentos de un texto | `claude-haiku-5-5` | $0.10 y $0.50, con instrucciones de hasta 100,000 tokens |
 | Imágenes | `gpt-image-2.6-flare`, calidad media | Cerca de $0.02 por imagen, según Arena |
 
 Flare es el más barato de los que escriben bien dentro de la imagen. Antes de programar la generación se compara con Nano Banana 3 usando las mismas instrucciones en español, con acentos. OpenAI puede pedir que se verifique la organización; si eso estorba, se usa Nano Banana 3.
@@ -197,7 +197,7 @@ La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el ch
 | Archivos con contenido peligroso | Lista de tipos permitidos, revisión del tipo real, y se sirven desde otro dominio. Un SVG nunca se inserta como código |
 | Instrucciones escondidas en un brief | La IA trata el contenido como datos. Solo propone: crear piezas o reemplazar texto necesita un clic de la persona |
 | Avisos falsos de Stripe | Se comprueba la firma y se descartan los repetidos |
-| Gasto de IA descontrolado | Créditos por espacio y tope diario para toda la app, reservado antes de llamar al proveedor |
+| Gasto de IA descontrolado | Créditos por espacio y tope diario para toda la app, reservado antes de llamar al proveedor (`AI_DAILY_BUDGET_USD`, $2 si no se indica) |
 
 ## Tareas programadas
 
@@ -208,6 +208,6 @@ La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el ch
 | Borrar copias de la demo vencidas | Cada hora |
 | Borrar de Storage lo que ya nadie usa y las subidas que nunca terminaron. **Ya funciona** | Cada hora |
 | Cargar los créditos del mes a cada espacio Gratis. **Ya funciona** | Cada día, a los que empiezan periodo |
-| Devolver créditos de generaciones atoradas | Cada 10 minutos |
+| Devolver créditos de respuestas y generaciones atoradas. **Ya funciona** con las respuestas | Cada 10 minutos |
 
 Los créditos de Equipo se cargan cuando Stripe confirma el pago del mes.

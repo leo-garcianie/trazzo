@@ -48,6 +48,8 @@ export const createPiecesSchema = z.strictObject({
     )
     .min(1)
     .max(50),
+  // The answer of Trazzo IA they come from. It marks them as made with AI.
+  aiMessageId: z.uuid().optional(),
 });
 
 export const updatePieceSchema = editable
