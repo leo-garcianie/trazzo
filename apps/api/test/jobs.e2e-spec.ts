@@ -65,6 +65,7 @@ describe('Jobs (e2e)', () => {
   it('schedules every job', async () => {
     const names = (await boss.getSchedules()).map(({ name }) => name);
     expect(names.sort()).toEqual([
+      'credits.renew',
       'files.clean',
       'flaky',
       'idempotency.clean',

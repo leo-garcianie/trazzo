@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import type {
   CreateProject,
   MemberRole,
+  Plan,
   Project,
   ProjectState,
   UpdateProject,
@@ -9,6 +10,8 @@ import type {
 import { sql, type UpdateObject } from 'kysely';
 import type { Session } from '../access/session.js';
 import { recordActivity } from '../activity/record.js';
+import { PLANS } from '../billing/plans.js';
+import { findKit } from '../brand-kits/brand-kits.service.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Database, Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
@@ -19,8 +22,6 @@ import { coverColumns } from './cover.js';
 import { editableProject, requireMember } from './project-access.js';
 import { projectRows, STATE, toProject } from './project-rows.js';
 import { TEMPLATES } from './templates.js';
-
-const MAX_ACTIVE_PROJECTS = { free: 3, team: Infinity };
 
 @Injectable()
 export class ProjectsService {
@@ -65,6 +66,7 @@ export class ProjectsService {
       return once(tx, { ...request, workspaceId, project }, async () => {
         await requireProjectRoom(tx, workspaceId);
         await requireMember(tx, workspaceId, project.leadId);
+        await requireKit(tx, workspaceId, project.brandKitId);
         const template = TEMPLATES[project.template];
         const locale = project.contentLocale ?? (await myLocale(tx, profileId));
         const { id } = await tx
@@ -81,6 +83,7 @@ export class ProjectsService {
             lead_id: project.leadId,
             due_on: project.dueOn,
             content_locale: locale,
+            brand_kit_id: project.brandKitId,
             requires_client_approval: project.requiresClientApproval,
             created_by: profileId,
           })
@@ -116,6 +119,7 @@ export class ProjectsService {
     return this.as(session, async (tx) => {
       const { workspaceId } = await editableProject(tx, id, profileId);
       await requireMember(tx, workspaceId, changes.leadId);
+      await requireKit(tx, workspaceId, changes.brandKitId);
       await tx
         .updateTable('app.projects')
         .set({
@@ -125,6 +129,7 @@ export class ProjectsService {
           lead_id: changes.leadId,
           due_on: changes.dueOn,
           content_locale: changes.contentLocale,
+          brand_kit_id: changes.brandKitId,
           requires_client_approval: changes.requiresClientApproval,
           updated_at: sql<Date>`now()`,
         })
@@ -260,22 +265,40 @@ async function requireProjectRoom(tx: Tx, workspaceId: string) {
   await sql`select pg_advisory_xact_lock(hashtextextended(${`projects:${workspaceId}`}, 0))`.execute(
     tx,
   );
-  const { plan, active } = await tx
-    .selectFrom('app.projects')
-    .where('workspace_id', '=', workspaceId)
-    .where('archived_at', 'is', null)
-    .where('deleted_at', 'is', null)
-    .select([
-      sql<'free' | 'team'>`app.workspace_plan(${workspaceId})`.as('plan'),
-      sql<number>`count(*)::int`.as('active'),
-    ])
-    .executeTakeFirstOrThrow();
-  if (active >= MAX_ACTIVE_PROJECTS[plan]) {
+  const {
+    rows: [{ plan }],
+  } = await sql<{
+    plan: Plan;
+  }>`select app.workspace_plan(${workspaceId}) as plan`.execute(tx);
+  const limit = PLANS[plan].activeProjects;
+  if ((await activeProjects(tx, workspaceId)) >= limit) {
     throw new AppError(
       HttpStatus.PAYMENT_REQUIRED,
       'plan.projects_limit',
       'The plan has no room for more active projects',
-      { plan, limit: MAX_ACTIVE_PROJECTS[plan] },
+      { plan, limit },
     );
   }
+}
+
+export async function activeProjects(tx: Tx, workspaceId: string) {
+  const { active } = await tx
+    .selectFrom('app.projects')
+    .where('workspace_id', '=', workspaceId)
+    .where('archived_at', 'is', null)
+    .where('deleted_at', 'is', null)
+    .select(sql<number>`count(*)::int`.as('active'))
+    .executeTakeFirstOrThrow();
+  return active;
+}
+
+/** The kit has to be from the same workspace. */
+async function requireKit(
+  tx: Tx,
+  workspaceId: string,
+  id: string | null | undefined,
+) {
+  if (!id) return;
+  const kit = await findKit(tx, id);
+  if (kit.workspace_id !== workspaceId) throw notFound('Brand kit');
 }

@@ -48,7 +48,9 @@ export const projectSchema = z.strictObject({
   cover: coverSchema,
   lead: personSchema.nullable(),
   dueOn: z.iso.date().nullable(),
+  // The language the AI writes in, and the brand it follows.
   contentLocale: localeSchema,
+  brandKitId: z.uuid().nullable(),
   requiresClientApproval: z.boolean(),
   state: projectStateSchema,
   // Can be recovered until 30 days after this.
@@ -70,6 +72,7 @@ const editable = z.strictObject({
   dueOn: z.iso.date().nullable(),
   budgetMinor: amountSchema.nullable(),
   contentLocale: localeSchema,
+  brandKitId: z.uuid().nullable(),
   requiresClientApproval: z.boolean(),
 });
 

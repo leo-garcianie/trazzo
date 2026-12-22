@@ -96,7 +96,8 @@ flowchart LR
 | Revisión y comentarios | `reviews` | `reviews`, `comment_threads`, `comments`, `comment_mentions` |
 | Inicio y búsqueda | `overview` | Ninguna: solo lee |
 | Enlace del cliente | `sharing` | `share_links`, `clients` |
-| Trazzo IA y kit de marca | `ai` | `ai_conversations`, `ai_messages`, `ai_requests`, `ai_daily_spend`, `brand_kits` |
+| Trazzo IA | `ai` | `ai_conversations`, `ai_messages`, `ai_requests`, `ai_daily_spend` |
+| Kit de marca | `brand-kits` | `brand_kits` |
 | Plan y créditos | `billing` | `subscriptions`, `credit_entries`, `stripe_events` |
 | Demo | `demo` | |
 
@@ -206,7 +207,7 @@ La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el ch
 | Borrar proyectos y piezas eliminados hace 30 días. **Ya funciona** | Cada día |
 | Borrar copias de la demo vencidas | Cada hora |
 | Borrar de Storage lo que ya nadie usa y las subidas que nunca terminaron. **Ya funciona** | Cada hora |
-| Cargar los créditos del mes a cada espacio Gratis | Cada día, a los que empiezan periodo |
+| Cargar los créditos del mes a cada espacio Gratis. **Ya funciona** | Cada día, a los que empiezan periodo |
 | Devolver créditos de generaciones atoradas | Cada 10 minutos |
 
 Los créditos de Equipo se cargan cuando Stripe confirma el pago del mes.

@@ -1,4 +1,5 @@
 import type { DatabaseService } from '../database/database.service.js';
+import { renewFreeCredits } from '../billing/renew-credits.js';
 import { cleanFiles } from '../files/clean-files.js';
 import type { FileStorage } from '../files/file-storage.js';
 import { cleanIdempotencyKeys } from '../idempotency/clean-keys.js';
@@ -22,6 +23,11 @@ export function scheduledJobs(
   storage: FileStorage,
 ): Job[] {
   return [
+    {
+      name: 'credits.renew',
+      cron: '5 0 * * *',
+      run: () => renewFreeCredits(database),
+    },
     {
       name: 'idempotency.clean',
       cron: '15 9 * * *',

@@ -13,3 +13,5 @@ export * from './review.js';
 export * from './sharing.js';
 export * from './activity.js';
 export * from './overview.js';
+export * from './brand-kit.js';
+export * from './usage.js';

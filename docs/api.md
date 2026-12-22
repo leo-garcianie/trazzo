@@ -224,13 +224,18 @@ Quién recibe aviso, siempre sin contar a quien hizo la acción:
 | `GET /workspaces/:id/brand-kits` | Kits de marca | P E L | MA-1 |
 | `POST /workspaces/:id/brand-kits` | Crear kit | P E | MA-1 |
 | `PATCH /brand-kits/:id` | Editar kit | P E | MA-1 |
-| `DELETE /brand-kits/:id` | Eliminar kit | P E | MA-1 |
+| `DELETE /brand-kits/:id` | Eliminar kit. Sus proyectos se quedan sin kit | P E | MA-1 |
+
+- El kit de un proyecto se elige con `brandKitId` al crearlo o editarlo.
+- El logo es una imagen subida sin `projectId`. Al cambiarlo por otro, el anterior se borra.
+- Dos kits del mismo espacio no pueden llamarse igual: responde 409 con `brand_kit.name_taken`.
 
 ### Plan y demo
 
 | Ruta | Hace | Quién | Cubre |
 |---|---|---|---|
-| `GET /workspaces/:id/usage` | Saldo de créditos y límites. El detalle, solo al propietario | P E | PA-2 |
+| `GET /workspaces/:id/usage` | Saldo de créditos y límites del plan | P E | PA-2 |
+| `GET /workspaces/:id/usage/entries` | En qué se usaron los créditos del mes | P | PA-2 |
 | `GET /workspaces/:id/plan` | Plan y próximo cobro | P | PA-1 |
 | `POST /workspaces/:id/plan/checkout` | Pasar a Equipo | P | PA-1 |
 | `POST /workspaces/:id/plan/downgrade` | Pasar a Gratis al final del mes | P | PA-1 |
