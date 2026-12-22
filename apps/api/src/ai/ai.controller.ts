@@ -28,6 +28,7 @@ import {
 } from '@trazzo/contracts';
 import type { Response } from 'express';
 import { Access, CurrentSession } from '../access/access.js';
+import { LimitTo } from '../access/limits.js';
 import type { Session } from '../access/session.js';
 import { IdempotencyKey } from '../idempotency/idempotency-key.js';
 import { ChatService } from './chat.service.js';
@@ -72,6 +73,7 @@ export class AiController {
     return this.chat.messages(session, id, query);
   }
 
+  @LimitTo({ limit: 20, minutes: 1 })
   @Post('conversations/:id/messages')
   async ask(
     @CurrentSession() session: Session,
@@ -117,6 +119,7 @@ export class AiController {
     return this.chat.stop(session, id);
   }
 
+  @LimitTo({ limit: 20, minutes: 1 })
   @Post('pieces/:id/rewrite')
   @HttpCode(HttpStatus.OK)
   rewrite(
@@ -127,6 +130,7 @@ export class AiController {
     return this.rewriting.rewrite(session, id, rewrite);
   }
 
+  @LimitTo({ limit: 10, minutes: 1 })
   @Post('projects/:id/images')
   @HttpCode(HttpStatus.ACCEPTED)
   createImages(

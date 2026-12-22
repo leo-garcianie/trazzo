@@ -14,6 +14,8 @@ export const envSchema = z.object({
   OPENAI_API_KEY: z.string().optional(),
   // The most the whole app can spend on AI in a day.
   AI_DAILY_BUDGET_USD: z.coerce.number().min(0).default(2),
+  // How many servers of ours a request goes through before this one.
+  PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
   // Where the website is, to come back to it from Stripe.
   WEB_URL: z
     .url()

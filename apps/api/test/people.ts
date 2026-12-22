@@ -27,10 +27,10 @@ export function createPeople({
     app.get(DatabaseService).actAs({ role: 'app_service' }, run);
 
   /** Someone who signed in, with their own requests. */
-  async function newPerson() {
+  async function newPerson({ anonymous = false } = {}) {
     const id = randomUUID();
     const email = `${id}@example.com`;
-    const token = await signSession(privateKey, id, { email });
+    const token = await signSession(privateKey, id, { email, anonymous });
     const call =
       (method: keyof Requests): Call =>
       (path, body) =>

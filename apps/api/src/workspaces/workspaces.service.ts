@@ -14,6 +14,13 @@ export class WorkspacesService {
   constructor(private readonly database: DatabaseService) {}
 
   create(session: Session, name: string, key?: string) {
+    if (session.anonymous) {
+      throw new AppError(
+        HttpStatus.FORBIDDEN,
+        'demo.limited',
+        'Create an account to have your own workspaces',
+      );
+    }
     return this.as(session, async (tx) => {
       await openAccount(tx, session);
       const { profileId } = session;

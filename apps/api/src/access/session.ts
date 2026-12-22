@@ -10,6 +10,7 @@ export const SIGNING_KEYS = Symbol('SIGNING_KEYS');
 const claimsSchema = z.object({
   sub: z.uuid(),
   email: z.email().optional().catch(undefined),
+  is_anonymous: z.boolean().catch(false),
   // The person can change these at will: fine for a name, never for access.
   user_metadata: z.record(z.string(), z.unknown()).catch({}),
 });
@@ -17,6 +18,8 @@ const claimsSchema = z.object({
 export type Session = {
   profileId: string;
   email?: string;
+  /** Someone trying the demo, without an account. */
+  anonymous: boolean;
   metadata: Record<string, unknown>;
 };
 
@@ -46,6 +49,7 @@ export class SessionReader {
       return {
         profileId: claims.sub,
         email: claims.email,
+        anonymous: claims.is_anonymous,
         metadata: claims.user_metadata,
       };
     } catch (error) {

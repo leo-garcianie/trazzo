@@ -18,7 +18,9 @@ import { notFound, requireRole } from '../workspaces/roles.js';
 import { FileStorage, LINK_SECONDS } from './file-storage.js';
 import { looksLike } from './file-type.js';
 
-export const WORKSPACE_BYTES = 200 * 1024 * 1024;
+const WORKSPACE_BYTES = 200 * 1024 * 1024;
+/** All the visits share what the project has. */
+const DEMO_BYTES = 20 * 1024 * 1024;
 
 @Injectable()
 export class FilesService {
@@ -198,12 +200,22 @@ export async function requireRoom(tx: Tx, workspaceId: string, bytes: number) {
     tx,
   );
   const used = await usedBytes(tx, workspaceId);
-  if (used + bytes > WORKSPACE_BYTES) {
+  const limitBytes = await limitOf(tx, workspaceId);
+  if (used + bytes > limitBytes) {
     throw tooLarge('workspace.storage_full', 'The workspace has no room left', {
       usedBytes: used,
-      limitBytes: WORKSPACE_BYTES,
+      limitBytes,
     });
   }
+}
+
+export async function limitOf(tx: Tx, workspaceId: string) {
+  const { demo_expires_at } = await tx
+    .selectFrom('app.workspaces')
+    .where('id', '=', workspaceId)
+    .select('demo_expires_at')
+    .executeTakeFirstOrThrow();
+  return demo_expires_at ? DEMO_BYTES : WORKSPACE_BYTES;
 }
 
 function tooLarge(code: string, message: string, details: object) {

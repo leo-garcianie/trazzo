@@ -31,6 +31,20 @@ La web traduce a partir de `code`. `message` es solo para quien desarrolla.
 | 413 | El archivo pasa de 50 MB o el espacio está lleno |
 | 429 | Demasiados intentos |
 
+## Límites de uso
+
+Al pasarse, la API responde 429 con `request.rate_limited` y el encabezado `Retry-After`. Cada ruta cuenta aparte.
+
+| Qué | Límite |
+|---|---|
+| Cualquier ruta | 300 por minuto por persona, o por dirección si no hay sesión |
+| Preguntar a la IA y reescribir | 20 por minuto por persona, cada una |
+| Generar imágenes | 10 por minuto por persona |
+| Abrir un enlace de cliente | 60 por minuto por dirección |
+| Probar la demo | 10 por hora por dirección |
+
+Los intentos de entrar los limita Supabase. La cuenta vive en la memoria de la API, porque hay un solo proceso: si algún día hay varios, hay que compartirla.
+
 ## Rutas
 
 P = propietario, E = editor, L = lector, C = cliente con enlace.
@@ -268,9 +282,14 @@ Quién recibe aviso, siempre sin contar a quien hizo la acción:
 - `renewsOn` es el próximo cobro o, si `ending` es verdadero, el último día en Equipo.
 - Se cobra por miembro, sin contar invitaciones pendientes. Cuando alguien entra o sale, el cobro se ajusta en unos 10 minutos y la diferencia se suma al siguiente pago.
 - Al volver a Gratis se anulan las invitaciones pendientes. Los editores conservan su rol, pero solo leen hasta que el espacio vuelva a Equipo. Los propietarios siguen pudiendo cambiar todo.
+- `POST /demo` recibe `{ locale }` y pide una sesión anónima de Supabase. Responde el espacio, el proyecto con más cosas, el enlace de su cliente y cuándo vence. Repetirlo abre la misma copia.
+- La demo está en Equipo, con 60 créditos y 20 MB. No deja crear más espacios.
+- `demoExpiresAt`, en cada espacio de `GET /me`, dice si es una demo y hasta cuándo dura.
 
 | Código | Estado | Cuándo |
 |---|---|---|
+| `demo.only_visitors` | 403 | Ya tiene una cuenta |
+| `demo.limited` | 403 | La demo no permite eso |
 | `plan.read_only` | 402 | Un editor quiso cambiar algo en un espacio Gratis |
 | `plan.already_team` | 409 | Quiso pagar y ya está en Equipo |
 | `plan.already_free` | 409 | Quiso bajar o quedarse, y ya está en Gratis |
