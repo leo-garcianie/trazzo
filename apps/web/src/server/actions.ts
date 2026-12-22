@@ -1,6 +1,11 @@
 'use server';
 
-import { demoSchema, localeSchema } from '@trazzo/contracts';
+import {
+  demoSchema,
+  localeSchema,
+  meSchema,
+  type Locale,
+} from '@trazzo/contracts';
 import { redirect } from 'next/navigation';
 import { api, ApiError } from './api';
 import { env } from './env';
@@ -33,6 +38,11 @@ export async function leave() {
   // Only here: other computers stay in.
   await auth.signOut({ scope: 'local' });
   redirect('/login');
+}
+
+/** In the account, so it is the same in any computer. */
+export async function saveLanguage(locale: Locale) {
+  await api('/me', meSchema, { method: 'PATCH', body: { locale } });
 }
 
 async function askGoogle() {

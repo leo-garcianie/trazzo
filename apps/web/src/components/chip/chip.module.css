@@ -1,0 +1,72 @@
+.chip {
+  --border: 1px solid var(--back);
+
+  display: inline-flex;
+  flex: none;
+  height: 1.25rem;
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: var(--medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.tip {
+  width: 0.78125rem;
+  height: 100%;
+  margin-right: -1px;
+}
+
+.tip path {
+  fill: var(--back);
+  stroke: var(--back);
+}
+
+.tip circle {
+  fill: var(--dot);
+}
+
+.text {
+  display: flex;
+  align-items: center;
+  padding: 0 0.4375rem 0 0.1875rem;
+  border: var(--border);
+  border-left: 0;
+  background: var(--back);
+}
+
+.good {
+  --back: var(--good-pale);
+  --dot: var(--good);
+  --text: var(--green-dark);
+}
+
+.review {
+  --back: var(--review-pale);
+  --dot: var(--review);
+  --text: var(--review-dark);
+}
+
+.done {
+  --back: var(--done-pale);
+  --dot: var(--done);
+  --text: var(--done-dark);
+}
+
+.late {
+  --back: var(--clay-pale);
+  --dot: var(--clay);
+  --text: var(--clay-dark);
+}
+
+.draft {
+  --back: transparent;
+  --border: 1px dashed var(--draft-line);
+  --dot: var(--draft);
+  --text: var(--ink-muted);
+}
+
+.draft path {
+  stroke: var(--draft-line);
+  stroke-dasharray: 3 3;
+}

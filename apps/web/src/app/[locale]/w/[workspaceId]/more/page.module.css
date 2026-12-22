@@ -1,0 +1,21 @@
+.more {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 30rem;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 0.8125rem;
+}
+
+.name {
+  font-size: 1.125rem;
+  font-weight: var(--bold);
+  letter-spacing: -0.02em;
+}
+
+.workspace {
+  color: var(--ink-muted);
+}

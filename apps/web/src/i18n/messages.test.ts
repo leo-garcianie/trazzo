@@ -5,7 +5,7 @@ import es from '../../messages/es.json';
 function textsOf(messages: object, path = ''): string[] {
   return Object.entries(messages).flatMap(([key, value]) =>
     typeof value === 'string'
-      ? `${path}${key} ${(value.match(/\{\w+/g) ?? []).sort().join(' ')}`
+      ? `${path}${key} ${(value.match(/\{\w+(?=[,}])/g) ?? []).sort().join(' ')}`
       : textsOf(value as object, `${path}${key}.`),
   );
 }

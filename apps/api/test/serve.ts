@@ -83,7 +83,9 @@ async function answer(
   if (path === '/token') {
     const key = String(body.auth_code ?? body.refresh_token);
     const person = people.get(key);
-    people.delete(key);
+    // A page asks for several things at once, and all may renew the session:
+    // Supabase accepts the same refresh token again for a few seconds.
+    if (body.auth_code) people.delete(key);
     if (person) return { status: 200, body: await newSession(person) };
     return { status: 400, body: { error_code: 'bad_code', msg: 'Bad code' } };
   }
