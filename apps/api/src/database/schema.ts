@@ -196,6 +196,19 @@ export interface Database {
     read_at: Date | null;
     created_at: Generated<Date>;
   };
+  'app.share_links': {
+    id: Generated<string>;
+    project_id: string;
+    locale: Generated<Locale>;
+    expires_at: ColumnType<
+      Date | null,
+      string | null | undefined,
+      string | null
+    >;
+    revoked_at: Date | null;
+    created_by: string;
+    created_at: Generated<Date>;
+  };
   'app.clients': {
     id: Generated<string>;
     share_link_id: string;

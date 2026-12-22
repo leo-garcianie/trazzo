@@ -5,7 +5,7 @@ API interna: la usa solo la web de Trazzo. No es pública ni se documenta para t
 ## Reglas comunes
 
 - Todas las rutas empiezan con `/api/v1` y usan JSON. Los nombres van en inglés.
-- La persona se identifica con su sesión de Supabase. El cliente, con la cookie de su enlace.
+- La persona se identifica con su sesión de Supabase. El cliente, con el código de su enlace.
 - Lo que cuelga de un espacio lleva su id en la ruta solo al crear o listar. En lo demás, el espacio se deduce del recurso.
 - Las listas largas se piden por partes con `cursor` y `limit` (máximo 100).
 - Para cambiar una pieza o un brief se manda `revision`, la versión que se tenía.
@@ -130,17 +130,17 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 |---|---|---|---|
 | `POST /workspaces/:id/files` | Pedir enlace para subir | P E | CR-1 |
 | `POST /files/:id/complete` | Confirmar la subida | P E | CR-1 |
-| `GET /files/:id/url` | Enlace temporal para ver o descargar | P E L C | GE-7 |
+| `GET /files/:id/url` | Enlace temporal para ver o descargar | P E L | GE-7 |
 | `GET /workspaces/:id/assets` | Todos los creativos, por formato | P E L | CR-6 |
 | `GET /pieces/:id/assets` | Variaciones o archivos de una pieza, con sus versiones | P E L | CR-2, CR-3 |
 | `POST /pieces/:id/assets` | Agregar variación o archivo | P E | CR-2 |
 | `POST /assets/:id/versions` | Agregar versión | P E | CR-3 |
 | `DELETE /assets/:id` | Quitar variación o archivo | P E | CR-2 |
 | `GET /pieces/:id/reviews` | Decisiones firmadas | P E L | CR-5 |
-| `POST /pieces/:id/reviews` | Aprobar o pedir cambios | P E C | CR-5, CL-4 |
-| `GET /pieces/:id/threads` | Comentarios | P E L C | BR-3, CR-4 |
-| `POST /pieces/:id/threads` | Comentar | P E L C | BR-3, CR-4 |
-| `POST /threads/:id/comments` | Responder | P E L C | BR-3 |
+| `POST /pieces/:id/reviews` | Aprobar o pedir cambios | P E | CR-5 |
+| `GET /pieces/:id/threads` | Comentarios | P E L | BR-3, CR-4 |
+| `POST /pieces/:id/threads` | Comentar | P E L | BR-3, CR-4 |
+| `POST /threads/:id/comments` | Responder | P E L | BR-3 |
 | `PATCH /threads/:id` | Resolver o reabrir | P E | BR-3 |
 | `PATCH /comments/:id` | Editar el propio | Su autor | BR-3 |
 | `DELETE /comments/:id` | Eliminar el propio | Su autor | BR-3 |
@@ -178,10 +178,22 @@ Quién recibe aviso, siempre sin contar a quien hizo la acción:
 | `GET /projects/:id/share-link` | Enlace vigente | P E | CL-1 |
 | `PUT /projects/:id/share-link` | Crear, o cambiar vencimiento e idioma | P E | CL-1, CL-2, CL-5 |
 | `DELETE /projects/:id/share-link` | Anular | P E | CL-2 |
-| `POST /shared/open` | Abrir el enlace y recibir la cookie | Cualquiera | CL-1 |
-| `GET /shared/project` | Proyecto con piezas visibles | C | CL-4 |
-| `GET /shared/pieces/:id` | Detalle de una pieza visible | C | CL-4 |
+| `GET /shared/project` | Proyecto con piezas visibles, y con qué nombre firma | C | CL-1, CL-4 |
+| `GET /shared/pieces/:id` | Una pieza visible, con su texto o archivos, comentarios y decisiones | C | CL-4 |
+| `GET /shared/files/:id/url` | Enlace temporal de un archivo visible | C | GE-7 |
 | `POST /shared/identity` | Dar nombre y correo | C | CL-3 |
+| `POST /shared/pieces/:id/threads` | Comentar | C | CL-4 |
+| `POST /shared/threads/:id/comments` | Responder | C | CL-4 |
+| `POST /shared/pieces/:id/reviews` | Aprobar o pedir cambios | C | CL-4 |
+
+- Cada petición lleva el código del enlace: `Authorization: Share {token}`. Es el mismo de la dirección `/r/{token}`.
+- El nombre del cliente se recuerda 90 días en una cookie firmada, una por enlace. Así puede tener abiertos dos proyectos sin mezclarlos.
+- Comentar, responder y decidir devuelven la pieza actualizada. Al pedir cambios la pieza vuelve a Borrador, y la respuesta llega vacía.
+
+| Código | Estado | Cuándo |
+|---|---|---|
+| `share.unavailable` | 404 | El enlace está mal, venció o se anuló. No se dice cuál |
+| `share.identity_required` | 403 | Falta dar nombre y correo |
 
 ### Actividad, avisos y búsqueda
 

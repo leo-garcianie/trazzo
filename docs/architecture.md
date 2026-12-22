@@ -153,7 +153,11 @@ Se usa `pg-boss`, que guarda las tareas en la misma base de datos. La tarea se c
 Sus tablas viven en el esquema `pgboss` y se crean con las migraciones, porque la conexión de la API no puede cambiar tablas. Al subir `pg-boss` de versión hay que agregar la migración que él mismo genera; si falta, el proceso de tareas no arranca. Una tarea que falla se reintenta 5 veces, cada vez con más espera.
 
 ### 5. El enlace del cliente está firmado
-La dirección lleva el id del enlace y una firma hecha con una clave del servidor. No se guarda ningún secreto en la base de datos, y el equipo puede copiarlo cuantas veces quiera. En cada petición se revisa que no esté anulado ni vencido. Si la clave se cambia, todos los enlaces dejan de servir y hay que volver a copiarlos.
+La dirección lleva el id del enlace y una firma hecha con una clave del servidor. No se guarda ningún secreto en la base de datos, y el equipo puede copiarlo cuantas veces quiera. En cada petición se revisa que no esté anulado ni vencido.
+
+Para el cliente se consulta primero con su propio rol de base de datos, que decide qué existe para él. Los nombres del equipo y los cambios de estado quedan fuera de su alcance: esa parte la hace el servicio, solo sobre la pieza que ya se le permitió ver.
+
+ Si la clave se cambia, todos los enlaces dejan de servir y hay que volver a copiarlos.
 
 ### 6. Un turno para editar briefs
 Una persona edita y las demás leen, con un aviso de quién lo tiene. Editar entre varias a la vez exige mucho más trabajo y no hace falta para equipos pequeños. El turno vence solo a los 60 segundos sin actividad.

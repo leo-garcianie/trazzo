@@ -267,7 +267,7 @@ sequenceDiagram
     W-->>K: Pide nombre y correo, una vez
     K->>A: Nombre y correo
     A->>B: Guarda al cliente
-    A-->>W: Cookie de cliente para ese enlace
+    A-->>W: Cookie firmada con quién es, solo para ese enlace
     K->>A: Comentario o decisión
     A->>B: Vuelve a revisar el enlace y guarda firmado
     A-->>K: Guardado con su nombre y la fecha

@@ -7,6 +7,8 @@ export const envSchema = z.object({
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
   // For the files. Without it everything else works.
   SUPABASE_SECRET_KEY: z.string().optional(),
+  // Signs the client links. Changing it breaks the ones already sent.
+  SHARE_LINK_SECRET: z.string().min(32),
   // Certificate Supabase signs its database servers with, in PEM format.
   DATABASE_CA_CERT: z.string().optional(),
 });
