@@ -136,6 +136,7 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 | `POST /pieces/:id/assets` | Agregar variación o archivo | P E | CR-2 |
 | `POST /assets/:id/versions` | Agregar versión | P E | CR-3 |
 | `DELETE /assets/:id` | Quitar variación o archivo | P E | CR-2 |
+| `GET /pieces/:id/reviews` | Decisiones firmadas | P E L | CR-5 |
 | `POST /pieces/:id/reviews` | Aprobar o pedir cambios | P E C | CR-5, CL-4 |
 | `GET /pieces/:id/threads` | Comentarios | P E L C | BR-3, CR-4 |
 | `POST /pieces/:id/threads` | Comentar | P E L C | BR-3, CR-4 |
@@ -156,6 +157,19 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 | `file.rejected` | 400 | El tamaño o el tipo real no es el anunciado |
 | `file.not_ready` | 409 | Se quiso usar antes de confirmarlo |
 | `piece.no_files` | 409 | La pieza es de texto |
+| `piece.not_in_review` | 409 | No está en revisión |
+| `review.outdated` | 409 | Hay una versión más nueva que la que se vio |
+| `thread.text_changed` | 409 | El fragmento comentado ya no dice eso |
+| `comment.deleted` | 409 | El comentario ya se eliminó |
+
+Quién recibe aviso, siempre sin contar a quien hizo la acción:
+
+| Aviso | Le llega a |
+|---|---|
+| `mention` | Las personas mencionadas |
+| `reply` | Quienes ya escribieron en esa conversación y el responsable de la pieza |
+| `assignment` | La persona a quien se le asigna una pieza |
+| `review` | Al mandar a revisión, el responsable del proyecto. Con cada decisión, el responsable de la pieza y quien la creó |
 
 ### Cliente
 

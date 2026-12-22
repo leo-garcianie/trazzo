@@ -8,6 +8,7 @@ import type {
 } from '@trazzo/contracts';
 import { sql } from 'kysely';
 import type { Session } from '../access/session.js';
+import { notify } from '../activity/notify.js';
 import { recordActivity } from '../activity/record.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Tx } from '../database/schema.js';
@@ -103,9 +104,12 @@ export class PiecesService {
           .where('id', '=', id)
           .execute();
         await saveCost(tx, id, project.workspaceId, changes.costMinor);
-        await recordActivity(tx, where, 'piece.updated', {
+        const event = await recordActivity(tx, where, 'piece.updated', {
           fields: Object.keys(changes),
         });
+        if (changes.assigneeId && changes.assigneeId !== piece.assignee_id) {
+          await notify(tx, event, 'assignment', [changes.assigneeId]);
+        }
       },
     );
   }
@@ -146,7 +150,14 @@ export class PiecesService {
         // Changing the order inside a column is not news.
         if (status === piece.status) return;
         const change = { from: piece.status, to: status };
-        await recordActivity(tx, where, 'piece.moved', change);
+        const event = await recordActivity(tx, where, 'piece.moved', change);
+        if (status === 'in_review') {
+          await notify(tx, event, 'review', [project.leadId]);
+        }
+        if (status === 'approved') {
+          const people = [piece.assignee_id, piece.created_by];
+          await notify(tx, event, 'review', people);
+        }
       },
     );
   }

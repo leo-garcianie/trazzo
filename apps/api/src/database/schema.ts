@@ -8,7 +8,12 @@ import type {
   PieceStatus,
   ProjectTemplate,
 } from '@trazzo/contracts';
-import type { Generated, Transaction, JSONColumnType } from 'kysely';
+import type {
+  ColumnType,
+  Generated,
+  JSONColumnType,
+  Transaction,
+} from 'kysely';
 
 // Only the tables and columns the code uses. Each module adds its own; the
 // e2e tests run the real migrations, so a wrong name fails there.
@@ -46,13 +51,14 @@ export interface Database {
     created_at: Generated<Date>;
   };
   'app.activity_events': {
-    id: Generated<string>;
+    id: Generated<number>;
     workspace_id: string;
     project_id: string | null;
     piece_id: string | null;
     type: string;
     actor_kind: 'person' | 'client' | 'ai' | 'system';
     actor_profile_id: string | null;
+    actor_client_id: string | null;
     data: Record<string, unknown>;
     created_at: Generated<Date>;
   };
@@ -157,15 +163,44 @@ export interface Database {
   'app.comment_threads': {
     id: Generated<string>;
     piece_id: string;
+    asset_version_id: string | null;
+    anchor: Generated<'general' | 'point' | 'text'>;
+    // Decimals arrive as text, to keep every digit.
+    point_x: ColumnType<string | null, number | undefined, never>;
+    point_y: ColumnType<string | null, number | undefined, never>;
+    quoted_text: string | null;
+    visibility: Generated<'internal' | 'shared'>;
+    resolved_at: Date | null;
+    resolved_by: string | null;
+    created_at: Generated<Date>;
     text_start: number | null;
     text_end: number | null;
   };
   'app.comments': {
+    id: Generated<string>;
     thread_id: string;
     body: string;
+    actor_kind: 'person' | 'client';
     actor_profile_id: string | null;
+    actor_client_id: string | null;
     created_at: Generated<Date>;
+    edited_at: Date | null;
     deleted_at: Date | null;
+  };
+  'app.comment_mentions': { comment_id: string; profile_id: string };
+  'app.notifications': {
+    id: Generated<string>;
+    profile_id: string;
+    event_id: number;
+    kind: 'mention' | 'assignment' | 'review' | 'reply';
+    read_at: Date | null;
+    created_at: Generated<Date>;
+  };
+  'app.clients': {
+    id: Generated<string>;
+    share_link_id: string;
+    name: string;
+    email: string;
   };
   'app.reviews': {
     id: Generated<string>;
@@ -175,7 +210,9 @@ export interface Database {
     actor_kind: 'person' | 'client';
     superseded_at: Date | null;
     decision: 'approved' | 'changes_requested';
+    comment_id: string | null;
     actor_profile_id: string | null;
+    actor_client_id: string | null;
     created_at: Generated<Date>;
   };
   'app.ai_conversations': {
