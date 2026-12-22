@@ -9,7 +9,7 @@ API interna: la usa solo la web de Trazzo. No es pública ni se documenta para t
 - Lo que cuelga de un espacio lleva su id en la ruta solo al crear o listar. En lo demás, el espacio se deduce del recurso.
 - Las listas largas se piden por partes con `cursor` y `limit` (máximo 100).
 - Para cambiar una pieza o un brief se manda `revision`, la versión que se tenía.
-- Crear, cobrar y generar aceptan `Idempotency-Key`. Repetir la petición con la misma clave devuelve el mismo resultado.
+- Crear, cobrar y generar aceptan `Idempotency-Key`. Repetir la petición con la misma clave, durante un día, devuelve el mismo resultado. Si la clave se usa para otra cosa, responde 409 con `request.key_reused`. Invitar no la usa, porque su respuesta lleva el enlace secreto; ahí evita el duplicado que solo haya una invitación pendiente por correo.
 - Los importes van en centavos con su moneda. El lector y el cliente no reciben esos campos.
 
 ### Errores
