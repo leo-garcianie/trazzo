@@ -10,7 +10,7 @@ import { send } from '@/browser/api';
 import { Button } from '@/components/button/button';
 import { Icon } from '@/components/icon/icon';
 import { Select } from '@/components/select/select';
-import styles from './add-piece.module.css';
+import styles from './dialog.module.css';
 
 /** The button, and the window it opens. The new piece is a draft. */
 export function AddPiece({
@@ -35,7 +35,11 @@ export function AddPiece({
     setFailed(!pieces.success);
     if (!pieces.success) return;
     startSaving(async () => {
-      const error = await send(`/projects/${projectId}/pieces`, pieces.data);
+      const error = await send(
+        'POST',
+        `/projects/${projectId}/pieces`,
+        pieces.data,
+      );
       setFailed(error !== null);
       if (error) return;
       dialog.current?.close();

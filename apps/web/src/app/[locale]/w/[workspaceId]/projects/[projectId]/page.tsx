@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { Cover } from '@/components/cover/cover';
 import { countPieces, todayIn } from '@/projects/project-status';
 import { getMembers, getPieces, getProject, getWorkspace } from '@/server/api';
-import { Board } from './_board/board';
+import { ProjectPieces } from './_pieces/project-pieces';
 import { Summary } from './summary';
 import styles from './page.module.css';
 
@@ -27,7 +27,13 @@ export default async function ProjectPage({ params }: Props) {
   ]);
   if (project.workspaceId !== workspaceId) notFound();
   const today = todayIn(profile.timezone);
-  const { board, piece, addPiece } = await getMessages();
+  const {
+    board,
+    timeline,
+    piece,
+    addPiece,
+    project: texts,
+  } = await getMessages();
   return (
     <div className={styles.page}>
       <ProjectHeader project={project} />
@@ -37,12 +43,15 @@ export default async function ProjectPage({ params }: Props) {
         members={members}
         today={today}
       />
-      <NextIntlClientProvider messages={{ board, piece, addPiece }}>
-        <Board
+      <NextIntlClientProvider
+        messages={{ board, timeline, piece, addPiece, project: texts }}
+      >
+        <ProjectPieces
           projectId={projectId}
           pieces={pieces}
           members={members}
           today={today}
+          dueOn={project.dueOn}
           canEdit={workspace.role !== 'viewer' && project.state === 'active'}
         />
       </NextIntlClientProvider>
