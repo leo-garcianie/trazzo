@@ -82,8 +82,12 @@
       "kind": "Type",
       "assignee": "Assignee",
       "due": "Due date",
-      "cost": "Cost"
-    }
+      "cost": "Cost",
+      "starts": "Start",
+      "status": "Status"
+    },
+    "noDates": "No date",
+    "noCost": "No cost"
   },
   "newProject": {
     "title": "New project",
@@ -156,7 +160,6 @@
     }
   },
   "board": {
-    "title": "Board",
     "columns": "Status",
     "search": "Search pieces",
     "anyKind": "All types",
@@ -174,7 +177,14 @@
       "revision_conflict": "Someone else changed “{title}”. This is how it is now.",
       "failed": "We could not move “{title}”. Try again."
     },
-    "first": "Add the first piece. A brief is a good start: it makes the goal clear before designing."
+    "first": "Add the first piece. A brief is a good start: it makes the goal clear before designing.",
+    "view": "View",
+    "views": {
+      "board": "Board",
+      "list": "List",
+      "timeline": "Timeline"
+    },
+    "dated": "The dates of “{title}” changed."
   },
   "addPiece": {
     "title": "Add piece",
@@ -195,5 +205,15 @@
     "assigned": "{amount} assigned",
     "team": "Team",
     "lead": "Led by {name}"
+  },
+  "timeline": {
+    "today": "Today",
+    "hint": "Drag a bar to move its dates, or tap it to write them.",
+    "noDates": "No dates",
+    "addDates": "No dates: set the ones of {title}",
+    "fromTo": "{title}, from {from} to {to}",
+    "until": "{title}, until {to}",
+    "datesOf": "Dates of {title}",
+    "save": "Save"
   }
 }

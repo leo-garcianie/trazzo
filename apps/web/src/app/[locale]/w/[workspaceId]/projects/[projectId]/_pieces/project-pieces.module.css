@@ -1,6 +1,11 @@
-.board {
+.pieces {
   display: grid;
   gap: var(--space-3);
+}
+
+/* A wide table scrolls inside its box, not the page. */
+.pieces > * {
+  min-width: 0;
 }
 
 .tools {
@@ -33,55 +38,41 @@
   text-align: center;
 }
 
-.tabs {
+.views {
   display: flex;
-  gap: 1.125rem;
-  margin: 0 calc(-1 * var(--space-4));
-  padding: 0 var(--space-4);
-  overflow-x: auto;
-  border-bottom: 1px solid var(--line);
+  padding: 1px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
 }
 
-.tab {
+.view {
   display: flex;
-  flex: none;
+  flex: 1;
   align-items: center;
-  gap: 0.375rem;
-  min-height: var(--control-large);
-  padding: 0;
+  justify-content: center;
+  gap: 0.4375rem;
+  min-height: 1.875rem;
+  padding: 0 0.75rem;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-small);
   background: none;
   color: var(--ink-muted);
   font-weight: var(--medium);
   cursor: pointer;
 }
 
-.tab:focus-visible {
-  outline-offset: -2px;
-}
-
-.tab[aria-pressed='true'] {
-  border-bottom-color: var(--clay);
-  color: var(--ink);
-}
-
-.count {
-  padding: 0.125rem 0.4375rem;
-  border-radius: var(--radius-small);
+.view[aria-pressed='true'] {
   background: var(--oat);
   color: var(--ink);
-  font-size: var(--text-sm);
 }
 
-@media (width >= 60rem) {
-  .tabs {
-    display: none;
+@media (width < 60rem) {
+  .views {
+    width: 100%;
   }
 
-  .columns {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(13.75rem, 1fr));
-    gap: var(--space-3);
+  .view {
+    min-height: 2.5rem;
+    padding: 0 var(--space-1);
   }
 }

@@ -6,18 +6,23 @@ import { Select } from '@/components/select/select';
 import type { Filter } from './order';
 import styles from './filters.module.css';
 
+type Address = Filter & { view: string };
+
 /** In the address, so it is still there when they come back. */
-export function useFilter() {
+export function useAddress() {
   const params = useSearchParams();
-  const get = (name: keyof Filter) => params.get(name) ?? '';
-  const filter = { q: get('q'), kind: get('kind'), assignee: get('assignee') };
-  const change = (name: keyof Filter, value: string) => {
+  const get = (name: keyof Address) => params.get(name) ?? '';
+  const address: Address = {
+    ...{ view: get('view'), q: get('q') },
+    ...{ kind: get('kind'), assignee: get('assignee') },
+  };
+  const change = (name: keyof Address, value: string) => {
     const next = new URLSearchParams(window.location.search);
     if (value) next.set(name, value);
     else next.delete(name);
     window.history.replaceState(null, '', `?${next}`);
   };
-  return [filter, change] as const;
+  return [address, change] as const;
 }
 
 export function Filters({

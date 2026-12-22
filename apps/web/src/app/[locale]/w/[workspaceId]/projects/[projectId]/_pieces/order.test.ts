@@ -1,5 +1,11 @@
 import type { Piece } from '@trazzo/contracts';
-import { filterPieces, movePiece } from './order';
+import {
+  changePieces,
+  filterPieces,
+  movePiece,
+  sortPieces,
+  type Sort,
+} from './order';
 
 const piece = (id: string, status: Piece['status'], more = {}) =>
   ({
@@ -32,6 +38,44 @@ describe('movePiece', () => {
   ])('changes the order of %s in its column', (id, afterId, order) => {
     const moved = movePiece(pieces, { id, status: 'draft', afterId });
     expect(ids(moved, 'draft')).toEqual(order);
+  });
+});
+
+describe('changePieces', () => {
+  it('changes the dates of one piece, and nothing else', () => {
+    const [a, b] = [piece('a', 'draft'), piece('b', 'draft')];
+    const dates = { startsOn: '2027-01-01', dueOn: null };
+    expect(changePieces([a, b], { id: 'a', ...dates })).toEqual([
+      { ...a, ...dates, revision: 2 },
+      b,
+    ]);
+  });
+});
+
+describe('sortPieces', () => {
+  const pieces = [
+    piece('b', 'approved', { dueOn: '2027-02-01', cost: { amountMinor: 900 } }),
+    piece('c', 'draft', { dueOn: null, cost: null }),
+    piece('a', 'in_review', {
+      dueOn: '2027-01-01',
+      cost: { amountMinor: 1000 },
+    }),
+  ];
+
+  it.each([
+    ['title', false, 'abc'],
+    ['title', true, 'cba'],
+    ['status', false, 'cab'],
+    ['due', false, 'abc'],
+    ['due', true, 'bac'],
+    ['cost', false, 'bac'],
+  ] as const)('by %s (down: %s) gives %s', (by, down, order) => {
+    const sort: Sort = { by, down };
+    expect(
+      sortPieces(pieces, sort)
+        .map(({ id }) => id)
+        .join(''),
+    ).toBe(order);
   });
 });
 
