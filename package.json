@@ -14,7 +14,7 @@
     "lint": "pnpm build:contracts && pnpm -r run lint",
     "typecheck": "pnpm build:contracts && pnpm -r run typecheck",
     "test": "pnpm build:contracts && pnpm -r run test",
-    "test:e2e": "pnpm build:contracts && pnpm -r run test:e2e"
+    "test:e2e": "pnpm build:contracts && pnpm -r --workspace-concurrency=1 run test:e2e"
   },
   "devDependencies": {
     "prettier": "^3.10.3"

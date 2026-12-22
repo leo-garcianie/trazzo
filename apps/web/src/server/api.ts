@@ -1,7 +1,13 @@
 import 'server-only';
-import { errorSchema, meSchema } from '@trazzo/contracts';
+import {
+  errorSchema,
+  fileUrlSchema,
+  homeSchema,
+  meSchema,
+  projectSchema,
+} from '@trazzo/contracts';
 import { headers } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import type { z } from 'zod';
 import { apiUrl } from './env';
@@ -46,6 +52,8 @@ export async function api<T extends z.ZodType>(
   });
   // Not for a session that has just started: that one should have worked.
   if (response.status === 401 && !token) redirect('/login');
+  // What does not exist, and what is not for them, look the same.
+  if (response.status === 404 && !method) notFound();
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const { data: error } = errorSchema.safeParse(data);
@@ -56,3 +64,32 @@ export async function api<T extends z.ZodType>(
 
 /** The person and their workspaces, asked once for each page. */
 export const getMe = cache(() => api('/me', meSchema));
+
+/** The workspace of the address, if it is one of theirs. */
+export async function getWorkspace(id: string) {
+  const { profile, workspaces } = await getMe();
+  const workspace = workspaces.find((workspace) => workspace.id === id);
+  if (!workspace) notFound();
+  return { profile, workspace, workspaces };
+}
+
+export const getHome = (workspaceId: string) =>
+  api(`/workspaces/${workspaceId}/home`, homeSchema);
+
+export const getProjects = cache((workspaceId: string) =>
+  api(`/workspaces/${workspaceId}/projects`, projectSchema.array()),
+);
+
+export const getProject = cache((id: string) =>
+  api(`/projects/${id}`, projectSchema),
+);
+
+/** For a while only. Null when the files are not available. */
+export async function getFileUrl(id: string) {
+  try {
+    return (await api(`/files/${id}/url`, fileUrlSchema)).url;
+  } catch (error) {
+    if (error instanceof ApiError) return null;
+    throw error;
+  }
+}

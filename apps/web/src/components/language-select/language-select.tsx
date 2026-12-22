@@ -11,9 +11,12 @@ const LANGUAGES: Record<Locale, string> = { es: 'Español', en: 'English' };
 export function LanguageSelect({
   label,
   current,
+  save,
 }: {
   label: string;
   current: Locale;
+  /** Where else to remember it, besides this browser. */
+  save?: (locale: Locale) => Promise<void>;
 }) {
   return (
     <span className={styles.wrapper}>
@@ -22,7 +25,11 @@ export function LanguageSelect({
         aria-label={label}
         defaultValue={current}
         className={styles.select}
-        onChange={(event) => changeLanguage(event.target.value)}
+        onChange={async (event) => {
+          const locale = event.target.value as Locale;
+          await save?.(locale);
+          changeLanguage(locale);
+        }}
       >
         {Object.entries(LANGUAGES).map(([locale, name]) => (
           <option key={locale} value={locale} lang={locale}>
@@ -36,7 +43,7 @@ export function LanguageSelect({
 }
 
 /** The whole page changes, even its `lang`: it is loaded again. */
-function changeLanguage(locale: string) {
+function changeLanguage(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_SECONDS}; samesite=lax`;
   window.location.reload();
 }
