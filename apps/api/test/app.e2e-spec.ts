@@ -8,17 +8,17 @@ import {
   Post,
   type INestApplication,
 } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
 import { errorSchema, healthSchema } from '@trazzo/contracts';
 import request from 'supertest';
 import { z } from 'zod';
-import { AppModule } from './../src/app.module.js';
-import { configureApp } from './../src/configure-app.js';
+import { Access } from './../src/access/access.js';
 import { AppError } from './../src/errors/app-error.js';
+import { createTestApp } from './app.js';
 
 const sampleSchema = z.strictObject({ name: z.string().min(1) });
 
 // Routes that fail on purpose; they only exist in this test.
+@Access('public')
 @Controller('sample')
 class SampleController {
   @Post()
@@ -39,17 +39,19 @@ class SampleController {
   }
 }
 
+@Controller('undeclared')
+class UndeclaredController {
+  @Get()
+  read() {
+    return 'private';
+  }
+}
+
 describe('API (e2e)', () => {
   let app: INestApplication<Server>;
 
   beforeAll(async () => {
-    const module = await Test.createTestingModule({
-      imports: [AppModule],
-      controllers: [SampleController],
-    }).compile();
-    app = module.createNestApplication();
-    configureApp(app);
-    await app.init();
+    ({ app } = await createTestApp([SampleController, UndeclaredController]));
   });
 
   afterEach(() => vi.restoreAllMocks());
@@ -60,6 +62,12 @@ describe('API (e2e)', () => {
   it('reports that it is healthy', async () => {
     const res = await api().get('/api/v1/health').expect(200);
     expect(healthSchema.parse(res.body)).toEqual({ status: 'ok' });
+  });
+
+  it('closes a route that does not declare who can use it', async () => {
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const res = await api().get('/api/v1/undeclared').expect(403);
+    expect(errorSchema.parse(res.body).code).toBe('permission.denied');
   });
 
   it('accepts valid data', async () => {

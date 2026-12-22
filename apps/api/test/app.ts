@@ -1,0 +1,58 @@
+import type { Server } from 'node:http';
+import type { INestApplication, Type } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import {
+  createLocalJWKSet,
+  exportJWK,
+  generateKeyPair,
+  SignJWT,
+  type CryptoKey,
+} from 'jose';
+import { Kysely, PGliteDialect } from 'kysely';
+import { AppModule } from './../src/app.module.js';
+import { SIGNING_KEYS } from './../src/access/session.js';
+import { configureApp } from './../src/configure-app.js';
+import { KYSELY } from './../src/database/database.service.js';
+import { createDatabase } from './database.js';
+
+/** The real app, with an in-memory database and its own signing keys. */
+export async function createTestApp(controllers: Type[] = []) {
+  const { publicKey, privateKey } = await generateKeyPair('ES256');
+  const keys = createLocalJWKSet({ keys: [await exportJWK(publicKey)] });
+  // Created on the first query, so tests that need no database stay fast.
+  const dialect = new PGliteDialect({ pglite: createDatabase });
+
+  const module = await Test.createTestingModule({
+    imports: [AppModule],
+    controllers,
+  })
+    .overrideProvider(SIGNING_KEYS)
+    .useValue(keys)
+    .overrideProvider(KYSELY)
+    .useValue(new Kysely({ dialect }))
+    .compile();
+  const app: INestApplication<Server> = module.createNestApplication();
+  configureApp(app);
+  await app.init();
+  return { app, privateKey };
+}
+
+/** A session like the ones Supabase issues. */
+export function signSession(
+  key: CryptoKey,
+  sub: string,
+  {
+    metadata = {},
+    issuer = 'https://test.supabase.co/auth/v1',
+    audience = 'authenticated',
+    expires = '1h',
+  } = {},
+) {
+  return new SignJWT({ email: 'ines@example.com', user_metadata: metadata })
+    .setProtectedHeader({ alg: 'ES256' })
+    .setSubject(sub)
+    .setIssuer(issuer)
+    .setAudience(audience)
+    .setExpirationTime(expires)
+    .sign(key);
+}
