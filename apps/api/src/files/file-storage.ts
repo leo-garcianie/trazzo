@@ -6,6 +6,8 @@ export const LINK_SECONDS = 60 * 60;
 
 /** Where the files live. Files never go through the API itself. */
 export abstract class FileStorage {
+  /** False while its key is missing. */
+  abstract readonly ready: boolean;
   /** An address where the browser can upload this file, once. */
   abstract uploadUrl(path: string): Promise<string>;
   /** An address that shows the file for one hour. */
@@ -22,6 +24,7 @@ const BUCKET = 'files';
 const HEAD_BYTES = 1024;
 
 export class SupabaseStorage extends FileStorage {
+  readonly ready = true;
   private readonly bucket;
 
   constructor(supabaseUrl: string, secretKey: string) {
@@ -76,6 +79,7 @@ export class SupabaseStorage extends FileStorage {
 
 /** While there is no key: everything else works, files say why they do not. */
 export class MissingStorage extends FileStorage {
+  readonly ready = false;
   uploadUrl = unavailable;
   viewUrl = unavailable;
   inspect = unavailable;

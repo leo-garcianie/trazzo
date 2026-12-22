@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { PgBoss } from 'pg-boss';
+import { ImageModelModule } from './ai/image-model.module.js';
+import { ImageRunner } from './ai/image-runner.js';
 import { envSchema, type Env } from './config/env.js';
 import { connectionOptions } from './database/connection.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -15,9 +17,11 @@ import { JobsRunner } from './jobs/jobs.runner.js';
     ConfigModule.forRoot({ isGlobal: true, validationSchema: envSchema }),
     DatabaseModule,
     StorageModule,
+    ImageModelModule,
   ],
   providers: [
     JobsRunner,
+    ImageRunner,
     {
       provide: JOBS,
       inject: [DatabaseService, FileStorage],

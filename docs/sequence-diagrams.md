@@ -375,9 +375,9 @@ sequenceDiagram
   alt No alcanza
     A-->>W: Cuánto falta y cuándo se renueva
   else Alcanza
-    A->>B: Cobra créditos, reserva tope diario y crea la tarea
+    A->>B: Cobra créditos, reserva tope diario y anota la petición
     A-->>W: En espera
-    T->>B: Toma la tarea
+    T->>B: Toma la petición más antigua
     loop Por cada variación que falte
       T->>I: Instrucciones con los colores del kit
       alt Funciona

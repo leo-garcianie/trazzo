@@ -11,6 +11,7 @@ export const envSchema = z.object({
   SHARE_LINK_SECRET: z.string().min(32),
   // For Trazzo IA. Without it everything else works.
   ANTHROPIC_API_KEY: z.string().optional(),
+  OPENAI_API_KEY: z.string().optional(),
   // The most the whole app can spend on AI in a day.
   AI_DAILY_BUDGET_USD: z.coerce.number().min(0).default(2),
   // Certificate Supabase signs its database servers with, in PEM format.

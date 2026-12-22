@@ -1,3 +1,4 @@
+import { ImageModel, type GeneratedImage } from './../src/ai/image-model.js';
 import {
   TextModel,
   type ChatPart,
@@ -41,5 +42,20 @@ export class FakeTextModel extends TextModel {
     const { options } = this;
     if (options instanceof Error) return Promise.reject(options);
     return Promise.resolve({ options, costUsd: 0.0001 });
+  }
+}
+
+/** Draws, or fails with the errors the test leaves for the next ones. */
+export class FakeImageModel extends ImageModel {
+  ready = true;
+  readonly prompts: string[] = [];
+  readonly failures: Error[] = [];
+
+  generate(prompt: string): Promise<GeneratedImage> {
+    this.prompts.push(prompt);
+    const failure = this.failures.shift();
+    if (failure) return Promise.reject(failure);
+    const data = new Uint8Array([1, 2, 3]);
+    return Promise.resolve({ data, mimeType: 'image/webp', costUsd: 0.04 });
   }
 }

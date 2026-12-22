@@ -17,3 +17,7 @@ export function chatMaxUsd(letters: number) {
   const inputTokens = letters / 2.5;
   return (inputTokens * 2.5 + CHAT_MAX_TOKENS * 10) / 1e6;
 }
+
+/** One image: what it usually costs, and what to set aside to be safe. */
+export const IMAGE_USD = 0.05;
+export const IMAGE_MAX_USD = 0.1;

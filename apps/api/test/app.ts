@@ -15,9 +15,10 @@ import { SIGNING_KEYS } from './../src/access/session.js';
 import { configureApp } from './../src/configure-app.js';
 import { KYSELY } from './../src/database/database.service.js';
 import { FileStorage } from './../src/files/file-storage.js';
+import { ImageModel } from './../src/ai/image-model.js';
 import { TextModel } from './../src/ai/text-model.js';
 import { createDatabase } from './database.js';
-import { FakeTextModel } from './ai.js';
+import { FakeImageModel, FakeTextModel } from './ai.js';
 import { FakeStorage } from './storage.js';
 
 /** The real app, with an in-memory database and its own signing keys. */
@@ -28,6 +29,7 @@ export async function createTestApp(controllers: Type[] = []) {
 
   const storage = new FakeStorage();
   const textModel = new FakeTextModel();
+  const imageModel = new FakeImageModel();
   const module = await Test.createTestingModule({
     imports: [AppModule],
     controllers,
@@ -38,13 +40,15 @@ export async function createTestApp(controllers: Type[] = []) {
     .useValue(storage)
     .overrideProvider(TextModel)
     .useValue(textModel)
+    .overrideProvider(ImageModel)
+    .useValue(imageModel)
     .overrideProvider(KYSELY)
     .useValue(new Kysely({ dialect }))
     .compile();
   const app = module.createNestApplication<NestExpressApplication<Server>>();
   configureApp(app);
   await app.init();
-  return { app, privateKey, storage, textModel };
+  return { app, privateKey, storage, textModel, imageModel };
 }
 
 /** A session like the ones Supabase issues. */

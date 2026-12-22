@@ -172,7 +172,7 @@ La IA, los pagos y el correo se usan a través de una interfaz propia. Sirve par
 |---|---|---|
 | Chat y planes | `claude-sonnet-5-6` | $2 por millón de tokens de entrada y $10 de salida |
 | Reescribir fragmentos de un texto | `claude-haiku-5-5` | $0.10 y $0.50, con instrucciones de hasta 100,000 tokens |
-| Imágenes | `gpt-image-2.6-flare`, calidad media | Cerca de $0.02 por imagen, según Arena |
+| Imágenes | `gpt-image-2.6-flare`, calidad media | $5 por millón de tokens de texto y $30 de imagen. OpenAI no publica el precio por imagen; otras fuentes calculan entre $0.025 y $0.053 |
 
 Flare es el más barato de los que escriben bien dentro de la imagen. Antes de programar la generación se compara con Nano Banana 3 usando las mismas instrucciones en español, con acentos. OpenAI puede pedir que se verifique la organización; si eso estorba, se usa Nano Banana 3.
 
@@ -208,6 +208,8 @@ La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el ch
 | Borrar copias de la demo vencidas | Cada hora |
 | Borrar de Storage lo que ya nadie usa y las subidas que nunca terminaron. **Ya funciona** | Cada hora |
 | Cargar los créditos del mes a cada espacio Gratis. **Ya funciona** | Cada día, a los que empiezan periodo |
-| Devolver créditos de respuestas y generaciones atoradas. **Ya funciona** con las respuestas | Cada 10 minutos |
+| Devolver créditos de respuestas y generaciones atoradas. **Ya funciona** | Cada 10 minutos. Las imágenes se retoman a los 15 minutos y se cierran a la hora |
+
+Las imágenes no pasan por esta cola: la API deja la petición en `ai_requests`, en la misma transacción en que cobra, y el proceso de tareas la toma de ahí cada 2 segundos. Así nunca se cobra algo que nadie va a generar.
 
 Los créditos de Equipo se cargan cuando Stripe confirma el pago del mes.

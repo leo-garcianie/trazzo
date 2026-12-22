@@ -2,6 +2,7 @@ import { FileStorage } from './../src/files/file-storage.js';
 
 /** Keeps the files in memory. Upload with `files.set(path, bytes)`. */
 export class FakeStorage extends FileStorage {
+  ready = true;
   readonly files = new Map<string, Uint8Array>();
 
   uploadUrl(path: string) {
