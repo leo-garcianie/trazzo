@@ -1,8 +1,9 @@
 import type { Piece } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/button/button';
-import styles from './dialog.module.css';
+import { Dialog } from '@/components/dialog/dialog';
+import styles from '@/components/dialog/dialog.module.css';
 
 /** The same as dragging, with exact dates and for any hand. */
 export function DatesDialog({
@@ -18,13 +19,11 @@ export function DatesDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const [startsOn, setStartsOn] = useState(piece.startsOn ?? '');
   const [dueOn, setDueOn] = useState(piece.dueOn ?? '');
-  useEffect(() => dialog.current?.showModal(), []);
   return (
-    <dialog
+    <Dialog
       ref={dialog}
-      aria-labelledby="dates"
+      title={t('timeline.datesOf', { title: piece.title })}
       onClose={onClose}
-      className={styles.dialog}
     >
       <form
         onSubmit={(event) => {
@@ -33,9 +32,6 @@ export function DatesDialog({
           dialog.current?.close();
         }}
       >
-        <h2 id="dates" className={styles.title}>
-          {t('timeline.datesOf', { title: piece.title })}
-        </h2>
         <div className={styles.fields}>
           <label>
             {t('piece.fields.starts')}
@@ -65,6 +61,6 @@ export function DatesDialog({
           <Button type="submit">{t('timeline.save')}</Button>
         </footer>
       </form>
-    </dialog>
+    </Dialog>
   );
 }

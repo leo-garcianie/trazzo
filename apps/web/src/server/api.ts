@@ -7,6 +7,7 @@ import {
   meSchema,
   pieceSchema,
   projectSchema,
+  type ProjectState,
 } from '@trazzo/contracts';
 import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
@@ -78,8 +79,12 @@ export async function getWorkspace(id: string) {
 export const getHome = (workspaceId: string) =>
   api(`/workspaces/${workspaceId}/home`, homeSchema);
 
-export const getProjects = cache((workspaceId: string) =>
-  api(`/workspaces/${workspaceId}/projects`, projectSchema.array()),
+export const getProjects = cache(
+  (workspaceId: string, state: ProjectState = 'active') =>
+    api(
+      `/workspaces/${workspaceId}/projects?state=${state}`,
+      projectSchema.array(),
+    ),
 );
 
 export const getProject = cache((id: string) =>

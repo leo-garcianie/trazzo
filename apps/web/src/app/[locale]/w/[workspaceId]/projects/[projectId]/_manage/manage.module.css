@@ -1,0 +1,24 @@
+.manage {
+  margin-left: auto;
+  text-align: right;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.error {
+  color: var(--clay-dark);
+}
+
+.notice .error {
+  flex-basis: 100%;
+}

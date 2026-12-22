@@ -10,7 +10,8 @@ import { send } from '@/browser/api';
 import { Button } from '@/components/button/button';
 import { Icon } from '@/components/icon/icon';
 import { Select } from '@/components/select/select';
-import styles from './dialog.module.css';
+import { Dialog } from '@/components/dialog/dialog';
+import styles from '@/components/dialog/dialog.module.css';
 
 /** The button, and the window it opens. The new piece is a draft. */
 export function AddPiece({
@@ -23,6 +24,7 @@ export function AddPiece({
   const t = useTranslations();
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, startSaving] = useTransition();
 
@@ -43,90 +45,96 @@ export function AddPiece({
       setFailed(error !== null);
       if (error) return;
       dialog.current?.close();
-      form.reset();
       startSaving(() => router.refresh());
     });
   }
 
   return (
     <>
-      <Button onClick={() => dialog.current?.showModal()}>
+      <Button
+        onClick={() => {
+          setFailed(false);
+          setOpen(true);
+        }}
+      >
         <Icon name="plus" />
         {t('addPiece.title')}
       </Button>
-      <dialog
-        ref={dialog}
-        aria-labelledby="add-piece"
-        className={styles.dialog}
-      >
-        <form onSubmit={save}>
-          <h2 id="add-piece" className={styles.title}>
-            {t('addPiece.title')}
-          </h2>
-          <div className={styles.fields}>
-            <label className={styles.wide}>
-              {t('piece.fields.title')}
-              <input
-                name="title"
-                required
-                pattern=".*\S.*"
-                maxLength={200}
-                autoComplete="off"
-                className={styles.input}
-              />
-            </label>
-            <label>
-              {t('piece.fields.kind')}
-              <Select name="kind" defaultValue="brief">
-                {pieceKindSchema.options.map((kind) => (
-                  <option key={kind} value={kind}>
-                    {t(`piece.kind.${kind}`)}
-                  </option>
-                ))}
-              </Select>
-            </label>
-            <label>
-              {t('piece.fields.assignee')}
-              <Select name="assignee">
-                <option value="">{t('piece.unassigned')}</option>
-                {members.map(({ profileId, fullName }) => (
-                  <option key={profileId} value={profileId}>
-                    {fullName}
-                  </option>
-                ))}
-              </Select>
-            </label>
-            <label>
-              {t('piece.fields.due')}
-              <input name="due" type="date" className={styles.input} />
-            </label>
-            <label>
-              {t('piece.fields.cost')}
-              <input
-                name="cost"
-                type="number"
-                min="0"
-                step="0.01"
-                inputMode="decimal"
-                className={styles.input}
-              />
-            </label>
-          </div>
-          {failed && !pending && (
-            <p role="alert" className={styles.error}>
-              {t('addPiece.failed')}
-            </p>
-          )}
-          <footer className={styles.footer}>
-            <Button variant="secondary" onClick={() => dialog.current?.close()}>
-              {t('addPiece.cancel')}
-            </Button>
-            <Button type="submit" disabled={pending}>
-              {t(pending ? 'addPiece.pending' : 'addPiece.save')}
-            </Button>
-          </footer>
-        </form>
-      </dialog>
+      {open && (
+        <Dialog
+          ref={dialog}
+          title={t('addPiece.title')}
+          onClose={() => setOpen(false)}
+        >
+          <form onSubmit={save}>
+            <div className={styles.fields}>
+              <label className={styles.wide}>
+                {t('piece.fields.title')}
+                <input
+                  name="title"
+                  required
+                  pattern=".*\S.*"
+                  maxLength={200}
+                  autoComplete="off"
+                  className={styles.input}
+                />
+              </label>
+              <label>
+                {t('piece.fields.kind')}
+                <Select name="kind" defaultValue="brief">
+                  {pieceKindSchema.options.map((kind) => (
+                    <option key={kind} value={kind}>
+                      {t(`piece.kind.${kind}`)}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label>
+                {t('piece.fields.assignee')}
+                <Select name="assignee">
+                  <option value="">{t('piece.unassigned')}</option>
+                  {members.map(({ profileId, fullName }) => (
+                    <option key={profileId} value={profileId}>
+                      {fullName}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+              <label>
+                {t('piece.fields.due')}
+                <input name="due" type="date" className={styles.input} />
+              </label>
+              <label>
+                {t('piece.fields.cost')}
+                <input
+                  name="cost"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputMode="decimal"
+                  className={styles.input}
+                />
+              </label>
+            </div>
+            {failed && !pending && (
+              <p role="alert" className={styles.error}>
+                {t('addPiece.failed')}
+              </p>
+            )}
+            <footer className={styles.footer}>
+              <Button
+                variant="secondary"
+                onClick={() => dialog.current?.close()}
+              >
+                {t('addPiece.cancel')}
+              </Button>
+              <Button type="submit" disabled={pending}>
+                {t(pending ? 'addPiece.pending' : 'addPiece.save')}
+              </Button>
+            </footer>
+          </form>
+        </Dialog>
+      )}
     </>
   );
 }

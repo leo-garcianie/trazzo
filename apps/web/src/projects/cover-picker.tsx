@@ -1,7 +1,9 @@
 import {
   COVERS,
   illustrationSchema,
-  type Illustration as Cover,
+  TEMPLATE_COVERS,
+  type Cover,
+  type Illustration as Drawing,
 } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -9,10 +11,11 @@ import { Illustration } from '@/components/cover/illustration';
 import styles from './cover-picker.module.css';
 
 /** The ones of the templates are here, so the chosen one is always seen. */
-const FIRST: Cover['key'][] = [
+const FIRST: Drawing['key'][] = [
   ...(['stamp', 'megaphone', 'phone', 'sketch'] as const),
   ...(['cup', 'gift', 'branch'] as const),
 ];
+const BLANK = TEMPLATE_COVERS.blank;
 const BACKGROUNDS = illustrationSchema.shape.background.options;
 
 export function CoverPicker({
@@ -20,10 +23,13 @@ export function CoverPicker({
   onChange,
 }: {
   cover: Cover;
-  onChange: (cover: Cover) => void;
+  onChange: (cover: Drawing) => void;
 }) {
   const t = useTranslations('cover');
-  const [all, setAll] = useState(false);
+  // With an own photo, none of them is the chosen one.
+  const chosen = 'key' in cover ? cover : null;
+  const { key: current, background: shade } = chosen ?? BLANK;
+  const [all, setAll] = useState(!FIRST.includes(current));
   return (
     <div className={styles.picker}>
       <fieldset className={styles.group}>
@@ -34,12 +40,12 @@ export function CoverPicker({
               <input
                 type="radio"
                 name="cover"
-                checked={cover.key === key}
-                onChange={() => onChange({ ...cover, key })}
+                checked={chosen?.key === key}
+                onChange={() => onChange({ key, background: shade })}
                 aria-label={t(`names.${key}`)}
                 className={styles.radio}
               />
-              <Illustration illustration={{ ...cover, key }} />
+              <Illustration illustration={{ key, background: shade }} />
             </label>
           ))}
           {!all && (
@@ -64,8 +70,8 @@ export function CoverPicker({
               <input
                 type="radio"
                 name="background"
-                checked={cover.background === background}
-                onChange={() => onChange({ ...cover, background })}
+                checked={chosen?.background === background}
+                onChange={() => onChange({ key: current, background })}
                 aria-label={t(`backgrounds.${background}`)}
                 className={styles.radio}
               />

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 import { ButtonLink } from '@/components/button/button';
 import { FilePreview } from '@/components/file-preview/file-preview';
 import { Icon } from '@/components/icon/icon';
@@ -50,9 +51,14 @@ export default async function HomePage({
       </header>
 
       <section aria-labelledby="projects">
-        <h2 id="projects" className={styles.heading}>
-          {t('home.projects')}
-        </h2>
+        <div className={styles.row}>
+          <h2 id="projects" className={styles.heading}>
+            {t('home.projects')}
+          </h2>
+          <Link href={`/w/${workspaceId}/projects`} className={styles.closed}>
+            {t('closedProjects.title')}
+          </Link>
+        </div>
         {projects.length === 0 && (
           <p className={styles.empty}>{t('home.empty')}</p>
         )}

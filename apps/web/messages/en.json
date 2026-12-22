@@ -215,5 +215,35 @@
     "until": "{title}, until {to}",
     "datesOf": "Dates of {title}",
     "save": "Save"
+  },
+  "manageProject": {
+    "options": "Project options",
+    "edit": "Edit project",
+    "archive": "Archive project",
+    "delete": "Delete project",
+    "name": "Name",
+    "due": "Due date",
+    "budget": "Budget",
+    "lead": "Lead",
+    "noLead": "No lead",
+    "cancel": "Cancel",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "deleting": "Deleting…",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteText": "It leaves the workspace, with all its pieces. You can recover it for 30 days; after that it is deleted for good.",
+    "restore": "Recover project",
+    "restoring": "Recovering…",
+    "noRoom": "Your plan has no room for more active projects. Archive one to recover this one.",
+    "failed": "We could not save the change. Try again."
+  },
+  "closedProjects": {
+    "title": "Archived and deleted",
+    "intro": "Open one to see it or recover it.",
+    "empty": "There are no archived or deleted projects.",
+    "archived": "This project is archived. Recover it to make changes.",
+    "deleted": "This project is deleted. It goes away for good on {date}.",
+    "isArchived": "Archived",
+    "goneOn": "Deleted. It goes away for good on {date}"
   }
 }
