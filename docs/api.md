@@ -41,13 +41,13 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 |---|---|---|---|
 | `GET /me` | Perfil y espacios | Sesión | CU-3, CU-4 |
 | `PATCH /me` | Editar perfil, idioma y zona horaria | Sesión | CU-3 |
-| `GET /me/export` | Descargar mis datos | Sesión | GE-11 |
-| `DELETE /me` | Eliminar mi cuenta | Sesión | GE-11 |
+| `GET /me/export` | Descargar mis datos, de los espacios donde sigo | Sesión | GE-11 |
+| `DELETE /me` | Eliminar mi cuenta. Recibe los espacios que acepto borrar | Sesión | GE-11 |
 | `POST /workspaces` | Crear espacio | Sesión | CU-4 |
 | `PATCH /workspaces/:id` | Cambiar el nombre | P | CU-4 |
 | `GET /workspaces/:id/members` | Miembros. Las invitaciones pendientes, solo al propietario | P E L | CU-5 |
 | `PATCH /workspaces/:id/members/:profileId` | Cambiar rol | P | CU-6 |
-| `DELETE /workspaces/:id/members/:profileId` | Quitar persona | P | CU-6 |
+| `DELETE /workspaces/:id/members/:profileId` | Quitar persona, o salir si soy yo | P. Cualquiera, a sí mismo | CU-6, CU-7 |
 | `POST /workspaces/:id/invitations` | Invitar | P | CU-5 |
 | `POST /invitations/:id/resend` | Reenviar | P | CU-5 |
 | `DELETE /invitations/:id` | Anular | P | CU-5 |
@@ -61,6 +61,7 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 |---|---|---|
 | `plan.people_limit` | 402 | El plan no tiene lugar para más personas |
 | `workspace.last_owner` | 409 | El espacio se quedaría sin propietario |
+| `account.only_owner` | 409 | Falta entregar un espacio o aceptar que se borre. `details` dice cuáles |
 | `invitation.already_pending` | 409 | Ese correo ya tiene una invitación pendiente |
 | `invitation.wrong_email`, `.expired`, `.revoked`, `.used` | 409 | No se puede aceptar. `details` dice el espacio y a quién pedir otra |
 

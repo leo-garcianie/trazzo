@@ -89,7 +89,7 @@ flowchart LR
 | Permisos | `access` | |
 | Actividad y avisos | `activity` | `activity_events`, `notifications` |
 | Cola de tareas | `jobs` | Las propias de la cola |
-| Espacios | `workspaces` | `profiles`, `workspaces`, `memberships`, `invitations` |
+| Espacios | `workspaces` | `profiles`, `workspaces`, `memberships`, `former_members`, `invitations` |
 | Proyectos y piezas | `projects` | `projects`, `project_budgets`, `pieces`, `piece_costs` |
 | Briefs y textos | `documents` | `documents`, `document_versions` |
 | Archivos y creativos | `assets` | `files`, `assets`, `asset_versions` |

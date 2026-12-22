@@ -67,6 +67,7 @@ El rol se asigna por espacio. El enlace del cliente abre un solo proyecto. Quien
 | CU-4 | Tener varios espacios y cambiar entre ellos | Al cambiar, no queda a la vista nada del espacio anterior |
 | CU-5 | Invitar por correo con un rol | La invitación vence a los 7 días y se puede reenviar o anular |
 | CU-6 | Cambiar el rol de alguien o quitarlo del espacio | Pierde el acceso de inmediato y su trabajo se conserva |
+| CU-7 | Salir de un espacio | Su trabajo se conserva. El único propietario primero entrega el espacio |
 
 ## Proyectos
 

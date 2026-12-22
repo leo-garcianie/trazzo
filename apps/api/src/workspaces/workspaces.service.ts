@@ -1,36 +1,15 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type { Me, Members, MemberRole, UpdateMe } from '@trazzo/contracts';
+import type { Members, MemberRole } from '@trazzo/contracts';
 import type { Session } from '../access/session.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
-import { createWorkspace, openAccount } from './account.js';
+import { createWorkspace, myWorkspaces, openAccount } from './account.js';
 import { notFound, requireRole } from './roles.js';
 
 @Injectable()
 export class WorkspacesService {
   constructor(private readonly database: DatabaseService) {}
-
-  getMe(session: Session): Promise<Me> {
-    return this.as(session, (tx) => readMe(tx, session));
-  }
-
-  updateMe(session: Session, changes: UpdateMe): Promise<Me> {
-    return this.as(session, async (tx) => {
-      await openAccount(tx, session);
-      await tx
-        .updateTable('app.profiles')
-        .set({
-          full_name: changes.fullName,
-          job_title: changes.jobTitle,
-          locale: changes.locale,
-          timezone: changes.timezone,
-        })
-        .where('id', '=', session.profileId)
-        .execute();
-      return readMe(tx, session);
-    });
-  }
 
   create(session: Session, name: string) {
     return this.as(session, async (tx) => {
@@ -94,7 +73,7 @@ export class WorkspacesService {
     profileId: string,
     role: MemberRole,
   ) {
-    return this.asOwner(session, workspaceId, async (tx) => {
+    return this.changeMembers(session, workspaceId, 'owner', async (tx) => {
       const changed = await tx
         .updateTable('app.memberships')
         .set({ role })
@@ -105,8 +84,11 @@ export class WorkspacesService {
     });
   }
 
+  /** An owner removes anyone. The rest can only remove themselves. */
   removeMember(session: Session, workspaceId: string, profileId: string) {
-    return this.asOwner(session, workspaceId, async (tx) => {
+    const leaving = profileId === session.profileId;
+    const role = leaving ? 'viewer' : 'owner';
+    return this.changeMembers(session, workspaceId, role, async (tx) => {
       const removed = await tx
         .deleteFrom('app.memberships')
         .where('workspace_id', '=', workspaceId)
@@ -120,15 +102,16 @@ export class WorkspacesService {
     return this.database.actAs({ role: 'app_member', profileId }, run);
   }
 
-  /** For changes in members, which must never leave a workspace ownerless. */
-  private async asOwner(
+  /** A workspace is never left without an owner. */
+  private async changeMembers(
     session: Session,
     workspaceId: string,
+    least: MemberRole,
     run: (tx: Tx) => Promise<void>,
   ) {
     try {
       await this.as(session, async (tx) => {
-        await requireRole(tx, workspaceId, session.profileId, 'owner');
+        await requireRole(tx, workspaceId, session.profileId, least);
         await run(tx);
       });
     } catch (error) {
@@ -142,27 +125,10 @@ export class WorkspacesService {
   }
 }
 
-async function readMe(tx: Tx, session: Session): Promise<Me> {
-  const profile = await openAccount(tx, session);
-  const workspaces = await myWorkspaces(tx, session)
-    .orderBy('w.created_at')
-    .orderBy('w.id')
-    .execute();
-  return { profile, workspaces };
-}
-
 function readWorkspace(tx: Tx, session: Session, id: string) {
   return myWorkspaces(tx, session)
     .where('w.id', '=', id)
     .executeTakeFirstOrThrow();
-}
-
-function myWorkspaces(tx: Tx, { profileId }: Session) {
-  return tx
-    .selectFrom('app.memberships as m')
-    .innerJoin('app.workspaces as w', 'w.id', 'm.workspace_id')
-    .where('m.profile_id', '=', profileId)
-    .select(['w.id', 'w.name', 'w.currency', 'm.role']);
 }
 
 /** The database checks this rule, so two changes at once cannot break it. */

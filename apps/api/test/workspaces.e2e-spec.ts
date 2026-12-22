@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
 import {
+  accountExportSchema,
   errorSchema,
   invitationSchema,
   meSchema,
@@ -10,6 +11,7 @@ import {
   type MemberRole,
 } from '@trazzo/contracts';
 import type { CryptoKey } from 'jose';
+import { sql } from 'kysely';
 import request from 'supertest';
 import { DatabaseService } from './../src/database/database.service.js';
 import type { Tx } from './../src/database/schema.js';
@@ -188,6 +190,124 @@ describe('Workspaces (e2e)', () => {
       const someone = `${path}/members/${randomUUID()}`;
       await owner.patch(someone, { role: 'viewer' }).expect(404);
       await owner.delete(someone).expect(404);
+    });
+  });
+
+  describe('leaving', () => {
+    it('lets anyone go, and their colleagues stay', async () => {
+      const { id, path, owner, join } = await newTeam();
+      const viewer = await join('viewer');
+      const other = await join('viewer');
+      await viewer.delete(`${path}/members/${other.id}`).expect(403);
+      await viewer.delete(`${path}/members/${viewer.id}`).expect(204);
+      expect(await myWorkspaces(viewer)).not.toContainEqual(
+        expect.objectContaining({ id }),
+      );
+      const list = await owner.get(`${path}/members`);
+      expect(membersSchema.parse(list.body).members).toHaveLength(2);
+    });
+  });
+
+  describe('my data', () => {
+    it('is downloaded as a file', async () => {
+      const person = await newPerson();
+      const { profile, workspaces } = meSchema.parse(
+        (await person.get('/me')).body,
+      );
+      const res = await person.get('/me/export').expect(200);
+      expect(res.headers['content-disposition']).toContain('attachment');
+      expect(accountExportSchema.parse(res.body)).toEqual({
+        profile: { ...profile, email: person.email },
+        workspaces,
+        comments: [],
+        reviews: [],
+        conversations: [],
+      });
+    });
+
+    it('includes what the person wrote', async () => {
+      const person = await newPerson();
+      const [workspace] = await myWorkspaces(person);
+      const project = randomUUID();
+      const piece = randomUUID();
+      const thread = randomUUID();
+      const chat = randomUUID();
+      await service(async (tx) => {
+        await sql`insert into app.projects (id, workspace_id, name, cover_key, background_key, created_by)
+          values (${project}, ${workspace.id}, 'P', 'bag', 'sand', ${person.id})`.execute(
+          tx,
+        );
+        await sql`insert into app.pieces (id, project_id, kind, title, position, created_by)
+          values (${piece}, ${project}, 'copy', 'T', 1, ${person.id})`.execute(
+          tx,
+        );
+        await sql`insert into app.comment_threads (id, piece_id) values (${thread}, ${piece})`.execute(
+          tx,
+        );
+        await sql`insert into app.comments (thread_id, body, actor_kind, actor_profile_id, deleted_at)
+          values (${thread}, 'Hola', 'person', ${person.id}, null),
+            (${thread}, 'Borrado', 'person', ${person.id}, now())`.execute(tx);
+        await sql`insert into app.ai_conversations (id, project_id, profile_id, title)
+          values (${chat}, ${project}, ${person.id}, 'Ideas')`.execute(tx);
+        await sql`insert into app.ai_messages (conversation_id, role, content)
+          values (${chat}, 'user', 'Dame ideas')`.execute(tx);
+      });
+      const res = await person.get('/me/export').expect(200);
+      expect(accountExportSchema.parse(res.body)).toMatchObject({
+        comments: [{ pieceId: piece, body: 'Hola' }],
+        conversations: [
+          {
+            title: 'Ideas',
+            messages: [{ role: 'user', content: 'Dame ideas' }],
+          },
+        ],
+      });
+    });
+
+    it('is not deleted until every workspace has a destiny', async () => {
+      const { id, owner, path, join } = await newTeam();
+      const editor = await join('editor');
+      const second = workspaceSchema.parse(
+        (await owner.post('/workspaces', { name: 'Zeta' })).body,
+      );
+      const erase = (deleteWorkspaces: string[]) =>
+        owner.delete('/me', { deleteWorkspaces });
+
+      const missing = async (confirmed: string[]) => {
+        const res = await erase(confirmed).expect(409);
+        const { code, details } = errorSchema.parse(res.body);
+        expect(code).toBe('account.only_owner');
+        return details.workspaces;
+      };
+      const team = { id, name: owner.id, people: 2 };
+      const alone = { id: second.id, name: 'Zeta', people: 1 };
+      expect(await missing([])).toEqual([team, alone]);
+      expect(await missing([second.id])).toEqual([team]);
+      expect(await myWorkspaces(owner)).toHaveLength(2);
+
+      // Handed over: it stays, even if the request asks to delete it.
+      await owner
+        .patch(`${path}/members/${editor.id}`, { role: 'owner' })
+        .expect(204);
+      await erase([id, second.id]).expect(204);
+      await owner.get('/me').expect(401);
+      await owner.post('/workspaces', { name: 'X' }).expect(401);
+      const list = await editor.get(`${path}/members`).expect(200);
+      expect(membersSchema.parse(list.body).members).toEqual([
+        expect.objectContaining({ profileId: editor.id, role: 'owner' }),
+      ]);
+      const gone = await service((tx) =>
+        tx
+          .selectFrom('app.workspaces')
+          .where('id', '=', second.id)
+          .select('id')
+          .execute(),
+      );
+      expect(gone).toEqual([]);
+    });
+
+    it('needs the list of workspaces to delete', async () => {
+      await (await newPerson()).delete('/me').expect(400);
     });
   });
 
