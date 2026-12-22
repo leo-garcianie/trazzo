@@ -1,0 +1,30 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 1.6125rem;
+  font-weight: var(--bold);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.mark {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
+.tile {
+  fill: var(--green);
+}
+
+.stroke {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dot {
+  fill: var(--clay-light);
+}

@@ -51,6 +51,9 @@ docs/
 - `proxy.ts` puede redirigir a quien no entró, pero nunca es la protección. El permiso se revisa en la API.
 - Solo lo público lleva `NEXT_PUBLIC_`.
 - Cada pantalla resuelve sus estados: cargando, vacía, error y sin permiso. †
+- Lo que rodea a varias pantallas va en un `layout.tsx`, no repetido en cada una.
+- Un archivo `.module.css` por componente, a su lado. Los colores y medidas salen de `src/styles/tokens.css`; un color suelto hace fallar las pruebas. †
+- Primero el celular: los estilos base son para 360 px y `@media (width >= …)` agrega lo de pantallas grandes. †
 - Imágenes, letras y enlaces con `next/image`, `next/font` y `next/link`.
 - Accesible desde el inicio: etiquetas reales, teclado, foco visible y contraste. †
 
@@ -88,6 +91,8 @@ Ninguna clave se sube a git. `.env.example` lista los nombres, sin valores.
 | Reglas de negocio | Vitest | Cada regla nueva |
 | API con base de datos | Vitest y PostgreSQL dentro de Node (PGlite) | Cada ruta: quien puede, quien no puede y dato inválido |
 | Permisos por fila | Vitest y PGlite, con las migraciones reales † | Cada tabla y cada rol |
+| Componentes de la web | Vitest y Testing Library | Los que responden a clics o deciden algo |
+| Cada pantalla | Playwright y axe | Accesibilidad, español, inglés y 360 px |
 | Recorridos principales | Playwright | Pocos: los de [Plan de construcción](build-plan.md#pruebas) |
 
 - No se usa Docker. Las pruebas corren en memoria y no tocan el proyecto de Supabase.
