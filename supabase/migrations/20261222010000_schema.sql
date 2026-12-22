@@ -1,10 +1,7 @@
--- Trazzo: esquema de base de datos (PostgreSQL en Supabase)
---
--- Es documentación de diseño, no una migración. Define tablas, restricciones e
--- índices. Los permisos por fila y las reglas que cruzan tablas se explican en
--- data-model.md.
+-- Trazzo: tablas, restricciones e índices.
 --
 -- Convenciones:
+--   * Todo vive en el esquema app, que Supabase no expone: solo se llega por la API.
 --   * Nombres en inglés, igual que el código. Textos de la app en español e inglés.
 --   * Fechas con hora en timestamptz (UTC). Días sueltos en date.
 --   * Importes en la unidad menor de la moneda (centavos), como entero.
@@ -12,7 +9,11 @@
 --     final de la transacción (deferrable), para poder borrar un proyecto entero.
 --   * Colores y otros datos de forma libre, en jsonb.
 
-create extension if not exists pg_trgm;
+create schema app;
+create schema if not exists extensions;
+create extension if not exists pg_trgm with schema extensions;
+set search_path = app, extensions;
+
 
 -- ---------------------------------------------------------------------------
 -- Tipos
@@ -468,3 +469,5 @@ create table stripe_events (
   type         text not null,
   processed_at timestamptz not null default now()
 );
+
+reset search_path;
