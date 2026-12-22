@@ -7,21 +7,31 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@trazzo/contracts": "workspace:*",
     "next": "16.5.3",
+    "next-intl": "^4.17.4",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.10.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^22.0.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "tailwindcss": "4.3.3",
-    "typescript": "~6.0.3"
+    "jsdom": "^31.3.0",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
   }
 }

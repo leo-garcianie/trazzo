@@ -1,0 +1,26 @@
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 100dvh;
+  padding: var(--space-5);
+  color: var(--ink-muted);
+  font-size: var(--text-md);
+  text-align: center;
+}
+
+.title {
+  color: var(--ink);
+  font-size: var(--text-2xl);
+  letter-spacing: -0.03em;
+}
+
+.detail {
+  font-size: var(--text-sm);
+}
+
+.actions {
+  margin-top: var(--space-4);
+}

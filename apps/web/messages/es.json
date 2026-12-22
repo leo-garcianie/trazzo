@@ -1,0 +1,27 @@
+{
+  "app": {
+    "title": "Trazzo",
+    "description": "Gestión de proyectos creativos para personas independientes y equipos pequeños."
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "login": {
+    "title": "Entra a Trazzo",
+    "intro": "Tus proyectos siguen donde los dejaste.",
+    "google": "Continuar con Google",
+    "demo": "Probar la demo sin registrarme",
+    "motto": "Del primer trazo a la entrega, todo en un mismo lugar."
+  },
+  "notFound": {
+    "title": "Esta página no existe",
+    "text": "Puede que el enlace esté incompleto o que ya no funcione.",
+    "back": "Ir al inicio"
+  },
+  "error": {
+    "title": "Algo salió mal",
+    "text": "No es culpa tuya. Vuelve a intentarlo en un momento.",
+    "code": "Código del error: {code}",
+    "retry": "Volver a intentar"
+  }
+}

@@ -1,0 +1,52 @@
+/* The visual identity. Every color of the app is here and nowhere else. */
+:root {
+  /* Brand */
+  --green: #3f5a3b;
+  --green-dark: #35502f;
+  --clay: #b4532a;
+  --clay-light: #e8a07a;
+  --leaf: #4f6b4a;
+  --charcoal: #2b2a27;
+
+  /* Text, from most to least important */
+  --ink: #24231f;
+  --ink-soft: #4f4b43;
+  --ink-muted: #716c62;
+  /* Only for icons: too light for text. */
+  --ink-faint: #8a8478;
+
+  /* Surfaces */
+  --white: #fff;
+  --paper: #f8f6f1;
+  --stone: #edebe4;
+  --oat: #eeeae0;
+
+  /* Lines */
+  --line: #e6e2d9;
+  --line-strong: #8a8478;
+
+  /* Type. In rem, so it grows with the settings of the browser. */
+  --font: var(--font-hanken), system-ui, sans-serif;
+  --text-sm: 0.78125rem;
+  --text-base: 0.875rem;
+  --text-md: 0.9375rem;
+  --text-xl: 1.875rem;
+  --text-2xl: 2rem;
+  --medium: 500;
+  --bold: 600;
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-7: 1.75rem;
+  --space-10: 2.5rem;
+  --space-14: 3.5rem;
+
+  /* Shapes: small corners and no shadows */
+  --radius: 5px;
+  --control: 2.125rem;
+  --control-large: 2.75rem;
+}

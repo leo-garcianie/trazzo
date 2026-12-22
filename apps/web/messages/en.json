@@ -1,0 +1,27 @@
+{
+  "app": {
+    "title": "Trazzo",
+    "description": "Creative project management for freelancers and small teams."
+  },
+  "language": {
+    "label": "Language"
+  },
+  "login": {
+    "title": "Log in to Trazzo",
+    "intro": "Your projects are right where you left them.",
+    "google": "Continue with Google",
+    "demo": "Try the demo without an account",
+    "motto": "From the first stroke to delivery, all in one place."
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "text": "The link may be incomplete, or it may not work anymore.",
+    "back": "Go to the home page"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "text": "It is not your fault. Try again in a moment.",
+    "code": "Error code: {code}",
+    "retry": "Try again"
+  }
+}
