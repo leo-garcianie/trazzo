@@ -11,3 +11,5 @@ export * from './asset.js';
 export * from './page.js';
 export * from './review.js';
 export * from './sharing.js';
+export * from './activity.js';
+export * from './overview.js';

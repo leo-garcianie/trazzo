@@ -94,6 +94,7 @@ flowchart LR
 | Briefs y textos | `documents` | `documents`, `document_versions` |
 | Archivos y creativos | `files`, `assets` | `files`, `deleted_files`, `assets`, `asset_versions` |
 | Revisión y comentarios | `reviews` | `reviews`, `comment_threads`, `comments`, `comment_mentions` |
+| Inicio y búsqueda | `overview` | Ninguna: solo lee |
 | Enlace del cliente | `sharing` | `share_links`, `clients` |
 | Trazzo IA y kit de marca | `ai` | `ai_conversations`, `ai_messages`, `ai_requests`, `ai_daily_spend`, `brand_kits` |
 | Plan y créditos | `billing` | `subscriptions`, `credit_entries`, `stripe_events` |
