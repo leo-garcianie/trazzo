@@ -164,7 +164,7 @@ sequenceDiagram
     W-->>U: Muestra cómo quedó
   else Correcto
     A-->>W: Pieza en versión 8
-    A->>R: Cambió la pieza, versión 8
+    B->>R: Cambió la pieza, versión 8
     R-->>Z: Aviso sin datos
     Z->>A: Pide la pieza
     A-->>Z: Lo que Bruno puede ver
@@ -267,7 +267,7 @@ sequenceDiagram
     W-->>K: Pide nombre y correo, una vez
     K->>A: Nombre y correo
     A->>B: Guarda al cliente
-    A-->>W: Cookie de cliente para ese enlace
+    A-->>W: Cookie firmada con quién es, solo para ese enlace
     K->>A: Comentario o decisión
     A->>B: Vuelve a revisar el enlace y guarda firmado
     A-->>K: Guardado con su nombre y la fecha
@@ -305,7 +305,7 @@ sequenceDiagram
     end
     A->>B: Actividad y aviso, en la misma transacción
     A-->>Q: Resultado
-    A->>R: Cambió la pieza
+    B->>R: Cambió la pieza
     R-->>E: Aviso en la app
   end
 ```
@@ -328,7 +328,8 @@ sequenceDiagram
   alt Sin créditos
     A-->>W: Cuándo se renuevan
   else Tope diario alcanzado
-    A-->>W: Ejemplo ya hecho, marcado como ejemplo
+    A-->>W: Tope alcanzado
+    W-->>E: Ejemplo ya hecho, marcado como ejemplo
   else Hay saldo
     A->>B: Lee el proyecto con los permisos de la persona
     A->>I: Instrucciones, contexto y mensaje
@@ -374,9 +375,9 @@ sequenceDiagram
   alt No alcanza
     A-->>W: Cuánto falta y cuándo se renueva
   else Alcanza
-    A->>B: Cobra créditos, reserva tope diario y crea la tarea
+    A->>B: Cobra créditos, reserva tope diario y anota la petición
     A-->>W: En espera
-    T->>B: Toma la tarea
+    T->>B: Toma la petición más antigua
     loop Por cada variación que falte
       T->>I: Instrucciones con los colores del kit
       alt Funciona

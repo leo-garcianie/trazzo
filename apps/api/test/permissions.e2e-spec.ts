@@ -47,7 +47,7 @@ function workspaceSeed(own: (value: string) => string, person: string) {
   return `
     insert into app.workspaces (id, name, created_by) values (${v(STUDIO)}, 'W', ${p});
     insert into app.memberships values (${v(STUDIO)}, ${p}, 'owner');
-    insert into app.subscriptions (workspace_id) values (${v(STUDIO)});
+    insert into app.subscriptions (workspace_id, plan) values (${v(STUDIO)}, 'team');
     insert into app.invitations (workspace_id, email, role, token_hash, invited_by)
       values (${v(STUDIO)}, 'new@example.com', 'editor', 'hash-${own(STUDIO)}', ${p});
     insert into app.files (id, workspace_id, storage_path, name, mime_type, size_bytes, uploaded_by) values
@@ -87,9 +87,7 @@ function workspaceSeed(own: (value: string) => string, person: string) {
       select ${p}, max(id), 'mention' from app.activity_events;
     insert into app.ai_conversations (id, project_id, profile_id) values (${v(REQUEST)}, ${v(PROJECT)}, ${p});
     insert into app.ai_requests (id, workspace_id, profile_id, kind) values (${v(REQUEST)}, ${v(STUDIO)}, ${p}, 'chat');
-    insert into app.ai_messages (conversation_id, role) values (${v(REQUEST)}, 'user');
-    insert into app.credit_entries (workspace_id, period_start, kind, amount)
-      values (${v(STUDIO)}, current_date, 'grant', 100);`;
+    insert into app.ai_messages (conversation_id, role) values (${v(REQUEST)}, 'user');`;
 }
 
 describe('Row permissions (e2e)', () => {
@@ -142,6 +140,7 @@ describe('Row permissions (e2e)', () => {
     document_versions: 1,
     documents: 1,
     files: 2,
+    deleted_files: null,
     former_members: null,
     idempotency_keys: 0,
     memberships: 3,
@@ -149,6 +148,7 @@ describe('Row permissions (e2e)', () => {
     profiles: 3,
     projects: 1,
     reviews: 1,
+    stripe_cancellations: null,
     stripe_events: null,
     workspaces: 1,
   };

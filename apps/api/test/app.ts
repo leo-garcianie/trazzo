@@ -1,5 +1,6 @@
 import type { Server } from 'node:http';
-import type { INestApplication, Type } from '@nestjs/common';
+import type { Type } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import {
   createLocalJWKSet,
@@ -13,28 +14,48 @@ import { AppModule } from './../src/app.module.js';
 import { SIGNING_KEYS } from './../src/access/session.js';
 import { configureApp } from './../src/configure-app.js';
 import { KYSELY } from './../src/database/database.service.js';
+import { FileStorage } from './../src/files/file-storage.js';
+import { ImageModel } from './../src/ai/image-model.js';
+import { TextModel } from './../src/ai/text-model.js';
+import { Payments } from './../src/billing/payments.js';
 import { createDatabase } from './database.js';
+import { FakeImageModel, FakeTextModel } from './ai.js';
+import { FakePayments } from './payments.js';
+import { FakeStorage } from './storage.js';
 
 /** The real app, with an in-memory database and its own signing keys. */
 export async function createTestApp(controllers: Type[] = []) {
   const { publicKey, privateKey } = await generateKeyPair('ES256');
   const keys = createLocalJWKSet({ keys: [await exportJWK(publicKey)] });
-  // Created on the first query, so tests that need no database stay fast.
-  const dialect = new PGliteDialect({ pglite: createDatabase });
+  const dialect = new PGliteDialect({ pglite: await createDatabase() });
 
+  const storage = new FakeStorage();
+  const textModel = new FakeTextModel();
+  const imageModel = new FakeImageModel();
+  const payments = new FakePayments();
   const module = await Test.createTestingModule({
     imports: [AppModule],
     controllers,
   })
     .overrideProvider(SIGNING_KEYS)
     .useValue(keys)
+    .overrideProvider(FileStorage)
+    .useValue(storage)
+    .overrideProvider(TextModel)
+    .useValue(textModel)
+    .overrideProvider(ImageModel)
+    .useValue(imageModel)
+    .overrideProvider(Payments)
+    .useValue(payments)
     .overrideProvider(KYSELY)
     .useValue(new Kysely({ dialect }))
     .compile();
-  const app: INestApplication<Server> = module.createNestApplication();
+  const app = module.createNestApplication<NestExpressApplication<Server>>({
+    rawBody: true,
+  });
   configureApp(app);
   await app.init();
-  return { app, privateKey };
+  return { app, privateKey, storage, textModel, imageModel, payments };
 }
 
 /** A session like the ones Supabase issues. */
@@ -47,9 +68,14 @@ export function signSession(
     issuer = 'https://test.supabase.co/auth/v1',
     audience = 'authenticated',
     expires = '1h',
+    anonymous = false,
   } = {},
 ) {
-  return new SignJWT({ email, user_metadata: metadata })
+  return new SignJWT({
+    email: anonymous ? '' : email,
+    is_anonymous: anonymous,
+    user_metadata: metadata,
+  })
     .setProtectedHeader({ alg: 'ES256' })
     .setSubject(sub)
     .setIssuer(issuer)

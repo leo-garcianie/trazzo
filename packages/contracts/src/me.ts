@@ -1,7 +1,6 @@
 import { z } from 'zod';
+import { localeSchema } from './locale.js';
 import { workspaceSchema } from './workspace.js';
-
-export const localeSchema = z.enum(['es', 'en']);
 
 export const profileSchema = z.strictObject({
   id: z.uuid(),
@@ -26,7 +25,6 @@ export const updateMeSchema = z
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, 'Nothing to change');
 
-export type Locale = z.infer<typeof localeSchema>;
 export type Me = z.infer<typeof meSchema>;
 export type UpdateMe = z.infer<typeof updateMeSchema>;
 

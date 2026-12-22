@@ -7,6 +7,8 @@ export const workspaceSchema = z.strictObject({
   name: z.string(),
   currency: z.string(),
   role: memberRoleSchema,
+  // Only in the demo: when it is deleted.
+  demoExpiresAt: z.iso.datetime().nullable(),
 });
 
 /** To create a workspace or to rename it. */
