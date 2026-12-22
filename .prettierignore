@@ -1,0 +1,6 @@
+docs/
+pnpm-lock.yaml
+**/AGENTS.md
+**/CLAUDE.md
+**/README.md
+**/next-env.d.ts
