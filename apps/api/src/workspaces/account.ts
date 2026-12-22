@@ -1,4 +1,4 @@
-import { localeSchema } from '@trazzo/contracts';
+import { localeSchema, type MemberRole } from '@trazzo/contracts';
 import { sql } from 'kysely';
 import { sessionRequired, type Session } from '../access/session.js';
 import { recordActivity } from '../activity/record.js';
@@ -61,7 +61,12 @@ export function myWorkspaces(tx: Tx, { profileId }: Session) {
     .selectFrom('app.memberships as m')
     .innerJoin('app.workspaces as w', 'w.id', 'm.workspace_id')
     .where('m.profile_id', '=', profileId)
-    .select(['w.id', 'w.name', 'w.currency', 'm.role']);
+    .select([
+      'w.id',
+      'w.name',
+      'w.currency',
+      sql<MemberRole>`app.effective_role(m.role, w.id)`.as('role'),
+    ]);
 }
 
 function nameFrom({ metadata, email }: Session) {

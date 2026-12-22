@@ -47,7 +47,7 @@ function workspaceSeed(own: (value: string) => string, person: string) {
   return `
     insert into app.workspaces (id, name, created_by) values (${v(STUDIO)}, 'W', ${p});
     insert into app.memberships values (${v(STUDIO)}, ${p}, 'owner');
-    insert into app.subscriptions (workspace_id) values (${v(STUDIO)});
+    insert into app.subscriptions (workspace_id, plan) values (${v(STUDIO)}, 'team');
     insert into app.invitations (workspace_id, email, role, token_hash, invited_by)
       values (${v(STUDIO)}, 'new@example.com', 'editor', 'hash-${own(STUDIO)}', ${p});
     insert into app.files (id, workspace_id, storage_path, name, mime_type, size_bytes, uploaded_by) values
@@ -148,6 +148,7 @@ describe('Row permissions (e2e)', () => {
     profiles: 3,
     projects: 1,
     reviews: 1,
+    stripe_cancellations: null,
     stripe_events: null,
     workspaces: 1,
   };

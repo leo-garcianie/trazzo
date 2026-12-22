@@ -87,6 +87,7 @@ erDiagram
     date current_period_start
     date current_period_end
     boolean cancel_at_period_end
+    int seats
     timestamptz updated_at
   }
   former_members {
@@ -99,13 +100,18 @@ erDiagram
     text type
     timestamptz processed_at
   }
+  stripe_cancellations {
+    text stripe_subscription_id PK
+    timestamptz created_at
+  }
 ```
 
 - `profiles.id` es el mismo id de la cuenta en Supabase Auth. Al eliminar una cuenta, la ficha queda anónima y el trabajo del equipo se conserva.
 - `idempotency_keys` guarda un día lo que se respondió a cada `Idempotency-Key`, por persona. No sale en el diagrama, igual que las tablas de la cola, que viven en el esquema `pgboss`.
 - `former_members` recuerda quién salió, para seguir mostrando su nombre junto a su trabajo. No da acceso.
 - La invitación guarda solo una huella del token. Reenviarla crea un token nuevo y vuelve a contar los 7 días.
-- `subscriptions` existe para todos los espacios, también los de Gratis.
+- `subscriptions` existe para todos los espacios, también los de Gratis. `seats` es por cuántas personas se cobra.
+- `stripe_cancellations` anota las suscripciones que hay que terminar en Stripe, aunque su espacio ya no exista.
 
 ## Proyectos, piezas y archivos
 
@@ -478,7 +484,7 @@ Todas las tablas tienen los permisos por fila encendidos y nada se permite por d
 | `activity_events` | Miembro | Se agrega con cada acción |
 | `notifications` | Su destinatario | Las crea el servicio. Su destinatario las marca leídas |
 | `ai_conversations`, `ai_messages`, `ai_requests` | Quien la inició | Quien la inició, si es propietario o editor. Respuestas, estados y costos, solo el servicio |
-| `ai_daily_spend`, `stripe_events` | Nadie | Solo el servicio |
+| `ai_daily_spend`, `stripe_events`, `stripe_cancellations` | Nadie | Solo el servicio |
 
 **El cliente con enlace** usa un rol de base de datos propio. Lee su proyecto, las piezas que no están en borrador, sus archivos, textos y versiones, y los hilos compartidos. Escribe comentarios y decisiones a su nombre. No alcanza ninguna otra tabla.
 
