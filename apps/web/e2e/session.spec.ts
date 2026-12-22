@@ -1,16 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { checkPage } from './check-page';
+import { enterWithGoogle, openAccount, openDemo } from './people';
 
 test.use({ locale: 'es-MX' });
 
 const COOKIE = 'trazzo-session';
-
-async function openDemo(page: Page) {
-  await page.goto('/login');
-  await page.getByRole('button', { name: /demo/ }).click();
-  await expect(page).toHaveURL(/\/w\/[\w-]+$/);
-  await expect(page.getByRole('heading', { name: /^Hola/ })).toBeVisible();
-}
 
 test('tries the demo, and coming back finds the same one', async ({ page }) => {
   await openDemo(page);
@@ -21,14 +15,10 @@ test('tries the demo, and coming back finds the same one', async ({ page }) => {
 });
 
 test('enters with Google and logs out', async ({ page }) => {
-  await page.goto('/login');
-  await page.getByRole('button', { name: 'Continuar con Google' }).click();
-  await expect(page).toHaveURL(/\/w\/[\w-]+$/);
-  await expect(
-    page.getByRole('heading', { name: 'Hola, Inés Robles' }),
-  ).toBeVisible();
+  await enterWithGoogle(page);
   const inside = page.url();
 
+  await openAccount(page);
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await expect(page).toHaveURL('/login');
   await page.goto(inside);

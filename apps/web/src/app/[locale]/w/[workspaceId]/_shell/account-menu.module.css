@@ -1,0 +1,73 @@
+.account {
+  padding: 0.5625rem 0.8125rem 0.6875rem;
+  border-top: 1px solid var(--line);
+}
+
+.button,
+.leave {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.4375rem var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.button:hover,
+.leave:hover {
+  background: var(--oat);
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.person,
+.workspace {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person {
+  font-weight: var(--bold);
+}
+
+.workspace {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+/* The background is darker, so the text has to be too. */
+.button:hover .workspace {
+  color: var(--ink-soft);
+}
+
+.menu {
+  inset: auto auto 4.5rem 0.8125rem;
+  width: 16.375rem;
+  max-height: calc(100dvh - 6rem);
+  margin: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: inherit;
+}
+
+.menu:popover-open {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.leave {
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+}

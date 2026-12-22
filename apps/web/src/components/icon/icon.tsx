@@ -2,9 +2,13 @@ import styles from './icon.module.css';
 
 /** Drawn on a grid of 24. */
 const ICONS = {
+  check: 'm5 12.5 4.5 4.5L19 7',
   chevronDown: 'm6 9 6 6 6-6',
+  chevrons: 'm8 9 4-4 4 4M8 15l4 4 4-4',
   globe:
     'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M3 12h18M12 3c3 2.5 4 5.5 4 9s-1 6.5-4 9c-3-2.5-4-5.5-4-9s1-6.5 4-9z',
+  leave: 'M14 4H5v16h9M10 12h11M17 8l4 4-4 4',
+  list: 'M9 5h12M9 12h12M9 19h12M4 5h.01M4 12h.01M4 19h.01',
   google: 'M20 12h-8M20 12a8 8 0 1 1-2.5-5.8',
 };
 

@@ -11,5 +11,6 @@ export default getRequestConfig(async () => {
   const { default: messages } = (await import(
     `../../messages/${locale}.json`
   )) as { default: typeof import('../../messages/es.json') };
-  return { locale, messages };
+  // A date without a time is the same day everywhere.
+  return { locale, messages, timeZone: 'UTC' };
 });
