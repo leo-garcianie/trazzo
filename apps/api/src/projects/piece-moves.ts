@@ -122,13 +122,44 @@ async function approve(tx: Tx, { id, kind }: Move['piece'], profileId: string) {
     .execute();
 }
 
-/** An approved piece goes back to the drafts when its content changes. */
+/**
+ * Closes a review once every variation has an answer: approved if all are, or
+ * back to the drafts if there is something to change or nothing left.
+ */
+export async function settleReview(
+  tx: Tx,
+  piece: { id: string; project_id: string; status: PieceStatus },
+  where: Parameters<typeof recordActivity>[1],
+) {
+  const assets = await tx
+    .selectFrom('app.assets')
+    .where('piece_id', '=', piece.id)
+    .select('status')
+    .execute();
+  if (assets.some(({ status }) => status === 'pending')) return;
+  const approved =
+    assets.length > 0 && assets.every(({ status }) => status === 'approved');
+  if (!approved) return backToDraft(tx, piece, where);
+  await putLast(tx, piece, 'approved');
+  const change = { from: piece.status, to: 'approved' } as const;
+  await recordActivity(tx, where, 'piece.moved', change);
+}
+
+/** An approved text goes back to the drafts when it changes. */
 export async function loseApproval(
   tx: Tx,
   piece: { id: string; project_id: string; status: PieceStatus },
   where: Parameters<typeof recordActivity>[1],
 ) {
   await forgetApproval(tx, piece.id);
+  await backToDraft(tx, piece, where);
+}
+
+export async function backToDraft(
+  tx: Tx,
+  piece: { id: string; project_id: string; status: PieceStatus },
+  where: Parameters<typeof recordActivity>[1],
+) {
   await putLast(tx, piece, 'draft');
   const change = { from: piece.status, to: 'draft' } as const;
   await recordActivity(tx, where, 'piece.moved', change);

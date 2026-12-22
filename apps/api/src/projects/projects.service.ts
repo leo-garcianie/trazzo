@@ -15,6 +15,7 @@ import { AppError } from '../errors/app-error.js';
 import { once } from '../idempotency/once.js';
 import { notFound, requireRole } from '../workspaces/roles.js';
 import { addPieces, currencyOf } from './add-pieces.js';
+import { coverColumns, toCover } from './cover.js';
 import { toPerson } from './person.js';
 import { editableProject, requireMember } from './project-access.js';
 import { TEMPLATES } from './templates.js';
@@ -65,7 +66,6 @@ export class ProjectsService {
         await requireProjectRoom(tx, workspaceId);
         await requireMember(tx, workspaceId, project.leadId);
         const template = TEMPLATES[project.template];
-        const cover = project.cover ?? template.cover;
         const locale = project.contentLocale ?? (await myLocale(tx, profileId));
         const { id } = await tx
           .insertInto('app.projects')
@@ -73,8 +73,11 @@ export class ProjectsService {
             workspace_id: workspaceId,
             name: project.name,
             template: project.template,
-            cover_key: cover.key,
-            background_key: cover.background,
+            ...(await coverColumns(
+              tx,
+              workspaceId,
+              project.cover ?? template.cover,
+            )),
             lead_id: project.leadId,
             due_on: project.dueOn,
             content_locale: locale,
@@ -117,8 +120,8 @@ export class ProjectsService {
         .updateTable('app.projects')
         .set({
           name: changes.name,
-          cover_key: changes.cover?.key,
-          background_key: changes.cover?.background,
+          ...(changes.cover &&
+            (await coverColumns(tx, workspaceId, changes.cover))),
           lead_id: changes.leadId,
           due_on: changes.dueOn,
           content_locale: changes.contentLocale,
@@ -231,6 +234,7 @@ function projectRows(tx: Tx) {
       'p.template',
       'p.cover_key',
       'p.background_key',
+      'p.cover_file_id',
       'p.lead_id',
       'l.full_name as lead_name',
       'p.due_on',
@@ -261,7 +265,7 @@ function toProject(row: ProjectRow, role: MemberRole): Project {
     workspaceId: row.workspace_id,
     name: row.name,
     template: row.template,
-    cover: { key: row.cover_key!, background: row.background_key! },
+    cover: toCover(row),
     lead: toPerson(row.lead_id, row.lead_name),
     dueOn: row.due_on,
     contentLocale: row.content_locale,

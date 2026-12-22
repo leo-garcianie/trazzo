@@ -13,6 +13,7 @@ import type { Session } from '../access/session.js';
 import { recordActivity } from '../activity/record.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Tx } from '../database/schema.js';
+import { toCover } from '../projects/cover.js';
 import { toPerson } from '../projects/person.js';
 import { editablePiece, readablePiece } from '../projects/piece-access.js';
 import { conflict, loseApproval } from '../projects/piece-moves.js';
@@ -46,6 +47,7 @@ export class DocumentsService {
           'project.name as project_name',
           'project.cover_key',
           'project.background_key',
+          'project.cover_file_id',
           'd.updated_at as written_at',
           sql<string>`left(d.search_text, ${EXCERPT_LENGTH})`.as('excerpt'),
         ])
@@ -57,7 +59,7 @@ export class DocumentsService {
         project: {
           id: row.project_id,
           name: row.project_name,
-          cover: { key: row.cover_key!, background: row.background_key! },
+          cover: toCover(row),
         },
         excerpt: row.excerpt,
         updatedAt: row.written_at.toISOString(),

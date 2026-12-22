@@ -27,6 +27,9 @@ type Events = {
   'piece.deleted': Record<string, never>;
   'piece.restored': Record<string, never>;
   'document.updated': Record<string, never>;
+  'asset.created': { assetId: string };
+  'asset.version_added': { assetId: string };
+  'asset.deleted': { assetId: string };
 };
 
 /** Adds an entry in the same transaction as the change it tells about. */

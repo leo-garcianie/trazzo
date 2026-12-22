@@ -5,6 +5,8 @@ export const envSchema = z.object({
   SUPABASE_URL: z.url().transform((url) => url.replace(/\/$/, '')),
   // Signs in as trazzo_api, which can read nothing until it takes a role.
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  // For the files. Without it everything else works.
+  SUPABASE_SECRET_KEY: z.string().optional(),
   // Certificate Supabase signs its database servers with, in PEM format.
   DATABASE_CA_CERT: z.string().optional(),
 });

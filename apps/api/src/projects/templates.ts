@@ -1,12 +1,12 @@
 import type {
-  Cover,
+  Illustration,
   Locale,
   PieceKind,
   ProjectTemplate,
 } from '@trazzo/contracts';
 
 type Template = {
-  cover: Cover;
+  cover: Illustration;
   pieces: { kind: PieceKind; title: Record<Locale, string> }[];
 };
 

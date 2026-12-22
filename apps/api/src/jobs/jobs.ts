@@ -1,4 +1,6 @@
 import type { DatabaseService } from '../database/database.service.js';
+import { cleanFiles } from '../files/clean-files.js';
+import type { FileStorage } from '../files/file-storage.js';
 import { cleanIdempotencyKeys } from '../idempotency/clean-keys.js';
 import { purgeDeleted } from '../projects/purge.js';
 
@@ -15,7 +17,10 @@ export type Job = {
   run: () => Promise<void>;
 };
 
-export function scheduledJobs(database: DatabaseService): Job[] {
+export function scheduledJobs(
+  database: DatabaseService,
+  storage: FileStorage,
+): Job[] {
   return [
     {
       name: 'idempotency.clean',
@@ -26,6 +31,11 @@ export function scheduledJobs(database: DatabaseService): Job[] {
       name: 'projects.purge',
       cron: '30 9 * * *',
       run: () => purgeDeleted(database),
+    },
+    {
+      name: 'files.clean',
+      cron: '45 * * * *',
+      run: () => cleanFiles(database, storage),
     },
   ];
 }

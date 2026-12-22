@@ -89,7 +89,7 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 - Las piezas de un proyecto llegan completas, sin páginas: el tablero las filtra y ordena sin volver a pedirlas.
 - `move` recibe `status`, `revision` y `afterId`, la pieza que queda justo arriba. Los cambios de estado permitidos están en [Estados](states.md).
 - Cambiar título, fechas, responsable o costo no quita la aprobación. Cambiar el contenido, sí.
-- Subir una foto propia como portada llega con los archivos.
+- La portada es una ilustración (`key` y `background`) o una foto propia (`fileId`).
 
 | Código | Estado | Cuándo |
 |---|---|---|
@@ -132,6 +132,7 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 | `POST /files/:id/complete` | Confirmar la subida | P E | CR-1 |
 | `GET /files/:id/url` | Enlace temporal para ver o descargar | P E L C | GE-7 |
 | `GET /workspaces/:id/assets` | Todos los creativos, por formato | P E L | CR-6 |
+| `GET /pieces/:id/assets` | Variaciones o archivos de una pieza, con sus versiones | P E L | CR-2, CR-3 |
 | `POST /pieces/:id/assets` | Agregar variación o archivo | P E | CR-2 |
 | `POST /assets/:id/versions` | Agregar versión | P E | CR-3 |
 | `DELETE /assets/:id` | Quitar variación o archivo | P E | CR-2 |
@@ -142,6 +143,19 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 | `PATCH /threads/:id` | Resolver o reabrir | P E | BR-3 |
 | `PATCH /comments/:id` | Editar el propio | Su autor | BR-3 |
 | `DELETE /comments/:id` | Eliminar el propio | Su autor | BR-3 |
+
+- Subir tiene tres pasos: pedir el enlace, mandar el archivo a Storage con `PUT` y confirmar. Al confirmar se comprueban el tamaño y los primeros bytes; si no coinciden, se rechaza.
+- Una versión nueva reinicia solo la aprobación de esa variación.
+- Sin la clave `SUPABASE_SECRET_KEY`, estas rutas responden 503 con `files.unavailable`. Lo demás funciona.
+
+| Código | Estado | Cuándo |
+|---|---|---|
+| `file.too_large` | 413 | Pasa de 50 MB |
+| `workspace.storage_full` | 413 | No cabe en los 200 MB del espacio |
+| `file.not_uploaded` | 409 | Se confirmó antes de subirlo |
+| `file.rejected` | 400 | El tamaño o el tipo real no es el anunciado |
+| `file.not_ready` | 409 | Se quiso usar antes de confirmarlo |
+| `piece.no_files` | 409 | La pieza es de texto |
 
 ### Cliente
 
