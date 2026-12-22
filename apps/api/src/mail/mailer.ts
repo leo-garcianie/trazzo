@@ -1,22 +1,15 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 export type InvitationMail = { email: string; token: string };
 
 /**
- * Every email leaves through here, so the provider can change without
- * touching the rest. There is no provider yet: it only writes to the log.
+ * Every email leaves through here. They are off: Trazzo has no domain to send
+ * from, so the owner copies the link and shares it.
  */
 @Injectable()
 export class Mailer {
-  private readonly logger = new Logger(Mailer.name);
-
-  sendInvitation({ token }: InvitationMail): Promise<void> {
-    // The token lets someone in, so it never reaches a production log.
-    const link =
-      process.env.NODE_ENV === 'production'
-        ? ''
-        : `: /invitations/accept?token=${token}`;
-    this.logger.warn(`Invitation not sent, there is no mail provider${link}`);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  sendInvitation(_mail: InvitationMail): Promise<void> {
     return Promise.resolve();
   }
 }

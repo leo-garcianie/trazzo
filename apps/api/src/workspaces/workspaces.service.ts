@@ -1,6 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type { Members, MemberRole } from '@trazzo/contracts';
 import type { Session } from '../access/session.js';
+import { recordActivity } from '../activity/record.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
@@ -14,7 +15,7 @@ export class WorkspacesService {
   create(session: Session, name: string) {
     return this.as(session, async (tx) => {
       await openAccount(tx, session);
-      const id = await createWorkspace(tx, name);
+      const id = await createWorkspace(tx, session.profileId, name);
       return readWorkspace(tx, session, id);
     });
   }
@@ -22,11 +23,26 @@ export class WorkspacesService {
   rename(session: Session, workspaceId: string, name: string) {
     return this.as(session, async (tx) => {
       await requireRole(tx, workspaceId, session.profileId, 'owner');
-      await tx
-        .updateTable('app.workspaces')
-        .set({ name })
+      const { name: from } = await tx
+        .selectFrom('app.workspaces')
         .where('id', '=', workspaceId)
-        .execute();
+        .select('name')
+        .forUpdate()
+        .executeTakeFirstOrThrow();
+      if (name !== from) {
+        await tx
+          .updateTable('app.workspaces')
+          .set({ name })
+          .where('id', '=', workspaceId)
+          .execute();
+        const { profileId } = session;
+        await recordActivity(
+          tx,
+          { workspaceId, profileId },
+          'workspace.renamed',
+          { from, to: name },
+        );
+      }
       return readWorkspace(tx, session, workspaceId);
     });
   }
@@ -74,13 +90,20 @@ export class WorkspacesService {
     role: MemberRole,
   ) {
     return this.changeMembers(session, workspaceId, 'owner', async (tx) => {
-      const changed = await tx
+      const member = await findMember(tx, workspaceId, profileId);
+      if (member.role === role) return;
+      await tx
         .updateTable('app.memberships')
         .set({ role })
         .where('workspace_id', '=', workspaceId)
         .where('profile_id', '=', profileId)
-        .executeTakeFirst();
-      if (!changed.numUpdatedRows) throw notFound('Member');
+        .execute();
+      await recordActivity(
+        tx,
+        { workspaceId, profileId: session.profileId },
+        'member.role_changed',
+        { profileId, from: member.role, to: role },
+      );
     });
   }
 
@@ -89,12 +112,19 @@ export class WorkspacesService {
     const leaving = profileId === session.profileId;
     const role = leaving ? 'viewer' : 'owner';
     return this.changeMembers(session, workspaceId, role, async (tx) => {
-      const removed = await tx
+      const where = { workspaceId, profileId: session.profileId };
+      if (leaving) {
+        // Before leaving: afterwards they can no longer write in the history.
+        await recordActivity(tx, where, 'member.left', {});
+      } else {
+        await findMember(tx, workspaceId, profileId);
+        await recordActivity(tx, where, 'member.removed', { profileId });
+      }
+      await tx
         .deleteFrom('app.memberships')
         .where('workspace_id', '=', workspaceId)
         .where('profile_id', '=', profileId)
-        .executeTakeFirst();
-      if (!removed.numDeletedRows) throw notFound('Member');
+        .execute();
     });
   }
 
@@ -123,6 +153,22 @@ export class WorkspacesService {
       );
     }
   }
+}
+
+/**
+ * Locks the row, so the entry in the history tells what really changed. Only
+ * for owners: nobody else can lock a membership, not even their own.
+ */
+async function findMember(tx: Tx, workspaceId: string, profileId: string) {
+  const member = await tx
+    .selectFrom('app.memberships')
+    .where('workspace_id', '=', workspaceId)
+    .where('profile_id', '=', profileId)
+    .select('role')
+    .forUpdate()
+    .executeTakeFirst();
+  if (!member) throw notFound('Member');
+  return member;
 }
 
 function readWorkspace(tx: Tx, session: Session, id: string) {

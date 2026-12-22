@@ -12,6 +12,7 @@ import {
   acceptInvitationSchema,
   type AcceptedInvitation,
   type AcceptInvitation,
+  type SentInvitation,
 } from '@trazzo/contracts';
 import { Access, CurrentSession } from '../access/access.js';
 import type { Session } from '../access/session.js';
@@ -32,11 +33,11 @@ export class InvitationsController {
   }
 
   @Post(':id/resend')
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   resend(
     @CurrentSession() session: Session,
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<void> {
+  ): Promise<SentInvitation> {
     return this.invitations.resend(session, id);
   }
 
