@@ -1,0 +1,36 @@
+.wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.wrapper:hover {
+  background: var(--paper);
+}
+
+/* The select covers everything, so any part of it opens the list. */
+.wrapper > svg {
+  position: absolute;
+  left: 0.6875rem;
+  pointer-events: none;
+}
+
+.wrapper > svg:last-child {
+  right: 0.6875rem;
+  left: auto;
+}
+
+.select {
+  min-height: inherit;
+  padding: 0 1.875rem 0 2.125rem;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+  appearance: none;
+  cursor: pointer;
+}

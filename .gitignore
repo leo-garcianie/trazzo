@@ -3,6 +3,8 @@ dist/
 .next/
 .amplify/
 coverage/
+test-results/
+playwright-report/
 *.log
 *.tsbuildinfo
 .env*
