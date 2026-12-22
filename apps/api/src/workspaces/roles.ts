@@ -9,6 +9,7 @@ const ROLES = memberRoleSchema.options;
 /**
  * Stops unless the person has at least that role in the workspace. The
  * database enforces the same; this gives an answer that explains why.
+ * Returns the role they have.
  */
 export async function requireRole(
   tx: Tx,
@@ -31,6 +32,7 @@ export async function requireRole(
       `Only for ${least} or above`,
     );
   }
+  return member.role;
 }
 
 export function notFound(what: string) {

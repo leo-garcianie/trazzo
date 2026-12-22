@@ -63,7 +63,11 @@ describe('Jobs (e2e)', () => {
 
   it('schedules every job', async () => {
     const names = (await boss.getSchedules()).map(({ name }) => name);
-    expect(names.sort()).toEqual(['flaky', 'idempotency.clean']);
+    expect(names.sort()).toEqual([
+      'flaky',
+      'idempotency.clean',
+      'projects.purge',
+    ]);
   });
 
   it('tries again when a job fails', async () => {

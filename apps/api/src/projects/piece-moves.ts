@@ -1,0 +1,162 @@
+import { HttpStatus } from '@nestjs/common';
+import type { PieceKind, PieceStatus } from '@trazzo/contracts';
+import { sql } from 'kysely';
+import type { Tx } from '../database/schema.js';
+import { AppError } from '../errors/app-error.js';
+
+// docs/states.md. Asking for changes is a review, not a move.
+const MOVES: Record<PieceStatus, PieceStatus[]> = {
+  draft: ['in_review'],
+  in_review: ['approved', 'draft'],
+  approved: ['delivered', 'draft'],
+  delivered: ['draft'],
+};
+
+type Move = {
+  piece: { id: string; kind: PieceKind; status: PieceStatus };
+  to: PieceStatus;
+  profileId: string;
+  requiresClientApproval: boolean;
+};
+
+/** Checks the change of status and does what comes with it. */
+export async function changeStatus(tx: Tx, move: Move) {
+  const { piece, to, profileId, requiresClientApproval } = move;
+  if (!MOVES[piece.status].includes(to)) {
+    throw conflict('piece.invalid_move', 'This change is not allowed', {
+      from: piece.status,
+      to,
+    });
+  }
+  if (to === 'in_review') await sendToReview(tx, piece, profileId);
+  if (to === 'approved') {
+    if (requiresClientApproval) {
+      throw conflict(
+        'piece.client_approval_required',
+        'Only the client can approve in this project',
+      );
+    }
+    await approve(tx, piece, profileId);
+  }
+  // Withdrawing keeps what was already approved. Reopening starts again.
+  if (to === 'draft' && piece.status !== 'in_review') {
+    await forgetApproval(tx, piece.id);
+  }
+}
+
+export function conflict(
+  code: string,
+  message: string,
+  details?: Record<string, unknown>,
+) {
+  return new AppError(HttpStatus.CONFLICT, code, message, details);
+}
+
+function isDocument(kind: PieceKind) {
+  return kind === 'copy' || kind === 'brief';
+}
+
+async function sendToReview(
+  tx: Tx,
+  { id, kind }: Move['piece'],
+  profileId: string,
+) {
+  if (!isDocument(kind)) {
+    if ((await latestReadyVersions(tx, id)).length === 0) throw empty();
+    return;
+  }
+  const document = await tx
+    .selectFrom('app.documents')
+    .where('piece_id', '=', id)
+    .where('search_text', '<>', '')
+    .select('content')
+    .executeTakeFirst();
+  if (!document) throw empty();
+  // What gets approved is this exact version, whatever is written later.
+  await tx
+    .insertInto('app.document_versions')
+    .values({
+      piece_id: id,
+      number: sql<number>`(select coalesce(max(number), 0) + 1
+        from app.document_versions where piece_id = ${id})`,
+      content: document.content,
+      created_by: profileId,
+    })
+    .execute();
+}
+
+function empty() {
+  return conflict('piece.empty', 'It needs content to be reviewed');
+}
+
+/** Signs every variation that was still waiting, or the document. */
+async function approve(tx: Tx, { id, kind }: Move['piece'], profileId: string) {
+  const review = {
+    piece_id: id,
+    decision: 'approved',
+    actor_kind: 'person',
+    actor_profile_id: profileId,
+  } as const;
+  if (isDocument(kind)) {
+    const version = await tx
+      .selectFrom('app.document_versions')
+      .where('piece_id', '=', id)
+      .orderBy('number', 'desc')
+      .select('id')
+      .executeTakeFirstOrThrow();
+    await tx
+      .insertInto('app.reviews')
+      .values({ ...review, document_version_id: version.id })
+      .execute();
+    return;
+  }
+  const versions = await latestReadyVersions(tx, id);
+  const pending = versions.filter(({ status }) => status !== 'approved');
+  if (pending.length === 0) return;
+  await tx
+    .insertInto('app.reviews')
+    .values(
+      pending.map((version) => ({
+        ...review,
+        asset_version_id: version.id,
+      })),
+    )
+    .execute();
+  await tx
+    .updateTable('app.assets')
+    .set({ status: 'approved' })
+    .where(
+      'id',
+      'in',
+      pending.map(({ asset_id }) => asset_id),
+    )
+    .execute();
+}
+
+async function forgetApproval(tx: Tx, pieceId: string) {
+  await tx
+    .updateTable('app.reviews')
+    .set({ superseded_at: sql<Date>`now()` })
+    .where('piece_id', '=', pieceId)
+    .where('superseded_at', 'is', null)
+    .execute();
+  await tx
+    .updateTable('app.assets')
+    .set({ status: 'pending' })
+    .where('piece_id', '=', pieceId)
+    .execute();
+}
+
+function latestReadyVersions(tx: Tx, pieceId: string) {
+  return tx
+    .selectFrom('app.assets as a')
+    .innerJoin('app.asset_versions as v', 'v.asset_id', 'a.id')
+    .innerJoin('app.files as f', 'f.id', 'v.file_id')
+    .where('a.piece_id', '=', pieceId)
+    .where('f.status', '=', 'ready')
+    .distinctOn('a.id')
+    .orderBy('a.id')
+    .orderBy('v.number', 'desc')
+    .select(['v.id', 'v.asset_id', 'a.status'])
+    .execute();
+}

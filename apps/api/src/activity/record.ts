@@ -1,4 +1,4 @@
-import type { MemberRole } from '@trazzo/contracts';
+import type { MemberRole, PieceStatus } from '@trazzo/contracts';
 import type { Tx } from '../database/schema.js';
 
 /**
@@ -16,12 +16,27 @@ type Events = {
     from: MemberRole;
     to: MemberRole;
   };
+  'project.created': Record<string, never>;
+  'project.updated': { fields: string[] };
+  'project.archived': Record<string, never>;
+  'project.restored': Record<string, never>;
+  'project.deleted': Record<string, never>;
+  'piece.created': Record<string, never>;
+  'piece.updated': { fields: string[] };
+  'piece.moved': { from: PieceStatus; to: PieceStatus };
+  'piece.deleted': Record<string, never>;
+  'piece.restored': Record<string, never>;
 };
 
 /** Adds an entry in the same transaction as the change it tells about. */
 export async function recordActivity<T extends keyof Events>(
   tx: Tx,
-  where: { workspaceId: string; profileId: string },
+  where: {
+    workspaceId: string;
+    profileId: string;
+    projectId?: string;
+    pieceId?: string;
+  },
   type: T,
   data: Events[T],
 ) {
@@ -29,6 +44,8 @@ export async function recordActivity<T extends keyof Events>(
     .insertInto('app.activity_events')
     .values({
       workspace_id: where.workspaceId,
+      project_id: where.projectId,
+      piece_id: where.pieceId,
       type,
       actor_kind: 'person',
       actor_profile_id: where.profileId,

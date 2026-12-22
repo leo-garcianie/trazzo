@@ -448,6 +448,8 @@ Una restricción simple no alcanza para estas. Se cumplen en la API, dentro de u
 | Un `document` solo cuelga de piezas de texto o brief; un `asset`, de creativos o archivos | ● |
 | Un comentario del cliente solo va en un hilo compartido de su proyecto | ● |
 | El importe usa la moneda del espacio | ● |
+| Eliminar un proyecto y deshacerlo es solo del propietario | ● |
+| Un responsable nuevo es del espacio | ● |
 | Los cambios de estado siguen el diagrama de [Estados](states.md) | |
 | El uso de créditos no supera el saldo. Se bloquea la fila de `subscriptions` del espacio mientras se cobra | |
 | El almacenamiento no supera 200 MB por espacio | |

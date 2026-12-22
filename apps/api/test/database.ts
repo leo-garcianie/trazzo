@@ -1,14 +1,18 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PGlite, type Transaction } from '@electric-sql/pglite';
+import type { TestProject } from 'vitest/node';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
+import { PARSERS } from './../src/database/connection.js';
 import type { Identity } from './../src/database/database.service.js';
 
 const MIGRATIONS = join(import.meta.dirname, '../../../supabase/migrations');
 
-/** Every migration applied to PostgreSQL running inside this process. */
-export async function createDatabase() {
-  const db = new PGlite({ extensions: { pg_trgm } });
+const options = { extensions: { pg_trgm }, parsers: PARSERS };
+
+/** Applies every migration to PostgreSQL running inside this process. */
+async function migrate() {
+  const db = new PGlite(options);
   // The part of Supabase Auth that the migrations use.
   await db.exec(`
     create schema auth;
@@ -19,6 +23,29 @@ export async function createDatabase() {
     await db.exec(readFileSync(join(MIGRATIONS, file), 'utf8'));
   }
   return db;
+}
+
+/** Runs once before the tests, so that each file only has to copy it. */
+export default async function setup({ provide }: TestProject) {
+  const db = await migrate();
+  const copy = await db.dumpDataDir('none');
+  provide('database', Buffer.from(await copy.arrayBuffer()).toString('base64'));
+  await db.close();
+}
+
+/** An empty database with every migration, only for whoever asks for it. */
+export async function createDatabase() {
+  const { inject } = await import('vitest');
+  const copy = Buffer.from(inject('database'), 'base64');
+  const db = new PGlite({ ...options, loadDataDir: new Blob([copy]) });
+  await db.waitReady;
+  return db;
+}
+
+declare module 'vitest' {
+  export interface ProvidedContext {
+    database: string;
+  }
 }
 
 /** Runs as someone, with row permissions on, and undoes everything after. */

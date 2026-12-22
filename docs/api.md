@@ -86,6 +86,21 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 | `DELETE /pieces/:id` | Eliminar, con 30 días para deshacer | P E | TA-1 |
 | `POST /pieces/:id/restore` | Recuperar una pieza eliminada | P E | TA-1 |
 
+- Las piezas de un proyecto llegan completas, sin páginas: el tablero las filtra y ordena sin volver a pedirlas.
+- `move` recibe `status`, `revision` y `afterId`, la pieza que queda justo arriba. Los cambios de estado permitidos están en [Estados](states.md).
+- Cambiar título, fechas, responsable o costo no quita la aprobación. Cambiar el contenido, sí.
+- Subir una foto propia como portada llega con los archivos.
+
+| Código | Estado | Cuándo |
+|---|---|---|
+| `plan.projects_limit` | 402 | El plan no tiene lugar para más proyectos activos |
+| `project.archived` | 409 | Está archivado: hay que recuperarlo para cambiarlo |
+| `member.not_found` | 409 | El responsable no es del espacio |
+| `piece.revision_conflict` | 409 | Alguien la cambió antes. `details.piece` trae la actual |
+| `piece.invalid_move` | 409 | Ese cambio de estado no existe |
+| `piece.empty` | 409 | No tiene contenido que revisar |
+| `piece.client_approval_required` | 409 | Solo el cliente puede aprobarla |
+
 ### Briefs
 
 | Ruta | Hace | Quién | Cubre |
