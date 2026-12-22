@@ -87,9 +87,7 @@ function workspaceSeed(own: (value: string) => string, person: string) {
       select ${p}, max(id), 'mention' from app.activity_events;
     insert into app.ai_conversations (id, project_id, profile_id) values (${v(REQUEST)}, ${v(PROJECT)}, ${p});
     insert into app.ai_requests (id, workspace_id, profile_id, kind) values (${v(REQUEST)}, ${v(STUDIO)}, ${p}, 'chat');
-    insert into app.ai_messages (conversation_id, role) values (${v(REQUEST)}, 'user');
-    insert into app.credit_entries (workspace_id, period_start, kind, amount)
-      values (${v(STUDIO)}, current_date, 'grant', 100);`;
+    insert into app.ai_messages (conversation_id, role) values (${v(REQUEST)}, 'user');`;
 }
 
 describe('Row permissions (e2e)', () => {

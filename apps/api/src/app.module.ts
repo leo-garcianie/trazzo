@@ -5,6 +5,8 @@ import { WorkspacesModule } from './workspaces/workspaces.module.js';
 import { AccessModule } from './access/access.module.js';
 import { AssetsModule } from './assets/assets.module.js';
 import { envSchema } from './config/env.js';
+import { BillingModule } from './billing/billing.module.js';
+import { BrandKitsModule } from './brand-kits/brand-kits.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { ErrorFilter } from './errors/error.filter.js';
@@ -28,6 +30,8 @@ import { ProjectsModule } from './projects/projects.module.js';
     SharingModule,
     ActivityModule,
     OverviewModule,
+    BrandKitsModule,
+    BillingModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_FILTER, useClass: ErrorFilter }],

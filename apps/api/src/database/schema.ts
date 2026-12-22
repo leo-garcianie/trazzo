@@ -1,11 +1,13 @@
 import type {
   AssetStatus,
+  BrandColor,
   Illustration,
   DocumentContent,
   Locale,
   MemberRole,
   PieceKind,
   PieceStatus,
+  Plan,
   ProjectTemplate,
 } from '@trazzo/contracts';
 import type {
@@ -73,6 +75,7 @@ export interface Database {
     lead_id: string | null;
     due_on: string | null;
     content_locale: Locale;
+    brand_kit_id: string | null;
     requires_client_approval: Generated<boolean>;
     created_by: string;
     created_at: Generated<Date>;
@@ -240,6 +243,23 @@ export interface Database {
     content: Generated<string>;
     created_at: Generated<Date>;
   };
+  'app.brand_kits': {
+    id: Generated<string>;
+    workspace_id: string;
+    name: string;
+    logo_file_id: string | null;
+    colors: JSONColumnType<BrandColor[], string | undefined, string>;
+    voice: Generated<string>;
+    updated_at: Generated<Date>;
+  };
+  'app.credit_entries': {
+    id: Generated<number>;
+    workspace_id: string;
+    period_start: string;
+    kind: 'grant' | 'usage' | 'refund';
+    amount: number;
+    ai_request_id: string | null;
+  };
   'app.idempotency_keys': {
     profile_id: string;
     key: string;
@@ -249,7 +269,9 @@ export interface Database {
   };
   'app.subscriptions': {
     workspace_id: string;
-    plan: Generated<'free' | 'team'>;
+    plan: Generated<Plan>;
+    current_period_start: Generated<string>;
+    current_period_end: Generated<string>;
   };
 }
 
