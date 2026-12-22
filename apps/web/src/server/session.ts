@@ -37,7 +37,7 @@ export async function sessionClient() {
 }
 
 /** For pages. proxy.ts already renewed it, so here it is only read. */
-export async function readToken() {
+export async function readSession() {
   // The library looks at the time, which only exists in a real visit.
   await connection();
   const store = await cookies();
@@ -45,5 +45,8 @@ export async function readToken() {
   if (!all.some(({ name }) => isSessionCookie(name))) return null;
   const client = createSessionClient({ getAll: () => all, setAll: () => {} });
   const { data } = await client.auth.getSession();
-  return data.session?.access_token ?? null;
+  return data.session;
 }
+
+export const readToken = async () =>
+  (await readSession())?.access_token ?? null;
