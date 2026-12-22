@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PGlite, type Transaction } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
+import type { Identity } from './../src/database/database.service.js';
 
 const MIGRATIONS = join(import.meta.dirname, '../../../supabase/migrations');
 
@@ -13,11 +14,6 @@ export async function createDatabase() {
   }
   return db;
 }
-
-export type Identity =
-  | { role: 'app_service' }
-  | { role: 'app_member'; profileId: string }
-  | { role: 'app_client'; linkId: string; clientId: string };
 
 /** Runs as someone, with row permissions on, and undoes everything after. */
 export async function actAs<T>(

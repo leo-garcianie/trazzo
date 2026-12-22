@@ -4,6 +4,11 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     globals: true,
+    // Valid but useless: the tests bring their own keys and database.
+    env: {
+      SUPABASE_URL: 'https://test.supabase.co',
+      DATABASE_URL: 'postgresql://trazzo_api@localhost:1/none',
+    },
     root: './',
     include: ['**/*.e2e-spec.ts'],
   },

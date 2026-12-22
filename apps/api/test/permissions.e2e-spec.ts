@@ -1,5 +1,6 @@
 import type { PGlite } from '@electric-sql/pglite';
-import { actAs, createDatabase, type Identity } from './database.js';
+import type { Identity } from './../src/database/database.service.js';
+import { actAs, createDatabase } from './database.js';
 
 const id = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
