@@ -1,11 +1,12 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import type {
-  CreateProject,
-  MemberRole,
-  Plan,
-  Project,
-  ProjectState,
-  UpdateProject,
+import {
+  TEMPLATE_COVERS,
+  type CreateProject,
+  type MemberRole,
+  type Plan,
+  type Project,
+  type ProjectState,
+  type UpdateProject,
 } from '@trazzo/contracts';
 import { sql, type UpdateObject } from 'kysely';
 import type { Session } from '../access/session.js';
@@ -78,7 +79,7 @@ export class ProjectsService {
             ...(await coverColumns(
               tx,
               workspaceId,
-              project.cover ?? template.cover,
+              project.cover ?? TEMPLATE_COVERS[project.template],
             )),
             lead_id: project.leadId,
             due_on: project.dueOn,

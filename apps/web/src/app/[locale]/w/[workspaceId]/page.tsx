@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { ButtonLink } from '@/components/button/button';
 import { FilePreview } from '@/components/file-preview/file-preview';
+import { Icon } from '@/components/icon/icon';
 import { ProjectCard } from '@/projects/project-card';
 import { todayIn } from '@/projects/project-status';
 import { getHome, getWorkspace } from '@/server/api';
@@ -16,29 +18,35 @@ export default async function HomePage({
   params,
 }: PageProps<'/[locale]/w/[workspaceId]'>) {
   const { workspaceId } = await params;
-  const [{ profile }, { projects, toReview, files }] = await Promise.all([
-    getWorkspace(workspaceId),
-    getHome(workspaceId),
-  ]);
+  const [{ profile, workspace }, { projects, toReview, files }] =
+    await Promise.all([getWorkspace(workspaceId), getHome(workspaceId)]);
   const t = await getTranslations();
   const format = await getFormatter();
   const today = todayIn(profile.timezone);
   return (
     <div className={styles.home}>
-      <header>
-        <h1 className={styles.title}>
-          {t('workspace.hello', { name: profile.fullName.split(' ')[0] })}
-        </h1>
-        <p className={styles.today}>
-          <time dateTime={today}>
-            {format.dateTime(new Date(today), {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'short',
-            })}
-          </time>
-          <span>{t('home.toReview', { count: toReview.length })}</span>
-        </p>
+      <header className={styles.header}>
+        <div>
+          <h1 className={styles.title}>
+            {t('workspace.hello', { name: profile.fullName.split(' ')[0] })}
+          </h1>
+          <p className={styles.today}>
+            <time dateTime={today}>
+              {format.dateTime(new Date(today), {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'short',
+              })}
+            </time>
+            <span>{t('home.toReview', { count: toReview.length })}</span>
+          </p>
+        </div>
+        {workspace.role !== 'viewer' && (
+          <ButtonLink href={`/w/${workspaceId}/projects/new`}>
+            <Icon name="plus" />
+            {t('newProject.title')}
+          </ButtonLink>
+        )}
       </header>
 
       <section aria-labelledby="projects">
