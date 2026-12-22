@@ -418,6 +418,7 @@ erDiagram
     numeric cost_usd
     text error "nullable"
     timestamptz created_at
+    timestamptz started_at "nullable"
     timestamptz finished_at "nullable"
   }
   credit_entries {

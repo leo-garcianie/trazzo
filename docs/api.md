@@ -218,9 +218,8 @@ Quién recibe aviso, siempre sin contar a quien hizo la acción:
 | `POST /conversations/:id/messages` | Preguntar o retomar. Responde poco a poco | Su autor | IA-1, IA-2, IA-6 |
 | `POST /messages/:id/stop` | Detener | Su autor | IA-2 |
 | `POST /pieces/:id/rewrite` | Proponer otro texto para un fragmento | P E | IA-3 |
-| `POST /projects/:id/images/quote` | Costo antes de generar | P E | IA-4 |
-| `POST /projects/:id/images` | Generar imágenes | P E | IA-4, MA-2 |
-| `GET /ai-requests/:id` | Estado y resultado | Su autor | IA-4 |
+| `POST /projects/:id/images` | Generar 1, 2, 4 u 8 imágenes. Responde 202 y siguen en segundo plano | P E | IA-4, MA-2 |
+| `GET /ai-requests/:id` | Estado de unas imágenes y las que están listas | Su autor | IA-4 |
 | `GET /workspaces/:id/brand-kits` | Kits de marca | P E L | MA-1 |
 | `POST /workspaces/:id/brand-kits` | Crear kit | P E | MA-1 |
 | `PATCH /brand-kits/:id` | Editar kit | P E | MA-1 |
@@ -231,6 +230,9 @@ Quién recibe aviso, siempre sin contar a quien hizo la acción:
 - Si la persona cierra la página, la respuesta se termina y se guarda.
 - `sources` dice qué textos leyó. `proposal` trae piezas propuestas: se agregan con `POST /projects/:id/pieces` y `aiMessageId`, y quedan marcadas como hechas con IA.
 - Una respuesta aparta 10 créditos y cobra de 1 a 10, según lo que costó. Reescribir cuesta 1. Lo que falla no se cobra.
+- Cada imagen cuesta 12 créditos. La web calcula el costo antes de pedirlas con `IMAGE_CREDITS` y el saldo, sin otra ruta. Las que fallan se devuelven, y el estado queda en `partial` o `failed`.
+- Las imágenes son archivos del proyecto: se agregan a una pieza con `POST /pieces/:id/assets`.
+- El kit es el del proyecto, salvo que se mande `brandKitId`; con `null` no usa ninguno.
 
 | Código | Estado | Cuándo |
 |---|---|---|

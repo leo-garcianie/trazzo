@@ -12,12 +12,15 @@ import {
 } from '@nestjs/common';
 import {
   askSchema,
+  createImagesSchema,
   pageQuerySchema,
   rewriteSchema,
   type AiMessage,
   type Ask,
   type ChatEvent,
   type Conversation,
+  type CreateImages,
+  type ImageRequest,
   type Page,
   type PageQuery,
   type Rewrite,
@@ -26,7 +29,9 @@ import {
 import type { Response } from 'express';
 import { Access, CurrentSession } from '../access/access.js';
 import type { Session } from '../access/session.js';
+import { IdempotencyKey } from '../idempotency/idempotency-key.js';
 import { ChatService } from './chat.service.js';
+import { ImagesService } from './images.service.js';
 import { RewriteService } from './rewrite.service.js';
 
 // It may think for a while before the first word. Without this, whoever is
@@ -39,6 +44,7 @@ export class AiController {
   constructor(
     private readonly chat: ChatService,
     private readonly rewriting: RewriteService,
+    private readonly images: ImagesService,
   ) {}
 
   @Get('projects/:id/conversations')
@@ -119,5 +125,24 @@ export class AiController {
     @Body({ schema: rewriteSchema }) rewrite: Rewrite,
   ): Promise<Rewritten> {
     return this.rewriting.rewrite(session, id, rewrite);
+  }
+
+  @Post('projects/:id/images')
+  @HttpCode(HttpStatus.ACCEPTED)
+  createImages(
+    @CurrentSession() session: Session,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body({ schema: createImagesSchema }) images: CreateImages,
+    @IdempotencyKey() key?: string,
+  ): Promise<ImageRequest> {
+    return this.images.create(session, id, images, key);
+  }
+
+  @Get('ai-requests/:id')
+  imageRequest(
+    @CurrentSession() session: Session,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ImageRequest> {
+    return this.images.get(session, id);
   }
 }

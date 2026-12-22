@@ -253,6 +253,7 @@ export interface Database {
     cost_usd: ColumnType<string, number, number>;
     error: string | null;
     created_at: Generated<Date>;
+    started_at: Date | null;
     finished_at: Date | null;
   };
   'app.ai_daily_spend': { day: string; spent_usd: Generated<string> };
