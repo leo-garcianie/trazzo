@@ -4,6 +4,7 @@ import { Logger, type INestApplicationContext } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Kysely, PGliteDialect } from 'kysely';
 import { fromPglite, PgBoss } from 'pg-boss';
+import { Payments } from './../src/billing/payments.js';
 import { DatabaseService, KYSELY } from './../src/database/database.service.js';
 import { FileStorage } from './../src/files/file-storage.js';
 import { JOBS, scheduledJobs, type Job } from './../src/jobs/jobs.js';
@@ -39,9 +40,13 @@ describe('Jobs (e2e)', () => {
       .useValue(new Kysely({ dialect: new PGliteDialect({ pglite: db }) }))
       .overrideProvider(JOBS)
       .useFactory({
-        inject: [DatabaseService, FileStorage],
-        factory: (database: DatabaseService, storage: FileStorage) => [
-          ...scheduledJobs(database, storage),
+        inject: [DatabaseService, FileStorage, Payments],
+        factory: (
+          database: DatabaseService,
+          storage: FileStorage,
+          payments: Payments,
+        ) => [
+          ...scheduledJobs(database, storage, payments),
           { name: 'flaky', cron: '0 0 1 1 *', run: flaky },
         ],
       })
@@ -66,6 +71,7 @@ describe('Jobs (e2e)', () => {
     const names = (await boss.getSchedules()).map(({ name }) => name);
     expect(names.sort()).toEqual([
       'ai.recover',
+      'billing.sync',
       'credits.renew',
       'files.clean',
       'flaky',

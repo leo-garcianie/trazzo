@@ -263,6 +263,21 @@ Quién recibe aviso, siempre sin contar a quien hizo la acción:
 | `POST /webhooks/stripe` | Recibir avisos de Stripe | Firma de Stripe | PA-1 |
 | `POST /webhooks/auth-email` | Enviar correos de cuenta | Firma de Supabase | AC-4 |
 
+- `checkout` y `portal` responden `{ url }`: la web manda a la persona a esa página de Stripe. Al pagar, vuelve a `/w/:id/settings/plan?checkout=done`, y la web pregunta el plan hasta que cambie.
+- El plan solo cambia con lo que dice Stripe. Con cada aviso, la API le pregunta cómo está la suscripción, así que no importa si llegan repetidos o en desorden.
+- `renewsOn` es el próximo cobro o, si `ending` es verdadero, el último día en Equipo.
+- Se cobra por miembro, sin contar invitaciones pendientes. Cuando alguien entra o sale, el cobro se ajusta en unos 10 minutos y la diferencia se suma al siguiente pago.
+- Al volver a Gratis se anulan las invitaciones pendientes. Los editores conservan su rol, pero solo leen hasta que el espacio vuelva a Equipo. Los propietarios siguen pudiendo cambiar todo.
+
+| Código | Estado | Cuándo |
+|---|---|---|
+| `plan.read_only` | 402 | Un editor quiso cambiar algo en un espacio Gratis |
+| `plan.already_team` | 409 | Quiso pagar y ya está en Equipo |
+| `plan.already_free` | 409 | Quiso bajar o quedarse, y ya está en Gratis |
+| `plan.no_receipts` | 409 | Nunca ha pagado |
+| `billing.unavailable` | 503 | Faltan las claves de Stripe |
+| `webhook.bad_signature` | 400 | El aviso no lo firmó Stripe |
+
 ## Avisos en vivo
 
 | Canal | Quién escucha | Mensajes |

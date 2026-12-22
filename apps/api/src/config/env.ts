@@ -14,6 +14,18 @@ export const envSchema = z.object({
   OPENAI_API_KEY: z.string().optional(),
   // The most the whole app can spend on AI in a day.
   AI_DAILY_BUDGET_USD: z.coerce.number().min(0).default(2),
+  // Where the website is, to come back to it from Stripe.
+  WEB_URL: z
+    .url()
+    .default('http://localhost:3000')
+    .transform((url) => url.replace(/\/$/, '')),
+  // For the plans. This app never takes real money: only test keys fit.
+  STRIPE_SECRET_KEY: z
+    .string()
+    .regex(/^(sk|rk)_test_/)
+    .optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().optional(),
+  STRIPE_PRICE_ID: z.string().optional(),
   // Certificate Supabase signs its database servers with, in PEM format.
   DATABASE_CA_CERT: z.string().optional(),
 });

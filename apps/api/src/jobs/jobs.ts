@@ -1,5 +1,7 @@
 import type { DatabaseService } from '../database/database.service.js';
 import { recoverAnswers } from '../ai/recover.js';
+import type { Payments } from '../billing/payments.js';
+import { syncPayments } from '../billing/sync-payments.js';
 import { renewFreeCredits } from '../billing/renew-credits.js';
 import { cleanFiles } from '../files/clean-files.js';
 import type { FileStorage } from '../files/file-storage.js';
@@ -22,8 +24,14 @@ export type Job = {
 export function scheduledJobs(
   database: DatabaseService,
   storage: FileStorage,
+  payments: Payments,
 ): Job[] {
   return [
+    {
+      name: 'billing.sync',
+      cron: '*/10 * * * *',
+      run: () => syncPayments(database, payments),
+    },
     {
       name: 'ai.recover',
       cron: '*/10 * * * *',

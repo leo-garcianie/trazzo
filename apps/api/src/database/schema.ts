@@ -299,8 +299,23 @@ export interface Database {
   'app.subscriptions': {
     workspace_id: string;
     plan: Generated<Plan>;
+    status: Generated<'active' | 'past_due' | 'canceled'>;
+    stripe_customer_id: string | null;
+    stripe_subscription_id: string | null;
     current_period_start: Generated<string>;
     current_period_end: Generated<string>;
+    cancel_at_period_end: Generated<boolean>;
+    seats: Generated<number>;
+    updated_at: Generated<Date>;
+  };
+  'app.stripe_events': {
+    id: string;
+    type: string;
+    processed_at: Generated<Date>;
+  };
+  'app.stripe_cancellations': {
+    stripe_subscription_id: string;
+    created_at: Generated<Date>;
   };
 }
 

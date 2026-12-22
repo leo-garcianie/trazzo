@@ -196,7 +196,7 @@ La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el ch
 | Robo de sesión | Cookies que el código de la página no puede leer, solo por conexión segura |
 | Archivos con contenido peligroso | Lista de tipos permitidos, revisión del tipo real, y se sirven desde otro dominio. Un SVG nunca se inserta como código |
 | Instrucciones escondidas en un brief | La IA trata el contenido como datos. Solo propone: crear piezas o reemplazar texto necesita un clic de la persona |
-| Avisos falsos de Stripe | Se comprueba la firma y se descartan los repetidos |
+| Avisos falsos de Stripe | Se comprueba la firma, se descartan los repetidos y se pregunta a Stripe el estado actual. Solo se aceptan claves de prueba |
 | Gasto de IA descontrolado | Créditos por espacio y tope diario para toda la app, reservado antes de llamar al proveedor (`AI_DAILY_BUDGET_USD`, $2 si no se indica) |
 
 ## Tareas programadas
@@ -205,6 +205,7 @@ La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el ch
 |---|---|
 | Borrar las respuestas guardadas de peticiones con `Idempotency-Key` de hace más de un día. **Ya funciona** | Cada día |
 | Borrar proyectos y piezas eliminados hace 30 días. **Ya funciona** | Cada día |
+| Ajustar en Stripe el número de personas y terminar las suscripciones de espacios borrados o pagadas dos veces. **Ya funciona** | Cada 10 minutos |
 | Borrar copias de la demo vencidas | Cada hora |
 | Borrar de Storage lo que ya nadie usa y las subidas que nunca terminaron. **Ya funciona** | Cada hora |
 | Cargar los créditos del mes a cada espacio Gratis. **Ya funciona** | Cada día, a los que empiezan periodo |
