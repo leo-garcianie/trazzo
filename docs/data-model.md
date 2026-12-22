@@ -87,6 +87,7 @@ erDiagram
     date current_period_start
     date current_period_end
     boolean cancel_at_period_end
+    int seats
     timestamptz updated_at
   }
   former_members {
@@ -99,13 +100,19 @@ erDiagram
     text type
     timestamptz processed_at
   }
+  stripe_cancellations {
+    text stripe_subscription_id PK
+    timestamptz created_at
+  }
 ```
 
 - `profiles.id` es el mismo id de la cuenta en Supabase Auth. Al eliminar una cuenta, la ficha queda anónima y el trabajo del equipo se conserva.
 - `idempotency_keys` guarda un día lo que se respondió a cada `Idempotency-Key`, por persona. No sale en el diagrama, igual que las tablas de la cola, que viven en el esquema `pgboss`.
 - `former_members` recuerda quién salió, para seguir mostrando su nombre junto a su trabajo. No da acceso.
 - La invitación guarda solo una huella del token. Reenviarla crea un token nuevo y vuelve a contar los 7 días.
-- `subscriptions` existe para todos los espacios, también los de Gratis.
+- `demo_expires_at` solo tiene valor en las copias de la demo. Sus imágenes viven en `demo/` dentro de Storage, son las mismas para todas y nunca se borran.
+- `subscriptions` existe para todos los espacios, también los de Gratis. `seats` es por cuántas personas se cobra.
+- `stripe_cancellations` anota las suscripciones que hay que terminar en Stripe, aunque su espacio ya no exista.
 
 ## Proyectos, piezas y archivos
 
@@ -335,7 +342,7 @@ erDiagram
 ```
 
 - Un comentario sobre la imagen guarda su posición como proporción del ancho y del alto, así cae en el mismo lugar en cualquier pantalla (CR-4).
-- Un comentario sobre texto deja una marca con el id del hilo dentro del documento. Por eso se mueve con el texto (BR-3).
+- Un comentario sobre texto guarda dónde empieza y dónde termina el fragmento, contando letras del texto plano. La API lo mueve en cada guardado (BR-3). Así pueden comentar el lector y el cliente, aunque otra persona esté editando. Si el fragmento se borra, el comentario queda con el texto citado.
 - Los hilos nacen internos. Los del cliente siempre son compartidos.
 - Una decisión apunta a la versión exacta que se revisó. Al subir otra, queda en el historial pero ya no cuenta (CR-3).
 
@@ -404,6 +411,7 @@ erDiagram
     text content
     ai_message_status status
     jsonb sources
+    jsonb proposal "nullable"
     timestamptz created_at
   }
   ai_requests {
@@ -417,6 +425,7 @@ erDiagram
     numeric cost_usd
     text error "nullable"
     timestamptz created_at
+    timestamptz started_at "nullable"
     timestamptz finished_at "nullable"
   }
   credit_entries {
@@ -435,7 +444,8 @@ erDiagram
 ```
 
 - Saldo = suma de `credit_entries.amount` del periodo vigente. No existe una columna de saldo que se pueda desajustar.
-- `ai_requests.cost_usd` es lo que cobra el proveedor. `ai_daily_spend` lleva la suma del día y hace cumplir el tope.
+- Cuántos créditos da cada plan lo dice solo `app_private.plan_credits`. Un espacio nuevo recibe los suyos al crearse, y cada mes empieza con `app.start_credit_period`. Los que sobran no pasan al mes siguiente.
+- `ai_requests.cost_usd` es lo más que puede costar mientras está en curso, y lo que cobró el proveedor al terminar. `ai_daily_spend` lleva la suma del día y hace cumplir el tope.
 
 ## Reglas que cruzan tablas
 
@@ -448,6 +458,8 @@ Una restricción simple no alcanza para estas. Se cumplen en la API, dentro de u
 | Un `document` solo cuelga de piezas de texto o brief; un `asset`, de creativos o archivos | ● |
 | Un comentario del cliente solo va en un hilo compartido de su proyecto | ● |
 | El importe usa la moneda del espacio | ● |
+| Eliminar un proyecto y deshacerlo es solo del propietario | ● |
+| Un responsable nuevo es del espacio | ● |
 | Los cambios de estado siguen el diagrama de [Estados](states.md) | |
 | El uso de créditos no supera el saldo. Se bloquea la fila de `subscriptions` del espacio mientras se cobra | |
 | El almacenamiento no supera 200 MB por espacio | |
@@ -473,7 +485,7 @@ Todas las tablas tienen los permisos por fila encendidos y nada se permite por d
 | `activity_events` | Miembro | Se agrega con cada acción |
 | `notifications` | Su destinatario | Las crea el servicio. Su destinatario las marca leídas |
 | `ai_conversations`, `ai_messages`, `ai_requests` | Quien la inició | Quien la inició, si es propietario o editor. Respuestas, estados y costos, solo el servicio |
-| `ai_daily_spend`, `stripe_events` | Nadie | Solo el servicio |
+| `ai_daily_spend`, `stripe_events`, `stripe_cancellations` | Nadie | Solo el servicio |
 
 **El cliente con enlace** usa un rol de base de datos propio. Lee su proyecto, las piezas que no están en borrador, sus archivos, textos y versiones, y los hilos compartidos. Escribe comentarios y decisiones a su nombre. No alcanza ninguna otra tabla.
 

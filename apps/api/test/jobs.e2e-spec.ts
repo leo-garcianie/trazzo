@@ -4,7 +4,9 @@ import { Logger, type INestApplicationContext } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Kysely, PGliteDialect } from 'kysely';
 import { fromPglite, PgBoss } from 'pg-boss';
+import { Payments } from './../src/billing/payments.js';
 import { DatabaseService, KYSELY } from './../src/database/database.service.js';
+import { FileStorage } from './../src/files/file-storage.js';
 import { JOBS, scheduledJobs, type Job } from './../src/jobs/jobs.js';
 import { WorkerModule } from './../src/worker.module.js';
 import { createDatabase } from './database.js';
@@ -38,9 +40,13 @@ describe('Jobs (e2e)', () => {
       .useValue(new Kysely({ dialect: new PGliteDialect({ pglite: db }) }))
       .overrideProvider(JOBS)
       .useFactory({
-        inject: [DatabaseService],
-        factory: (database: DatabaseService) => [
-          ...scheduledJobs(database),
+        inject: [DatabaseService, FileStorage, Payments],
+        factory: (
+          database: DatabaseService,
+          storage: FileStorage,
+          payments: Payments,
+        ) => [
+          ...scheduledJobs(database, storage, payments),
           { name: 'flaky', cron: '0 0 1 1 *', run: flaky },
         ],
       })
@@ -63,7 +69,16 @@ describe('Jobs (e2e)', () => {
 
   it('schedules every job', async () => {
     const names = (await boss.getSchedules()).map(({ name }) => name);
-    expect(names.sort()).toEqual(['flaky', 'idempotency.clean']);
+    expect(names.sort()).toEqual([
+      'ai.recover',
+      'billing.sync',
+      'credits.renew',
+      'demo.clean',
+      'files.clean',
+      'flaky',
+      'idempotency.clean',
+      'projects.purge',
+    ]);
   });
 
   it('tries again when a job fails', async () => {

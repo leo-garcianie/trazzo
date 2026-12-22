@@ -8,14 +8,13 @@ import type {
 import { sql, type UpdateObject } from 'kysely';
 import type { Session } from '../access/session.js';
 import { recordActivity } from '../activity/record.js';
+import { PLANS } from '../billing/plans.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Database, Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
 import { Mailer } from '../mail/mailer.js';
 import { myWorkspaces, openAccount } from './account.js';
 import { notFound, requireRole } from './roles.js';
-
-const MAX_PEOPLE = { free: 1, team: 10 };
 
 @Injectable()
 export class InvitationsService {
@@ -185,21 +184,38 @@ async function requireSeat(tx: Tx, workspaceId: string) {
     .select('id')
     .forUpdate()
     .execute();
-  const { plan, members, invitations } = await tx
-    .selectFrom('app.subscriptions as s')
-    .where('s.workspace_id', '=', workspaceId)
+  const { plan } = await tx
+    .selectFrom('app.subscriptions')
+    .where('workspace_id', '=', workspaceId)
+    .select('plan')
+    .executeTakeFirstOrThrow();
+  const limit = PLANS[plan].people;
+  if ((await usedSeats(tx, workspaceId)) >= limit) {
+    throw new AppError(
+      HttpStatus.PAYMENT_REQUIRED,
+      'plan.people_limit',
+      'The plan has no room for more people',
+      { plan, limit },
+    );
+  }
+}
+
+/** Members and pending invitations. */
+export async function usedSeats(tx: Tx, workspaceId: string) {
+  const { members, invitations } = await tx
+    .selectFrom('app.workspaces as s')
+    .where('s.id', '=', workspaceId)
     .select((eb) => [
-      's.plan',
       eb
         .selectFrom('app.memberships as m')
-        .whereRef('m.workspace_id', '=', 's.workspace_id')
+        .whereRef('m.workspace_id', '=', 's.id')
         .select(sql<number>`count(*)::int`.as('count'))
         .$asScalar()
         .$notNull()
         .as('members'),
       eb
         .selectFrom('app.invitations as i')
-        .whereRef('i.workspace_id', '=', 's.workspace_id')
+        .whereRef('i.workspace_id', '=', 's.id')
         .where('i.accepted_at', 'is', null)
         .where('i.revoked_at', 'is', null)
         .select(sql<number>`count(*)::int`.as('count'))
@@ -208,14 +224,7 @@ async function requireSeat(tx: Tx, workspaceId: string) {
         .as('invitations'),
     ])
     .executeTakeFirstOrThrow();
-  if (members + invitations >= MAX_PEOPLE[plan]) {
-    throw new AppError(
-      HttpStatus.PAYMENT_REQUIRED,
-      'plan.people_limit',
-      'The plan has no room for more people',
-      { plan, limit: MAX_PEOPLE[plan] },
-    );
-  }
+  return members + invitations;
 }
 
 function newToken() {
