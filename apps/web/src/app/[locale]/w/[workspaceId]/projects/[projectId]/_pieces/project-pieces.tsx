@@ -10,6 +10,7 @@ import { List } from './list';
 import { filterPieces } from './order';
 import { Timeline } from './timeline';
 import { useChanges, type Outcome } from './use-changes';
+import { useLivePieces } from './use-live-pieces';
 import styles from './project-pieces.module.css';
 
 const VIEWS = ['board', 'list', 'timeline'] as const;
@@ -40,6 +41,7 @@ export function ProjectPieces({
 }) {
   const t = useTranslations('board');
   const { pieces, move, setDates, outcome } = useChanges(saved);
+  useLivePieces(projectId, pieces);
   const [address, setAddress] = useAddress();
   const view = VIEWS.find((view) => view === address.view) ?? 'board';
   const found = filterPieces(pieces, address);
