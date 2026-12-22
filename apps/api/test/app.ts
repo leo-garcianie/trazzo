@@ -19,8 +19,7 @@ import { createDatabase } from './database.js';
 export async function createTestApp(controllers: Type[] = []) {
   const { publicKey, privateKey } = await generateKeyPair('ES256');
   const keys = createLocalJWKSet({ keys: [await exportJWK(publicKey)] });
-  // Created on the first query, so tests that need no database stay fast.
-  const dialect = new PGliteDialect({ pglite: createDatabase });
+  const dialect = new PGliteDialect({ pglite: await createDatabase() });
 
   const module = await Test.createTestingModule({
     imports: [AppModule],

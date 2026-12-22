@@ -1,4 +1,11 @@
-import type { Locale, MemberRole } from '@trazzo/contracts';
+import type {
+  Cover,
+  Locale,
+  MemberRole,
+  PieceKind,
+  PieceStatus,
+  ProjectTemplate,
+} from '@trazzo/contracts';
 import type { Generated, Transaction } from 'kysely';
 
 // Only the tables and columns the code uses. Each module adds its own; the
@@ -39,10 +46,85 @@ export interface Database {
   'app.activity_events': {
     id: Generated<string>;
     workspace_id: string;
+    project_id: string | null;
+    piece_id: string | null;
     type: string;
     actor_kind: 'person' | 'client' | 'ai' | 'system';
     actor_profile_id: string | null;
     data: Record<string, unknown>;
+  };
+  'app.projects': {
+    id: Generated<string>;
+    workspace_id: string;
+    name: string;
+    template: ProjectTemplate;
+    cover_key: Cover['key'] | null;
+    background_key: Cover['background'] | null;
+    lead_id: string | null;
+    due_on: string | null;
+    content_locale: Locale;
+    requires_client_approval: Generated<boolean>;
+    created_by: string;
+    created_at: Generated<Date>;
+    updated_at: Generated<Date>;
+    archived_at: Date | null;
+    deleted_at: Date | null;
+  };
+  'app.project_budgets': {
+    project_id: string;
+    amount_minor: number;
+    currency: string;
+  };
+  'app.pieces': {
+    id: Generated<string>;
+    project_id: string;
+    kind: PieceKind;
+    title: string;
+    summary: Generated<string>;
+    status: Generated<PieceStatus>;
+    position: number;
+    assignee_id: string | null;
+    starts_on: string | null;
+    due_on: string | null;
+    made_with_ai: Generated<boolean>;
+    revision: Generated<number>;
+    created_by: string;
+    updated_at: Generated<Date>;
+    delivered_at: Date | null;
+    deleted_at: Date | null;
+  };
+  'app.piece_costs': {
+    piece_id: string;
+    amount_minor: number;
+    currency: string;
+  };
+  'app.documents': {
+    piece_id: string;
+    content: Generated<object>;
+    search_text: Generated<string>;
+    updated_by: string;
+  };
+  'app.document_versions': {
+    id: Generated<string>;
+    piece_id: string;
+    number: number;
+    content: object;
+    created_by: string;
+  };
+  'app.assets': {
+    id: Generated<string>;
+    piece_id: string;
+    status: Generated<'pending' | 'approved' | 'changes_requested'>;
+  };
+  'app.asset_versions': {
+    id: Generated<string>;
+    asset_id: string;
+    number: number;
+    file_id: string;
+  };
+  'app.files': {
+    id: Generated<string>;
+    status: Generated<'uploading' | 'ready' | 'failed'>;
   };
   'app.comment_threads': { id: Generated<string>; piece_id: string };
   'app.comments': {
@@ -53,7 +135,12 @@ export interface Database {
     deleted_at: Date | null;
   };
   'app.reviews': {
+    id: Generated<string>;
     piece_id: string;
+    asset_version_id: string | null;
+    document_version_id: string | null;
+    actor_kind: 'person' | 'client';
+    superseded_at: Date | null;
     decision: 'approved' | 'changes_requested';
     actor_profile_id: string | null;
     created_at: Generated<Date>;

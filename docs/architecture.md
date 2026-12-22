@@ -198,7 +198,7 @@ La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el ch
 | Tarea | Cuándo |
 |---|---|
 | Borrar las respuestas guardadas de peticiones con `Idempotency-Key` de hace más de un día. **Ya funciona** | Cada día |
-| Borrar proyectos eliminados hace 30 días, con sus archivos | Cada día |
+| Borrar proyectos y piezas eliminados hace 30 días. **Ya funciona**; falta borrar sus archivos | Cada día |
 | Borrar copias de la demo vencidas | Cada hora |
 | Borrar subidas que nunca terminaron | Cada día |
 | Cargar los créditos del mes a cada espacio Gratis | Cada día, a los que empiezan periodo |

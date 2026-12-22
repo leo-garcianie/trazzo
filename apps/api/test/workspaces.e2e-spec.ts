@@ -8,78 +8,26 @@ import {
   membersSchema,
   sentInvitationSchema,
   workspaceSchema,
-  type MemberRole,
 } from '@trazzo/contracts';
-import type { CryptoKey } from 'jose';
 import { sql } from 'kysely';
-import request from 'supertest';
-import { DatabaseService } from './../src/database/database.service.js';
-import type { Tx } from './../src/database/schema.js';
-import { createTestApp, signSession } from './app.js';
+import { createTestApp } from './app.js';
+import { createPeople, type People, type Person } from './people.js';
 
 describe('Workspaces (e2e)', () => {
   let app: INestApplication<Server>;
-  let key: CryptoKey;
+  let newPerson: People['newPerson'];
+  let newTeam: People['newTeam'];
+  let myWorkspaces: People['myWorkspaces'];
+  let service: People['service'];
 
   beforeAll(async () => {
-    ({ app, privateKey: key } = await createTestApp());
+    const test = await createTestApp();
+    app = test.app;
+    ({ newPerson, newTeam, myWorkspaces, service } = createPeople(test));
   });
   afterAll(() => app.close());
 
-  const service = <T>(run: (tx: Tx) => Promise<T>) =>
-    app.get(DatabaseService).actAs({ role: 'app_service' }, run);
-
-  /** Someone who signed in, with their own requests. */
-  async function newPerson() {
-    const id = randomUUID();
-    const email = `${id}@example.com`;
-    const token = await signSession(key, id, { email });
-    const call =
-      (method: 'get' | 'post' | 'patch' | 'delete') =>
-      (path: string, body?: object) =>
-        request(app.getHttpServer())
-          [method](`/api/v1${path}`)
-          .set('Authorization', `Bearer ${token}`)
-          .send(body);
-    return {
-      id,
-      email,
-      get: call('get'),
-      post: call('post'),
-      patch: call('patch'),
-      delete: call('delete'),
-    };
-  }
-  type Person = Awaited<ReturnType<typeof newPerson>>;
-
-  const myWorkspaces = async (person: Person) =>
-    meSchema.parse((await person.get('/me')).body).workspaces;
   const codeOf = (res: { body: unknown }) => errorSchema.parse(res.body).code;
-
-  async function newTeam() {
-    const owner = await newPerson();
-    const [{ id }] = await myWorkspaces(owner);
-    await service((tx) =>
-      tx
-        .updateTable('app.subscriptions')
-        .set({ plan: 'team' })
-        .where('workspace_id', '=', id)
-        .execute(),
-    );
-    const invite = async (email: string, role: MemberRole = 'editor') => {
-      const res = await owner
-        .post(`/workspaces/${id}/invitations`, { email, role })
-        .expect(201);
-      return sentInvitationSchema.parse(res.body);
-    };
-    const join = async (role: MemberRole) => {
-      const person = await newPerson();
-      const { token } = await invite(person.email, role);
-      await person.post('/invitations/accept', { token }).expect(200);
-      return person;
-    };
-    return { id, path: `/workspaces/${id}`, owner, invite, join };
-  }
 
   describe('profile', () => {
     it('changes only what is sent', async () => {

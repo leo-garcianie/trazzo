@@ -4,6 +4,8 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     globals: true,
+    globalSetup: './test/database.ts',
+    hookTimeout: 60_000,
     // Valid but useless: the tests bring their own keys and database.
     env: {
       SUPABASE_URL: 'https://test.supabase.co',
