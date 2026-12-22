@@ -22,7 +22,8 @@
     "dev": "nest start --watch",
     "dev:worker": "nest start --watch --entryFile worker",
     "demo:upload": "nest build && node --env-file=.env dist/demo/upload.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "serve:test": "tsc -p test/tsconfig.json && node dist-test/test/serve.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
