@@ -17,9 +17,17 @@ describe('envSchema', () => {
     );
   });
 
+  it('takes a blank variable as a missing one', () => {
+    const blank = { PORT: '', STRIPE_SECRET_KEY: '', ANTHROPIC_API_KEY: '' };
+    const env = envSchema.parse({ ...required, ...blank });
+    expect(env.PORT).toBe(3001);
+    expect(env.STRIPE_SECRET_KEY).toBeUndefined();
+  });
+
   it.each([
     ['a port that is not a number', { ...required, PORT: 'abc' }],
     ['a missing database', { ...required, DATABASE_URL: undefined }],
+    ['a blank database', { ...required, DATABASE_URL: '' }],
     ['a short secret', { ...required, SHARE_LINK_SECRET: 'short' }],
     ['another kind of database', { ...required, DATABASE_URL: 'mysql://x' }],
   ])('rejects %s', (_, env) => {

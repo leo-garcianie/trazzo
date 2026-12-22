@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const envSchema = z.object({
+const variables = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3001),
   SUPABASE_URL: z.url().transform((url) => url.replace(/\/$/, '')),
   // Signs in as trazzo_api, which can read nothing until it takes a role.
@@ -31,5 +31,12 @@ export const envSchema = z.object({
   // Certificate Supabase signs its database servers with, in PEM format.
   DATABASE_CA_CERT: z.string().optional(),
 });
+
+/** One left blank, as in .env.example, is the same as one that is missing. */
+export const envSchema = z.preprocess(
+  (env: Record<string, unknown>) =>
+    Object.fromEntries(Object.entries(env).filter(([, value]) => value !== '')),
+  variables,
+);
 
 export type Env = z.infer<typeof envSchema>;
