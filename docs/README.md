@@ -12,7 +12,7 @@ Es un proyecto de portafolio. Funciona de verdad, pero los pagos usan el modo de
 | [Requerimientos no funcionales](non-functional-requirements.md) | Qué tan rápido, seguro y accesible debe ser |
 | [Arquitectura](architecture.md) | Qué partes tiene el sistema y por qué |
 | [Modelo de datos](data-model.md) | Diagramas entidad-relación, reglas y permisos por tabla |
-| [Esquema SQL](schema.sql) | Tablas, tipos, restricciones e índices |
+| [Migraciones SQL](../supabase/migrations) | Tablas, reglas y permisos por fila, tal como se aplican |
 | [Diagramas de secuencia](sequence-diagrams.md) | Qué pasa, paso a paso, en los 13 flujos principales |
 | [Estados](states.md) | Por qué etapas pasa una pieza, un proyecto o una generación |
 | [API](api.md) | Rutas, permisos y errores |

@@ -15,7 +15,7 @@ Reglas para escribir el código de Trazzo. Salen de la documentación oficial de
 apps/web             Next: pantallas y textos
 apps/api             Nest: reglas, permisos y tareas
 packages/contracts   Esquemas Zod que comparten los dos
-supabase/            Migraciones, datos de ejemplo y pruebas de permisos
+supabase/            Migraciones
 docs/
 ```
 
@@ -86,10 +86,11 @@ Ninguna clave se sube a git. `.env.example` lista los nombres, sin valores.
 | Qué | Herramienta | Cuándo |
 |---|---|---|
 | Reglas de negocio | Vitest | Cada regla nueva |
-| API con base de datos real | Vitest y Supabase local | Cada ruta: quien puede, quien no puede y dato inválido |
-| Permisos por fila | pgTAP, con `supabase test db` | Cada tabla |
+| API con base de datos | Vitest y PostgreSQL dentro de Node (PGlite) | Cada ruta: quien puede, quien no puede y dato inválido |
+| Permisos por fila | Vitest y PGlite, con las migraciones reales † | Cada tabla y cada rol |
 | Recorridos principales | Playwright | Pocos: los de [Plan de construcción](build-plan.md#pruebas) |
 
+- No se usa Docker. Las pruebas corren en memoria y no tocan el proyecto de Supabase.
 - Se prueba lo que ve la persona: en Playwright se busca por rol y texto, no por clases.
 - Cada prueba prepara sus datos y no depende de otra.
 - Un error corregido deja una prueba que lo habría detectado. †
