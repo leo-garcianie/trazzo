@@ -68,9 +68,14 @@ export function signSession(
     issuer = 'https://test.supabase.co/auth/v1',
     audience = 'authenticated',
     expires = '1h',
+    anonymous = false,
   } = {},
 ) {
-  return new SignJWT({ email, user_metadata: metadata })
+  return new SignJWT({
+    email: anonymous ? '' : email,
+    is_anonymous: anonymous,
+    user_metadata: metadata,
+  })
     .setProtectedHeader({ alg: 'ES256' })
     .setSubject(sub)
     .setIssuer(issuer)

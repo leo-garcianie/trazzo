@@ -110,6 +110,7 @@ erDiagram
 - `idempotency_keys` guarda un día lo que se respondió a cada `Idempotency-Key`, por persona. No sale en el diagrama, igual que las tablas de la cola, que viven en el esquema `pgboss`.
 - `former_members` recuerda quién salió, para seguir mostrando su nombre junto a su trabajo. No da acceso.
 - La invitación guarda solo una huella del token. Reenviarla crea un token nuevo y vuelve a contar los 7 días.
+- `demo_expires_at` solo tiene valor en las copias de la demo. Sus imágenes viven en `demo/` dentro de Storage, son las mismas para todas y nunca se borran.
 - `subscriptions` existe para todos los espacios, también los de Gratis. `seats` es por cuántas personas se cobra.
 - `stripe_cancellations` anota las suscripciones que hay que terminar en Stripe, aunque su espacio ya no exista.
 

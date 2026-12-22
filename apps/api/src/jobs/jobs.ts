@@ -3,6 +3,7 @@ import { recoverAnswers } from '../ai/recover.js';
 import type { Payments } from '../billing/payments.js';
 import { syncPayments } from '../billing/sync-payments.js';
 import { renewFreeCredits } from '../billing/renew-credits.js';
+import { cleanDemos } from '../demo/clean-demos.js';
 import { cleanFiles } from '../files/clean-files.js';
 import type { FileStorage } from '../files/file-storage.js';
 import { cleanIdempotencyKeys } from '../idempotency/clean-keys.js';
@@ -27,6 +28,11 @@ export function scheduledJobs(
   payments: Payments,
 ): Job[] {
   return [
+    {
+      name: 'demo.clean',
+      cron: '20 * * * *',
+      run: () => cleanDemos(database),
+    },
     {
       name: 'billing.sync',
       cron: '*/10 * * * *',

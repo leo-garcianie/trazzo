@@ -73,6 +73,7 @@ describe('Jobs (e2e)', () => {
       'ai.recover',
       'billing.sync',
       'credits.renew',
+      'demo.clean',
       'files.clean',
       'flaky',
       'idempotency.clean',

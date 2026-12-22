@@ -5,7 +5,7 @@ import type { Session } from '../access/session.js';
 import { DatabaseService } from '../database/database.service.js';
 import { NUMBER, readCursor, toPage } from '../database/pages.js';
 import type { Tx } from '../database/schema.js';
-import { usedBytes, WORKSPACE_BYTES } from '../files/files.service.js';
+import { limitOf, usedBytes } from '../files/files.service.js';
 import { toPerson } from '../projects/person.js';
 import { activeProjects } from '../projects/projects.service.js';
 import { usedSeats } from '../workspaces/invitations.service.js';
@@ -34,7 +34,7 @@ export class UsageService {
         },
         storage: {
           usedBytes: await usedBytes(tx, workspaceId),
-          limitBytes: WORKSPACE_BYTES,
+          limitBytes: await limitOf(tx, workspaceId),
         },
         credits,
       };

@@ -34,6 +34,8 @@ export interface Database {
     id: Generated<string>;
     name: string;
     currency: Generated<string>;
+    demo_expires_at: Date | null;
+    created_by: string;
     created_at: Generated<Date>;
   };
   'app.memberships': {

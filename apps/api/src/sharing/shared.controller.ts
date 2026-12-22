@@ -25,6 +25,7 @@ import {
 } from '@trazzo/contracts';
 import type { Response } from 'express';
 import { Access, CurrentShare } from '../access/access.js';
+import { LimitTo } from '../access/limits.js';
 import { clientCookie, ShareTokens, type Share } from '../access/share.js';
 import { SharedService } from './shared.service.js';
 
@@ -39,6 +40,7 @@ export class SharedController {
     private readonly tokens: ShareTokens,
   ) {}
 
+  @LimitTo({ limit: 60, minutes: 1 })
   @Get('project')
   project(@CurrentShare() share: Share): Promise<SharedProject> {
     return this.shared.project(share);

@@ -17,7 +17,9 @@ async function migrate() {
   // realtime.messages, as in the real one.
   await db.exec(`
     create schema auth;
-    create table auth.users (id uuid primary key, email text);
+    create table auth.users (id uuid primary key, email text,
+      is_anonymous boolean not null default false,
+      created_at timestamptz default now());
     grant usage on schema auth to public;
     grant all on auth.users to public;
     create role authenticated;

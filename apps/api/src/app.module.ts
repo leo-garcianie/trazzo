@@ -9,6 +9,7 @@ import { AiModule } from './ai/ai.module.js';
 import { BillingModule } from './billing/billing.module.js';
 import { BrandKitsModule } from './brand-kits/brand-kits.module.js';
 import { DatabaseModule } from './database/database.module.js';
+import { DemoModule } from './demo/demo.module.js';
 import { DocumentsModule } from './documents/documents.module.js';
 import { ErrorFilter } from './errors/error.filter.js';
 import { HealthController } from './health/health.controller.js';
@@ -34,6 +35,7 @@ import { ProjectsModule } from './projects/projects.module.js';
     BrandKitsModule,
     BillingModule,
     AiModule,
+    DemoModule,
   ],
   controllers: [HealthController],
   providers: [{ provide: APP_FILTER, useClass: ErrorFilter }],

@@ -206,7 +206,7 @@ La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el ch
 | Borrar las respuestas guardadas de peticiones con `Idempotency-Key` de hace más de un día. **Ya funciona** | Cada día |
 | Borrar proyectos y piezas eliminados hace 30 días. **Ya funciona** | Cada día |
 | Ajustar en Stripe el número de personas y terminar las suscripciones de espacios borrados o pagadas dos veces. **Ya funciona** | Cada 10 minutos |
-| Borrar copias de la demo vencidas | Cada hora |
+| Borrar copias de la demo vencidas y sus visitantes. **Ya funciona** | Cada hora |
 | Borrar de Storage lo que ya nadie usa y las subidas que nunca terminaron. **Ya funciona** | Cada hora |
 | Cargar los créditos del mes a cada espacio Gratis. **Ya funciona** | Cada día, a los que empiezan periodo |
 | Devolver créditos de respuestas y generaciones atoradas. **Ya funciona** | Cada 10 minutos. Las imágenes se retoman a los 15 minutos y se cierran a la hora |

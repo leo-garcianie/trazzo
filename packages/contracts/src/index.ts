@@ -18,3 +18,4 @@ export * from './usage.js';
 export * from './ai.js';
 export * from './ai-image.js';
 export * from './plan.js';
+export * from './demo.js';
