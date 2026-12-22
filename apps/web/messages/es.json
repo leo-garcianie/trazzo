@@ -70,5 +70,75 @@
       "approved": "Aprobado",
       "delivered": "Entregado"
     }
+  },
+  "newProject": {
+    "title": "Nuevo proyecto",
+    "intro": "Empieza con una plantilla o desde cero.",
+    "name": "Nombre",
+    "example": "Identidad Estudio Nopal",
+    "template": "Plantilla",
+    "templates": {
+      "identity": {
+        "name": "Identidad",
+        "pieces": "Brief, logo y guía"
+      },
+      "launch": {
+        "name": "Lanzamiento",
+        "pieces": "Brief, textos e imágenes"
+      },
+      "social": {
+        "name": "Redes",
+        "pieces": "Calendario mensual"
+      },
+      "blank": {
+        "name": "En blanco",
+        "pieces": "Sin piezas"
+      }
+    },
+    "hint": "Puedes cambiarlo todo después",
+    "cancel": "Cancelar",
+    "create": "Crear proyecto",
+    "pending": "Creando…",
+    "errors": {
+      "limit": "Tu plan no tiene lugar para más proyectos activos. Archiva uno para crear otro.",
+      "failed": "No pudimos crear el proyecto. Inténtalo otra vez."
+    }
+  },
+  "cover": {
+    "label": "Portada",
+    "all": "Ver las {count}",
+    "background": "Fondo",
+    "backgrounds": {
+      "oat": "Avena",
+      "sage": "Salvia",
+      "rose": "Rosa",
+      "ink": "Tinta"
+    },
+    "names": {
+      "sketch": "Boceto",
+      "stamp": "Sello",
+      "swatches": "Muestrario",
+      "team": "Equipo",
+      "bag": "Bolsa",
+      "tote": "Bolso",
+      "cup": "Taza",
+      "box": "Caja",
+      "phone": "Teléfono",
+      "megaphone": "Megáfono",
+      "chat": "Conversación",
+      "heart": "Corazón",
+      "camera": "Cámara",
+      "video": "Video",
+      "clapperboard": "Claqueta",
+      "ring_light": "Aro de luz",
+      "cursor": "Cursor",
+      "article": "Artículo",
+      "mail": "Correo",
+      "book": "Libro",
+      "branch": "Rama",
+      "landscape": "Paisaje",
+      "gift": "Regalo",
+      "balloons": "Globos"
+    }
   }
 }

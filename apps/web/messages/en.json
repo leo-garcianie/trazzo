@@ -70,5 +70,75 @@
       "approved": "Approved",
       "delivered": "Delivered"
     }
+  },
+  "newProject": {
+    "title": "New project",
+    "intro": "Start with a template or from scratch.",
+    "name": "Name",
+    "example": "Nopal Studio identity",
+    "template": "Template",
+    "templates": {
+      "identity": {
+        "name": "Identity",
+        "pieces": "Brief, logo and guide"
+      },
+      "launch": {
+        "name": "Launch",
+        "pieces": "Brief, copy and images"
+      },
+      "social": {
+        "name": "Social",
+        "pieces": "Monthly calendar"
+      },
+      "blank": {
+        "name": "Blank",
+        "pieces": "No pieces"
+      }
+    },
+    "hint": "You can change everything later",
+    "cancel": "Cancel",
+    "create": "Create project",
+    "pending": "Creating…",
+    "errors": {
+      "limit": "Your plan has no room for more active projects. Archive one to create another.",
+      "failed": "We could not create the project. Try again."
+    }
+  },
+  "cover": {
+    "label": "Cover",
+    "all": "See all {count}",
+    "background": "Background",
+    "backgrounds": {
+      "oat": "Oat",
+      "sage": "Sage",
+      "rose": "Rose",
+      "ink": "Ink"
+    },
+    "names": {
+      "sketch": "Sketch",
+      "stamp": "Stamp",
+      "swatches": "Swatches",
+      "team": "Team",
+      "bag": "Bag",
+      "tote": "Tote",
+      "cup": "Cup",
+      "box": "Box",
+      "phone": "Phone",
+      "megaphone": "Megaphone",
+      "chat": "Chat",
+      "heart": "Heart",
+      "camera": "Camera",
+      "video": "Video",
+      "clapperboard": "Clapperboard",
+      "ring_light": "Ring light",
+      "cursor": "Cursor",
+      "article": "Article",
+      "mail": "Mail",
+      "book": "Book",
+      "branch": "Branch",
+      "landscape": "Landscape",
+      "gift": "Gift",
+      "balloons": "Balloons"
+    }
   }
 }
