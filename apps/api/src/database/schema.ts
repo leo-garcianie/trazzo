@@ -1,5 +1,5 @@
 import type { Locale, MemberRole } from '@trazzo/contracts';
-import type { Generated } from 'kysely';
+import type { Generated, Transaction } from 'kysely';
 
 // Only the tables and columns the code uses. Each module adds its own; the
 // e2e tests run the real migrations, so a wrong name fails there.
@@ -22,5 +22,24 @@ export interface Database {
     workspace_id: string;
     profile_id: string;
     role: MemberRole;
+    created_at: Generated<Date>;
+  };
+  'app.invitations': {
+    id: Generated<string>;
+    workspace_id: string;
+    email: string;
+    role: MemberRole;
+    token_hash: string;
+    invited_by: string;
+    expires_at: Generated<Date>;
+    accepted_at: Date | null;
+    revoked_at: Date | null;
+    created_at: Generated<Date>;
+  };
+  'app.subscriptions': {
+    workspace_id: string;
+    plan: Generated<'free' | 'team'>;
   };
 }
+
+export type Tx = Transaction<Database>;

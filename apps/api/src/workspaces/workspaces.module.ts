@@ -1,9 +1,13 @@
 import { Module } from '@nestjs/common';
-import { WorkspacesService } from './workspaces.service.js';
+import { Mailer } from '../mail/mailer.js';
+import { InvitationsController } from './invitations.controller.js';
+import { InvitationsService } from './invitations.service.js';
 import { MeController } from './me.controller.js';
+import { WorkspacesController } from './workspaces.controller.js';
+import { WorkspacesService } from './workspaces.service.js';
 
 @Module({
-  controllers: [MeController],
-  providers: [WorkspacesService],
+  controllers: [MeController, WorkspacesController, InvitationsController],
+  providers: [WorkspacesService, InvitationsService, Mailer],
 })
 export class WorkspacesModule {}
