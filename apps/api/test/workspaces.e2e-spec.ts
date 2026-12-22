@@ -122,6 +122,26 @@ describe('Workspaces (e2e)', () => {
       expect(await myWorkspaces(person)).toContainEqual(created);
     });
 
+    it('is created once when the request is repeated', async () => {
+      const person = await newPerson();
+      const key = randomUUID();
+      const create = (name: string, who = person) =>
+        who.post('/workspaces', { name }).set('Idempotency-Key', key);
+
+      const [first, second] = await Promise.all([create('A'), create('A')]);
+      expect([first.status, second.status]).toEqual([201, 201]);
+      expect(second.body).toEqual(first.body);
+      expect(await myWorkspaces(person)).toHaveLength(2);
+
+      const reused = await create('B').expect(409);
+      expect(codeOf(reused)).toBe('request.key_reused');
+      await create('A').set('Idempotency-Key', 'x'.repeat(101)).expect(400);
+
+      // Another person may use the same key without seeing this answer.
+      const other = await create('A', await newPerson()).expect(201);
+      expect(other.body).not.toEqual(first.body);
+    });
+
     it('is renamed by its owner', async () => {
       const { owner, path } = await newTeam();
       const res = await owner.patch(path, { name: 'Nuevo' }).expect(200);

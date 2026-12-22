@@ -5,6 +5,7 @@ import { recordActivity } from '../activity/record.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
+import { once } from '../idempotency/once.js';
 import { createWorkspace, myWorkspaces, openAccount } from './account.js';
 import { notFound, requireRole } from './roles.js';
 
@@ -12,11 +13,15 @@ import { notFound, requireRole } from './roles.js';
 export class WorkspacesService {
   constructor(private readonly database: DatabaseService) {}
 
-  create(session: Session, name: string) {
+  create(session: Session, name: string, key?: string) {
     return this.as(session, async (tx) => {
       await openAccount(tx, session);
-      const id = await createWorkspace(tx, session.profileId, name);
-      return readWorkspace(tx, session, id);
+      const { profileId } = session;
+      const request = { profileId, key, action: 'workspace.create', name };
+      return once(tx, request, async () => {
+        const id = await createWorkspace(tx, profileId, name);
+        return readWorkspace(tx, session, id);
+      });
     });
   }
 

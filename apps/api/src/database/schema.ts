@@ -70,6 +70,13 @@ export interface Database {
     content: Generated<string>;
     created_at: Generated<Date>;
   };
+  'app.idempotency_keys': {
+    profile_id: string;
+    key: string;
+    request: string;
+    response: object | null;
+    created_at: Generated<Date>;
+  };
   'app.subscriptions': {
     workspace_id: string;
     plan: Generated<'free' | 'team'>;
