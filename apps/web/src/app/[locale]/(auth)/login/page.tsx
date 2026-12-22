@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { Button } from '@/components/button/button';
-import { Icon } from '@/components/icon/icon';
+import { Suspense } from 'react';
+import { enter } from '@/server/actions';
+import { LoginOptions } from './login-options';
 import styles from './page.module.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -9,22 +10,29 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('title') };
 }
 
-export default async function LoginPage() {
+type Props = PageProps<'/[locale]/login'>;
+
+export default async function LoginPage({ searchParams }: Props) {
   const t = await getTranslations('login');
   return (
     <>
       <h1 className={styles.title}>{t('title')}</h1>
       <p className={styles.intro}>{t('intro')}</p>
-      <div className={styles.options}>
-        {/* They start working with the sessions, in the next change. */}
-        <Button size="large" wide disabled>
-          <Icon name="google" />
-          {t('google')}
-        </Button>
-        <Button variant="secondary" size="large" wide disabled>
-          {t('demo')}
-        </Button>
-      </div>
+      <Suspense>
+        <GoogleError searchParams={searchParams} />
+      </Suspense>
+      <LoginOptions enter={enter} />
     </>
+  );
+}
+
+/** Coming back from Google did not work: see auth/callback. */
+async function GoogleError({ searchParams }: Pick<Props, 'searchParams'>) {
+  if ((await searchParams).failed === undefined) return null;
+  const t = await getTranslations('login');
+  return (
+    <p role="alert" className={styles.error}>
+      {t('errors.failed')}
+    </p>
   );
 }

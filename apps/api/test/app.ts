@@ -1,4 +1,5 @@
 import type { Server } from 'node:http';
+import type { PGlite } from '@electric-sql/pglite';
 import type { Type } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
@@ -24,10 +25,13 @@ import { FakePayments } from './payments.js';
 import { FakeStorage } from './storage.js';
 
 /** The real app, with an in-memory database and its own signing keys. */
-export async function createTestApp(controllers: Type[] = []) {
+export async function createTestApp(
+  controllers: Type[] = [],
+  database: Promise<PGlite> = createDatabase(),
+) {
   const { publicKey, privateKey } = await generateKeyPair('ES256');
   const keys = createLocalJWKSet({ keys: [await exportJWK(publicKey)] });
-  const dialect = new PGliteDialect({ pglite: await createDatabase() });
+  const dialect = new PGliteDialect({ pglite: await database });
 
   const storage = new FakeStorage();
   const textModel = new FakeTextModel();

@@ -11,7 +11,17 @@
     "intro": "Tus proyectos siguen donde los dejaste.",
     "google": "Continuar con Google",
     "demo": "Probar la demo sin registrarme",
-    "motto": "Del primer trazo a la entrega, todo en un mismo lugar."
+    "pending": "Un momento…",
+    "motto": "Del primer trazo a la entrega, todo en un mismo lugar.",
+    "errors": {
+      "busy": "Ya se abrieron muchas demos desde tu red. Inténtalo de nuevo en una hora.",
+      "failed": "No pudimos darte acceso. Inténtalo otra vez."
+    }
+  },
+  "workspace": {
+    "hello": "Hola, {name}",
+    "leave": "Cerrar sesión",
+    "loading": "Cargando…"
   },
   "notFound": {
     "title": "Esta página no existe",

@@ -1,0 +1,9 @@
+.title {
+  font-size: var(--text-lg);
+  letter-spacing: -0.03em;
+}
+
+.name {
+  margin-top: var(--space-1);
+  color: var(--ink-muted);
+}

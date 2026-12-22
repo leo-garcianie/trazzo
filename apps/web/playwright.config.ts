@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 3100;
+// The ones of apps/api/test/serve.ts
+const API_URL = 'http://localhost:3101';
+const AUTH_URL = 'http://localhost:3102';
 
 /** The real app in a real browser, as people get it. */
 export default defineConfig({
@@ -22,10 +25,22 @@ export default defineConfig({
       use: { ...devices['Pixel 7'], viewport: { width: 360, height: 740 } },
     },
   ],
-  webServer: {
-    command: `pnpm build && pnpm start --port ${PORT}`,
-    url: `http://localhost:${PORT}/login`,
-    timeout: 180_000,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: 'pnpm --filter api serve:test',
+      url: `${API_URL}/api/v1/health`,
+      timeout: 180_000,
+    },
+    {
+      command: `pnpm build && pnpm start --port ${PORT}`,
+      url: `http://localhost:${PORT}/login`,
+      timeout: 180_000,
+      env: {
+        WEB_URL: `http://localhost:${PORT}`,
+        API_URL,
+        SUPABASE_URL: AUTH_URL,
+        SUPABASE_PUBLISHABLE_KEY: 'only-for-tests',
+      },
+    },
+  ],
 });
