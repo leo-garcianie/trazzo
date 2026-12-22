@@ -1,17 +1,23 @@
 'use server';
 
 import {
+  createProjectSchema,
   demoSchema,
   localeSchema,
   meSchema,
+  projectSchema,
   type Locale,
+  type NewProject,
 } from '@trazzo/contracts';
-import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { redirect, unstable_rethrow } from 'next/navigation';
+import { z } from 'zod';
 import { api, ApiError } from './api';
 import { env } from './env';
 import { readToken, sessionClient } from './session';
 
 export type EnterError = 'busy' | 'failed';
+export type CreateError = 'limit' | 'failed';
 
 /** Any of the two buttons of the login. If it works, it goes elsewhere. */
 export async function enter(
@@ -43,6 +49,30 @@ export async function leave() {
 /** In the account, so it is the same in any computer. */
 export async function saveLanguage(locale: Locale) {
   await api('/me', meSchema, { method: 'PATCH', body: { locale } });
+}
+
+/** If it works, it goes to the new project. */
+export async function createProject(
+  workspaceId: string,
+  _last: CreateError | null,
+  project: NewProject,
+): Promise<CreateError> {
+  let id: string;
+  try {
+    const body = createProjectSchema.parse(project);
+    const path = `/workspaces/${z.uuid().parse(workspaceId)}/projects`;
+    ({ id } = await api(path, projectSchema, { method: 'POST', body }));
+  } catch (error) {
+    // It also throws to send someone without a session to the login.
+    unstable_rethrow(error);
+    if (error instanceof ApiError && error.code === 'plan.projects_limit')
+      return 'limit';
+    console.error(error);
+    return 'failed';
+  }
+  // The sidebar shows it too.
+  revalidatePath('/', 'layout');
+  redirect(`/w/${workspaceId}/projects/${id}`);
 }
 
 async function askGoogle() {
