@@ -142,6 +142,7 @@ describe('Row permissions (e2e)', () => {
     document_versions: 1,
     documents: 1,
     files: 2,
+    former_members: null,
     memberships: 3,
     pieces: 3,
     profiles: 3,
@@ -225,6 +226,31 @@ describe('Row permissions (e2e)', () => {
       });
     });
 
+    it('keeps the name of someone who left, but not their access', async () => {
+      await actAs(db, owner, async (tx) => {
+        await tx.exec(
+          `delete from app.memberships where profile_id = '${EDITOR}'`,
+        );
+        const names = await tx.query(
+          `select full_name from app.profiles where id = '${EDITOR}'`,
+        );
+        expect(names.rows).toEqual([{ full_name: 'Sofía' }]);
+        await tx.exec(`set local app.profile_id = '${EDITOR}'`);
+        const left = await tx.query(
+          `select id from app.projects union select id from app.profiles`,
+        );
+        expect(left.rows).toEqual([{ id: EDITOR }]);
+      });
+    });
+
+    it('tells the client who answered, and nothing else about them', async () => {
+      const names = await query(client, 'select full_name from app.profiles');
+      expect(names.rows).toEqual([{ full_name: 'Inés' }]);
+      await expect(
+        query(client, 'select job_title from app.profiles'),
+      ).rejects.toThrow(DENIED);
+    });
+
     it('shows nothing without an identity', async () => {
       const counts = Object.values(await visible(nobody));
       expect(counts.every((count) => !count)).toBe(true);
@@ -284,6 +310,11 @@ describe('Row permissions (e2e)', () => {
         'owner removes someone',
         owner,
         `delete from app.memberships where profile_id = '${VIEWER}'`,
+      ],
+      [
+        'editor leaves',
+        editor,
+        `delete from app.memberships where profile_id = '${EDITOR}'`,
       ],
       ['owner deletes the workspace', owner, `delete from app.workspaces`],
       [
@@ -414,6 +445,43 @@ describe('Row permissions (e2e)', () => {
       ],
     ])('ignores: %s', async (_, who, sql) => {
       expect(await changed(who, sql)).toBe(0);
+    });
+
+    it('leaves nothing personal when an account is deleted', async () => {
+      await db.transaction(async (tx) => {
+        await tx.exec(`
+          insert into auth.users values ('${EDITOR}', 'Sofia@Example.com');
+          insert into app.invitations (workspace_id, email, role, token_hash, invited_by, accepted_at)
+            values ('${STUDIO}', 'sofia@example.com', 'editor', 'sofia', '${OWNER}', now());
+          insert into app.comments (thread_id, body, actor_kind, actor_profile_id)
+            values ('${SHARED}', 'Work', 'person', '${EDITOR}');
+          insert into app.ai_conversations (project_id, profile_id) values ('${PROJECT}', '${EDITOR}');
+          insert into app.ai_requests (workspace_id, profile_id, kind, input)
+            values ('${STUDIO}', '${EDITOR}', 'chat', '{"text": "private"}');
+          set local app.profile_id = '${EDITOR}'; set local role app_member;
+          select app.delete_account('{}');
+          reset role;`);
+        const { rows } = await tx.query(`select
+          (select full_name from app.profiles where id = '${EDITOR}') as name,
+          (select body from app.comments where actor_profile_id = '${EDITOR}') as work,
+          (select input from app.ai_requests where profile_id = '${EDITOR}') as input,
+          (select count(*)::int from auth.users) as users,
+          (select count(*)::int from app.invitations where token_hash = 'sofia') as invitations,
+          (select count(*)::int from app.ai_conversations where profile_id = '${EDITOR}') as chats,
+          (select count(*)::int from app.memberships where profile_id = '${EDITOR}') as memberships`);
+        expect(rows).toEqual([
+          {
+            name: 'Deleted account',
+            work: 'Work',
+            input: {},
+            users: 0,
+            invitations: 0,
+            chats: 0,
+            memberships: 0,
+          },
+        ]);
+        await tx.rollback();
+      });
     });
 
     it('gives a new workspace an owner and a plan', async () => {

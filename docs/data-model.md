@@ -38,6 +38,8 @@ erDiagram
 erDiagram
   workspaces ||--o{ memberships : workspace_id
   profiles ||--o{ memberships : profile_id
+  workspaces ||--o{ former_members : workspace_id
+  profiles ||--o{ former_members : profile_id
   workspaces ||--o{ invitations : workspace_id
   workspaces ||--o| subscriptions : workspace_id
   profiles {
@@ -87,6 +89,11 @@ erDiagram
     boolean cancel_at_period_end
     timestamptz updated_at
   }
+  former_members {
+    uuid workspace_id PK, FK
+    uuid profile_id PK, FK
+    timestamptz left_at
+  }
   stripe_events {
     text id PK
     text type
@@ -95,6 +102,7 @@ erDiagram
 ```
 
 - `profiles.id` es el mismo id de la cuenta en Supabase Auth. Al eliminar una cuenta, la ficha queda anónima y el trabajo del equipo se conserva.
+- `former_members` recuerda quién salió, para seguir mostrando su nombre junto a su trabajo. No da acceso.
 - La invitación guarda solo una huella del token. Reenviarla crea un token nuevo y vuelve a contar los 7 días.
 - `subscriptions` existe para todos los espacios, también los de Gratis.
 
@@ -452,7 +460,7 @@ Todas las tablas tienen los permisos por fila encendidos y nada se permite por d
 |---|---|---|
 | `profiles` | Uno mismo y quienes comparten espacio | Uno mismo |
 | `workspaces` | Miembro | Propietario |
-| `memberships` | Miembro | El propietario cambia roles y quita personas. Nadie agrega a otro: se entra aceptando una invitación |
+| `memberships` | Miembro | El propietario cambia roles y quita personas. Cualquiera puede salir. Nadie agrega a otro: se entra aceptando una invitación |
 | `invitations` | Propietario | Propietario |
 | `subscriptions`, `credit_entries` | Propietario; el editor consulta el saldo por la API | Solo el servicio |
 | `projects`, `pieces`, `documents`, `document_versions`, `assets`, `asset_versions`, `files`, `brand_kits` | Miembro | Propietario y editor |
@@ -480,7 +488,8 @@ Las tablas viven en el esquema `app`, que Supabase no expone: el navegador no pu
 
 - Los cambios se permiten por columna. Por ejemplo, nadie puede mover un proyecto a otro espacio.
 - Crear un espacio y aceptar una invitación se hacen con `create_workspace` y `accept_invitation`, porque la persona todavía no es miembro.
-- Pendiente para la etapa de cuentas: mostrar el nombre de quien ya salió del espacio, y el del equipo al cliente. Hoy `profiles` solo se ve entre quienes comparten espacio.
+- Eliminar la cuenta se hace con `delete_account`, porque toca datos de la persona en espacios de otros y su acceso en Supabase Auth.
+- `profiles` se ve entre quienes comparten o compartieron espacio. El cliente solo ve el nombre y la foto de quien comentó o revisó algo que él puede ver.
 
 ## Qué pasa al borrar
 
@@ -489,5 +498,5 @@ Las tablas viven en el esquema `app`, que Supabase no expone: el navegador no pu
 | Una pieza o un proyecto | Se oculta y se puede recuperar 30 días. Después se borran sus archivos y luego sus filas |
 | Un comentario | Se oculta el texto y se conserva el lugar en la conversación |
 | Un miembro del espacio | Se borra su membresía; su trabajo y su nombre permanecen |
-| Una cuenta | Se borra el acceso; nombre, puesto y foto pasan a ser anónimos |
+| Una cuenta | Se borran el acceso, sus chats con la IA, sus avisos y las invitaciones a su correo. Nombre, puesto y foto pasan a ser anónimos. Los espacios donde era la única propietaria se borran, si lo confirmó |
 | Una copia de la demo | Se borra todo a las 24 horas, menos los archivos de ejemplo, que se comparten |

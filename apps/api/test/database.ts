@@ -9,6 +9,12 @@ const MIGRATIONS = join(import.meta.dirname, '../../../supabase/migrations');
 /** Every migration applied to PostgreSQL running inside this process. */
 export async function createDatabase() {
   const db = new PGlite({ extensions: { pg_trgm } });
+  // The part of Supabase Auth that the migrations use.
+  await db.exec(`
+    create schema auth;
+    create table auth.users (id uuid primary key, email text);
+    grant usage on schema auth to public;
+    grant all on auth.users to public;`);
   for (const file of readdirSync(MIGRATIONS).sort()) {
     await db.exec(readFileSync(join(MIGRATIONS, file), 'utf8'));
   }

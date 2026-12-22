@@ -19,7 +19,7 @@ flowchart LR
 | Etapa | Incluye | Requerimientos | Se prueba así |
 |---|---|---|---|
 | 1. Diseño completo | Estados que faltan, modelo de datos, permisos y esta documentación | | Boceto y documentos aprobados |
-| 2. Base | Cuenta, espacios, invitaciones, roles, idiomas, historial y cola | CU-1 a CU-6, AC-4, GE-1, GE-2, GE-6, GE-10, GE-14, GE-16, GE-17 | Dos personas con roles distintos entran al mismo espacio |
+| 2. Base | Cuenta, espacios, invitaciones, roles, idiomas, historial y cola | CU-1 a CU-7, AC-4, GE-1, GE-2, GE-6, GE-10, GE-14, GE-16, GE-17 | Dos personas con roles distintos entran al mismo espacio |
 | 3. Proyectos y tablero | Plantillas, portadas, piezas, estados, lista y cronograma | PR-1 a PR-5, TA-1 a TA-4, VI-1, VI-2, GE-9, GE-12, GE-13 | Una pieza movida en un navegador se mueve en otro |
 | 4. Archivos y creativos | Subir, versiones, comentarios y aprobación | CR-1 a CR-6, GE-7, GE-8 | Subir una versión nueva reinicia la aprobación |
 | 5. Briefs | Editor, comentarios y versiones | BR-1 a BR-5 | Dos personas abren el mismo brief |
