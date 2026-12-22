@@ -7,3 +7,5 @@ export * from './locale.js';
 export * from './piece.js';
 export * from './project.js';
 export * from './document.js';
+export * from './asset.js';
+export * from './page.js';

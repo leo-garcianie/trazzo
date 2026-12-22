@@ -1,5 +1,6 @@
 import type {
-  Cover,
+  AssetStatus,
+  Illustration,
   DocumentContent,
   Locale,
   MemberRole,
@@ -60,8 +61,9 @@ export interface Database {
     workspace_id: string;
     name: string;
     template: ProjectTemplate;
-    cover_key: Cover['key'] | null;
-    background_key: Cover['background'] | null;
+    cover_key: Illustration['key'] | null;
+    background_key: Illustration['background'] | null;
+    cover_file_id: string | null;
     lead_id: string | null;
     due_on: string | null;
     content_locale: Locale;
@@ -122,18 +124,36 @@ export interface Database {
   'app.assets': {
     id: Generated<string>;
     piece_id: string;
-    status: Generated<'pending' | 'approved' | 'changes_requested'>;
+    name: string;
+    format: string | null;
+    position: Generated<number>;
+    status: Generated<AssetStatus>;
+    created_at: Generated<Date>;
   };
   'app.asset_versions': {
     id: Generated<string>;
     asset_id: string;
     number: number;
     file_id: string;
+    created_by: string;
+    created_at: Generated<Date>;
   };
   'app.files': {
     id: Generated<string>;
+    workspace_id: string;
+    project_id: string | null;
+    storage_path: string;
+    name: string;
+    mime_type: string;
+    size_bytes: number;
+    width: number | null;
+    height: number | null;
     status: Generated<'uploading' | 'ready' | 'failed'>;
+    ai_request_id: string | null;
+    uploaded_by: string;
+    created_at: Generated<Date>;
   };
+  'app.deleted_files': { storage_path: string };
   'app.comment_threads': {
     id: Generated<string>;
     piece_id: string;

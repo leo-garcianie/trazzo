@@ -10,10 +10,15 @@ export const COVERS = [
   ...['branch', 'landscape', 'gift', 'balloons'],
 ] as const;
 
-export const coverSchema = z.strictObject({
+export const illustrationSchema = z.strictObject({
   key: z.enum(COVERS),
   background: z.enum(['oat', 'sage', 'rose', 'ink']),
 });
+/** One of the illustrations, or an own photo. */
+export const coverSchema = z.union([
+  illustrationSchema,
+  z.strictObject({ fileId: z.uuid() }),
+]);
 
 export const projectTemplateSchema = z.enum([
   'identity',
@@ -81,6 +86,7 @@ export const listProjectsSchema = z.strictObject({
   state: projectStateSchema.default('active'),
 });
 
+export type Illustration = z.infer<typeof illustrationSchema>;
 export type Cover = z.infer<typeof coverSchema>;
 export type ProjectTemplate = z.infer<typeof projectTemplateSchema>;
 export type ProjectState = z.infer<typeof projectStateSchema>;

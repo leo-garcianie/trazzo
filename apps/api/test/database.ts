@@ -23,6 +23,9 @@ async function migrate() {
     create role authenticated;
     create function auth.uid() returns uuid language sql stable as
       $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
+    create schema storage;
+    create table storage.buckets (
+      id text primary key, name text, public boolean, file_size_limit bigint);
     create schema realtime;
     grant usage on schema realtime to public;
     create table realtime.messages (

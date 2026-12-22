@@ -92,7 +92,7 @@ flowchart LR
 | Espacios | `workspaces` | `profiles`, `workspaces`, `memberships`, `former_members`, `invitations` |
 | Proyectos y piezas | `projects` | `projects`, `project_budgets`, `pieces`, `piece_costs` |
 | Briefs y textos | `documents` | `documents`, `document_versions` |
-| Archivos y creativos | `assets` | `files`, `assets`, `asset_versions` |
+| Archivos y creativos | `files`, `assets` | `files`, `deleted_files`, `assets`, `asset_versions` |
 | Revisión y comentarios | `reviews` | `reviews`, `comment_threads`, `comments`, `comment_mentions` |
 | Enlace del cliente | `sharing` | `share_links`, `clients` |
 | Trazzo IA y kit de marca | `ai` | `ai_conversations`, `ai_messages`, `ai_requests`, `ai_daily_spend`, `brand_kits` |
@@ -200,9 +200,9 @@ La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el ch
 | Tarea | Cuándo |
 |---|---|
 | Borrar las respuestas guardadas de peticiones con `Idempotency-Key` de hace más de un día. **Ya funciona** | Cada día |
-| Borrar proyectos y piezas eliminados hace 30 días. **Ya funciona**; falta borrar sus archivos | Cada día |
+| Borrar proyectos y piezas eliminados hace 30 días. **Ya funciona** | Cada día |
 | Borrar copias de la demo vencidas | Cada hora |
-| Borrar subidas que nunca terminaron | Cada día |
+| Borrar de Storage lo que ya nadie usa y las subidas que nunca terminaron. **Ya funciona** | Cada hora |
 | Cargar los créditos del mes a cada espacio Gratis | Cada día, a los que empiezan periodo |
 | Devolver créditos de generaciones atoradas | Cada 10 minutos |
 
