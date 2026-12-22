@@ -3,9 +3,14 @@ import { NextIntlClientProvider, useTranslations } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import type { Project } from '@trazzo/contracts';
 import { notFound } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { Cover } from '@/components/cover/cover';
-import { countPieces, todayIn } from '@/projects/project-status';
+import { goneOn } from '@/projects/days';
+import { countPieces, dayIn, todayIn } from '@/projects/project-status';
+import { useDueDate } from '@/projects/use-due-date';
 import { getMembers, getPieces, getProject, getWorkspace } from '@/server/api';
+import { ClosedNotice } from './_manage/closed-notice';
+import { ProjectMenu } from './_manage/project-menu';
 import { ProjectPieces } from './_pieces/project-pieces';
 import { Summary } from './summary';
 import styles from './page.module.css';
@@ -27,16 +32,38 @@ export default async function ProjectPage({ params }: Props) {
   ]);
   if (project.workspaceId !== workspaceId) notFound();
   const today = todayIn(profile.timezone);
+  const isOwner = workspace.role === 'owner';
+  const isEditor = workspace.role !== 'viewer';
+  const canEdit = isEditor && project.state === 'active';
   const {
     board,
     timeline,
     piece,
     addPiece,
     project: texts,
+    manageProject,
+    cover,
   } = await getMessages();
   return (
     <div className={styles.page}>
-      <ProjectHeader project={project} />
+      <NextIntlClientProvider messages={{ manageProject, cover }}>
+        <ProjectHeader project={project}>
+          {canEdit && (
+            <ProjectMenu
+              project={project}
+              members={members}
+              canDelete={isOwner}
+            />
+          )}
+        </ProjectHeader>
+        {project.state !== 'active' && (
+          <Closed
+            project={project}
+            timezone={profile.timezone}
+            canRestore={project.state === 'archived' ? isEditor : isOwner}
+          />
+        )}
+      </NextIntlClientProvider>
       <Summary
         project={project}
         pieces={pieces}
@@ -52,7 +79,7 @@ export default async function ProjectPage({ params }: Props) {
           members={members}
           today={today}
           dueOn={project.dueOn}
-          canEdit={workspace.role !== 'viewer' && project.state === 'active'}
+          canEdit={canEdit}
         />
       </NextIntlClientProvider>
     </div>
@@ -61,8 +88,10 @@ export default async function ProjectPage({ params }: Props) {
 
 function ProjectHeader({
   project: { name, cover, pieces },
+  children,
 }: {
   project: Project;
+  children: ReactNode;
 }) {
   const t = useTranslations('project');
   return (
@@ -76,6 +105,33 @@ function ProjectHeader({
           {t('pieces', { count: countPieces(pieces) })}
         </p>
       </div>
+      {children}
     </header>
+  );
+}
+
+function Closed({
+  project: { id, deletedAt },
+  timezone,
+  canRestore,
+}: {
+  project: Project;
+  timezone: string;
+  canRestore: boolean;
+}) {
+  const t = useTranslations('closedProjects');
+  const date = useDueDate(todayIn(timezone));
+  return (
+    <ClosedNotice
+      projectId={id}
+      canRestore={canRestore}
+      text={
+        deletedAt
+          ? t('deleted', {
+              date: date(goneOn(dayIn(timezone, new Date(deletedAt)))),
+            })
+          : t('archived')
+      }
+    />
   );
 }

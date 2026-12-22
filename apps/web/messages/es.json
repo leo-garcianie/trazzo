@@ -215,5 +215,35 @@
     "until": "{title}, hasta el {to}",
     "datesOf": "Fechas de {title}",
     "save": "Guardar"
+  },
+  "manageProject": {
+    "options": "Opciones del proyecto",
+    "edit": "Editar proyecto",
+    "archive": "Archivar proyecto",
+    "delete": "Eliminar proyecto",
+    "name": "Nombre",
+    "due": "Fecha de entrega",
+    "budget": "Presupuesto",
+    "lead": "Responsable",
+    "noLead": "Sin responsable",
+    "cancel": "Cancelar",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "deleting": "Eliminando…",
+    "deleteTitle": "¿Eliminar «{name}»?",
+    "deleteText": "Deja de verse en el espacio, con todas sus piezas. Lo puedes recuperar durante 30 días; después se borra para siempre.",
+    "restore": "Recuperar proyecto",
+    "restoring": "Recuperando…",
+    "noRoom": "Tu plan no tiene lugar para más proyectos activos. Archiva uno para recuperar este.",
+    "failed": "No pudimos guardar el cambio. Inténtalo otra vez."
+  },
+  "closedProjects": {
+    "title": "Archivados y eliminados",
+    "intro": "Abre uno para verlo o recuperarlo.",
+    "empty": "No hay proyectos archivados ni eliminados.",
+    "archived": "Este proyecto está archivado. Recupéralo para hacer cambios.",
+    "deleted": "Este proyecto está eliminado. Se borra para siempre el {date}.",
+    "isArchived": "Archivado",
+    "goneOn": "Eliminado. Se borra para siempre el {date}"
   }
 }
