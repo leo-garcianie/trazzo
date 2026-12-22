@@ -164,7 +164,7 @@ sequenceDiagram
     W-->>U: Muestra cómo quedó
   else Correcto
     A-->>W: Pieza en versión 8
-    A->>R: Cambió la pieza, versión 8
+    B->>R: Cambió la pieza, versión 8
     R-->>Z: Aviso sin datos
     Z->>A: Pide la pieza
     A-->>Z: Lo que Bruno puede ver
@@ -305,7 +305,7 @@ sequenceDiagram
     end
     A->>B: Actividad y aviso, en la misma transacción
     A-->>Q: Resultado
-    A->>R: Cambió la pieza
+    B->>R: Cambió la pieza
     R-->>E: Aviso en la app
   end
 ```

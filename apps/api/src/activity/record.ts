@@ -26,6 +26,7 @@ type Events = {
   'piece.moved': { from: PieceStatus; to: PieceStatus };
   'piece.deleted': Record<string, never>;
   'piece.restored': Record<string, never>;
+  'document.updated': Record<string, never>;
 };
 
 /** Adds an entry in the same transaction as the change it tells about. */

@@ -49,7 +49,7 @@ flowchart TB
   nav <-->|escuchar cambios| rt
   api -->|como la persona, con sus permisos| db
   api -->|firma enlaces| storage
-  api -->|avisa cambios| rt
+  db -->|avisa cambios| rt
   worker -->|toma tareas| db
   worker --> storage
   worker --> ext
@@ -144,6 +144,8 @@ La conexión usa un rol que no puede saltarse esos permisos. Solo las tareas en 
 
 ### 3. Tiempo real avisa, no transporta datos
 El mensaje dice «cambió la pieza X, versión 8». La pantalla la vuelve a pedir a la API. Así el presupuesto no llega a un lector por esa vía, y perder un mensaje no deja datos equivocados. Al reconectar, la pantalla pide todo de nuevo.
+
+Los avisos salen de la base de datos con cada cambio. No hace falta otra clave ni otra petición desde la API.
 
 ### 4. La cola vive en PostgreSQL
 Se usa `pg-boss`, que guarda las tareas en la misma base de datos. La tarea se crea en la misma transacción que el cambio que la provoca: o pasan las dos cosas o ninguna. Evita sumar Redis, y sobra para este volumen.

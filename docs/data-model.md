@@ -335,7 +335,7 @@ erDiagram
 ```
 
 - Un comentario sobre la imagen guarda su posición como proporción del ancho y del alto, así cae en el mismo lugar en cualquier pantalla (CR-4).
-- Un comentario sobre texto deja una marca con el id del hilo dentro del documento. Por eso se mueve con el texto (BR-3).
+- Un comentario sobre texto guarda dónde empieza y dónde termina el fragmento, contando letras del texto plano. La API lo mueve en cada guardado (BR-3). Así pueden comentar el lector y el cliente, aunque otra persona esté editando. Si el fragmento se borra, el comentario queda con el texto citado.
 - Los hilos nacen internos. Los del cliente siempre son compartidos.
 - Una decisión apunta a la versión exacta que se revisó. Al subir otra, queda en el historial pero ya no cuenta (CR-3).
 

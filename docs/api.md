@@ -111,7 +111,18 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 | `POST /pieces/:id/document/lock` | Tomar el turno | P E | BR-5 |
 | `DELETE /pieces/:id/document/lock` | Soltar el turno | P E | BR-5 |
 | `GET /pieces/:id/document/versions` | Historial | P E L | BR-4 |
+| `GET /document-versions/:id` | Leer una versión anterior | P E L | BR-4 |
 | `POST /document-versions/:id/restore` | Recuperar | P E | BR-4 |
+
+- El contenido usa el formato del editor (Tiptap), solo con los bloques que Trazzo sabe mostrar. Cabe hasta 1 MB.
+- Guardar toma el turno si está libre y lo renueva por 60 segundos.
+- El historial guarda una versión al soltar el turno, al tomarlo si alguien lo dejó a medias, al mandar a revisión y al aprobar. Si el texto no cambió, no agrega otra.
+
+| Código | Estado | Cuándo |
+|---|---|---|
+| `document.locked` | 409 | Otra persona está escribiendo. `details.editing` dice quién |
+| `document.revision_conflict` | 409 | Alguien lo cambió antes |
+| `piece.delivered` | 409 | Ya se entregó: hay que reabrir la pieza |
 
 ### Archivos, creativos y revisión
 
@@ -192,4 +203,4 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 | `project:{id}` | Miembros del espacio | `piece.changed`, `document.changed`, `thread.changed` |
 | `profile:{id}` | Esa persona | `notification.created`, `ai_request.changed` |
 
-Cada mensaje lleva solo el id y la versión. El cliente con enlace no usa tiempo real: su pantalla se actualiza al volver a ella.
+Los manda la base de datos con cada cambio, así ninguno se queda sin aviso. Cada mensaje lleva solo el id y la versión. Al quitar a alguien del espacio ya no puede volver a conectarse al canal; lo que tenga abierto sigue recibiendo ids hasta que se reconecte, pero la API ya no le responde. El cliente con enlace no usa tiempo real: su pantalla se actualiza al volver a ella.
