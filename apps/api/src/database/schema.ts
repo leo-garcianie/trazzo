@@ -36,6 +36,32 @@ export interface Database {
     revoked_at: Date | null;
     created_at: Generated<Date>;
   };
+  'app.comment_threads': { id: Generated<string>; piece_id: string };
+  'app.comments': {
+    thread_id: string;
+    body: string;
+    actor_profile_id: string | null;
+    created_at: Generated<Date>;
+    deleted_at: Date | null;
+  };
+  'app.reviews': {
+    piece_id: string;
+    decision: 'approved' | 'changes_requested';
+    actor_profile_id: string | null;
+    created_at: Generated<Date>;
+  };
+  'app.ai_conversations': {
+    id: Generated<string>;
+    profile_id: string;
+    title: Generated<string>;
+    created_at: Generated<Date>;
+  };
+  'app.ai_messages': {
+    conversation_id: string;
+    role: 'user' | 'assistant';
+    content: Generated<string>;
+    created_at: Generated<Date>;
+  };
   'app.subscriptions': {
     workspace_id: string;
     plan: Generated<'free' | 'team'>;
