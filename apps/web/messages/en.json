@@ -304,7 +304,10 @@
       "approved": "approved",
       "changes_requested": "requested changes"
     },
-    "about": "on “{name}”",
+    "decidedOn": {
+      "approved": "approved “{name}”",
+      "changes_requested": "requested changes to “{name}”"
+    },
     "old": "It no longer counts: there were changes later."
   },
   "comments": {
