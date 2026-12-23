@@ -31,8 +31,8 @@ function keepAccess() {
  */
 export function listen(
   channel: string,
-  event: string,
-  onMessage: (payload: Record<string, unknown>) => void,
+  events: string[],
+  onMessage: (event: string, payload: Record<string, unknown>) => void,
   /** Each time it connects: something may have changed before. */
   onConnect: () => void,
 ) {
@@ -52,14 +52,14 @@ export function listen(
     // Without waiting, it would join without the token and be turned away.
     await client.setAuth();
     if (stopped) return;
-    client
-      .channel(channel, { config: { private: true } })
-      .on('broadcast', { event }, ({ payload }) =>
-        onMessage(payload as Record<string, unknown>),
-      )
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED') onConnect();
-      });
+    const joined = client.channel(channel, { config: { private: true } });
+    for (const event of events)
+      joined.on('broadcast', { event }, ({ payload }) =>
+        onMessage(event, payload as Record<string, unknown>),
+      );
+    joined.subscribe((status) => {
+      if (status === 'SUBSCRIBED') onConnect();
+    });
   })().catch(console.error);
   return () => {
     stopped = true;
