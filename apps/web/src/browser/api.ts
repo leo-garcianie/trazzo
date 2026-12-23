@@ -12,12 +12,14 @@ export async function ask<T extends z.ZodType>(
   path: string,
   answer: T,
   body?: object,
+  /** For what is not usual. */
+  headers?: Record<string, string>,
 ): Promise<
   | { data: z.infer<T>; error: null; details?: undefined }
   | { data: null; error: string; details?: Record<string, unknown> }
 > {
   try {
-    const response = await request(method, path, body);
+    const response = await request(method, path, body, headers);
     const data: unknown =
       response.status === 204 ? null : await response.json();
     if (response.ok) return { data: answer.parse(data), error: null };

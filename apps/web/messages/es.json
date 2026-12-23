@@ -408,7 +408,9 @@
     "retrying": "No hay conexión con Trazzo. Seguimos intentando guardar: no cierres esta página.",
     "blocked": "Este texto ya no se puede guardar: alguien más lo cambió o la pieza se cerró. Copia lo que te falte antes de cerrar.",
     "finish": "Terminar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "rewrite": "Reescribir con IA",
+    "rewriteHelp": "Selecciona antes un fragmento del texto."
   },
   "versions": {
     "pageTitle": "Versiones de {title}",
@@ -881,5 +883,61 @@
       "tooFast": "Vas muy rápido. Espera un minuto e inténtalo otra vez.",
       "failed": "Algo falló y no se cobró nada. Inténtalo otra vez."
     }
+  },
+  "rewrite": {
+    "title": "Reescribir con Trazzo IA",
+    "tone": "Tono",
+    "tones": {
+      "shorter": "Más corto",
+      "bold": "Audaz",
+      "warm": "Cálido",
+      "playful": "Lúdico"
+    },
+    "cost": "Elige un tono. Cada intento cuesta 1 crédito y no cambia el texto.",
+    "writing": "Trazzo IA está escribiendo…",
+    "choose": "Elige una versión, o prueba otro tono.",
+    "versions": "Versiones",
+    "cancel": "Cancelar",
+    "insert": "Insertar después",
+    "replace": "Reemplazar",
+    "example": {
+      "title": "Un ejemplo de lo que hace",
+      "before": "Nuestra nueva colección de primavera estará disponible en tiendas a partir del 3 de marzo.",
+      "after": "Más corto: «La primavera llega el 3 de marzo»."
+    }
+  },
+  "images": {
+    "generate": "Generar con Trazzo IA",
+    "see": "Ver imágenes generadas",
+    "title": "Generar imágenes",
+    "prompt": "Instrucciones",
+    "placeholder": "Qué se ve, con qué luz y qué texto lleva",
+    "format": "Formato",
+    "formats": {
+      "feed": "Feed, cuadrada",
+      "story": "Story, vertical",
+      "banner": "Banner, horizontal",
+      "email": "Cabecera de correo"
+    },
+    "count": "Variaciones",
+    "kit": "Usa los colores y el tono del kit de marca del proyecto, si tiene uno.",
+    "cost": "{count} × {each} créditos = {total}.",
+    "left": "Quedan {left}.",
+    "fewer": "No alcanza: puedes generar {count} ahora, o esperar al {date}, cuando se renuevan.",
+    "wait": "No alcanza. Se renuevan el {date}.",
+    "cancel": "Cancelar",
+    "ask": "Generar {count}",
+    "asking": "Enviando…",
+    "example": "Imágenes ya hechas para la demo, como las que podrías generar.",
+    "working": "Generando. Puede tardar un par de minutos: puedes cerrar esta ventana y volver.",
+    "choose": "{count, plural, one {Está lista. Elige si se queda en la pieza.} other {Están listas. Elige cuáles se quedan en la pieza.}}",
+    "variation": "Variación {number}",
+    "name": "Variación",
+    "partial": "Algunas fallaron. Sus créditos ya volvieron.",
+    "approved": "Al agregar imágenes, la pieza pierde su aprobación y vuelve a Borrador.",
+    "notAdded": "No pudimos agregarlas todas. Inténtalo otra vez.",
+    "later": "Cerrar y seguir después",
+    "again": "Descartar y generar otras",
+    "add": "{count, plural, =0 {Elige alguna} one {Agregar # imagen} other {Agregar # imágenes}}"
   }
 }

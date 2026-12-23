@@ -408,7 +408,9 @@
     "retrying": "Trazzo cannot be reached. We keep trying to save: do not close this page.",
     "blocked": "This text can no longer be saved: someone else changed it, or the piece was closed. Copy what you need before you close it.",
     "finish": "Finish",
-    "close": "Close"
+    "close": "Close",
+    "rewrite": "Rewrite with AI",
+    "rewriteHelp": "First select a fragment of the text."
   },
   "versions": {
     "pageTitle": "Versions of {title}",
@@ -881,5 +883,61 @@
       "tooFast": "You are going very fast. Wait a minute and try again.",
       "failed": "Something failed and nothing was charged. Try again."
     }
+  },
+  "rewrite": {
+    "title": "Rewrite with Trazzo AI",
+    "tone": "Tone",
+    "tones": {
+      "shorter": "Shorter",
+      "bold": "Bold",
+      "warm": "Warm",
+      "playful": "Playful"
+    },
+    "cost": "Choose a tone. Each try costs 1 credit and does not change the text.",
+    "writing": "Trazzo AI is writing…",
+    "choose": "Choose a version, or try another tone.",
+    "versions": "Versions",
+    "cancel": "Cancel",
+    "insert": "Insert after",
+    "replace": "Replace",
+    "example": {
+      "title": "An example of what it does",
+      "before": "Our new spring collection will be available in stores starting March 3.",
+      "after": "Shorter: “Spring arrives March 3.”"
+    }
+  },
+  "images": {
+    "generate": "Generate with Trazzo AI",
+    "see": "See generated images",
+    "title": "Generate images",
+    "prompt": "Instructions",
+    "placeholder": "What it shows, in what light and with what text",
+    "format": "Format",
+    "formats": {
+      "feed": "Feed, square",
+      "story": "Story, vertical",
+      "banner": "Banner, horizontal",
+      "email": "Email header"
+    },
+    "count": "Variations",
+    "kit": "It uses the colors and voice of the project’s brand kit, if it has one.",
+    "cost": "{count} × {each} credits = {total}.",
+    "left": "{left} left.",
+    "fewer": "Not enough: you can generate {count} now, or wait until {date}, when they renew.",
+    "wait": "Not enough. They renew on {date}.",
+    "cancel": "Cancel",
+    "ask": "Generate {count}",
+    "asking": "Sending…",
+    "example": "Images already made for the demo, like the ones you could generate.",
+    "working": "Generating. It can take a couple of minutes: you can close this window and come back.",
+    "choose": "{count, plural, one {It is ready. Choose if it stays in the piece.} other {They are ready. Choose which ones stay in the piece.}}",
+    "variation": "Variation {number}",
+    "name": "Variation",
+    "partial": "Some failed. Their credits are already back.",
+    "approved": "Adding images takes away the approval of the piece, and it goes back to Draft.",
+    "notAdded": "We could not add all of them. Try again.",
+    "later": "Close and continue later",
+    "again": "Discard and generate others",
+    "add": "{count, plural, =0 {Choose one} one {Add # image} other {Add # images}}"
   }
 }

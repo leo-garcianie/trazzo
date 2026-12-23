@@ -4,6 +4,8 @@ import { createServer } from 'node:http';
 import { buffer, json } from 'node:stream/consumers';
 import { setTimeout as setTimeoutAsync } from 'node:timers/promises';
 import { SIGNING_KEYS } from './../src/access/session.js';
+import { ImageRunner } from './../src/ai/image-runner.js';
+import { DatabaseService } from './../src/database/database.service.js';
 import { createTestApp, signSession } from './app.js';
 import { migrate } from './database.js';
 
@@ -21,10 +23,8 @@ type Person = {
   created_at: string;
 };
 
-const { app, privateKey, storage, payments, textModel } = await createTestApp(
-  [],
-  migrate(),
-);
+const { app, privateKey, storage, payments, textModel, imageModel } =
+  await createTestApp([], migrate());
 await app.listen(API_PORT);
 storage.uploadUrl = (path) => Promise.resolve(`${AUTH_URL}/storage/${path}`);
 storage.viewUrl = storage.uploadUrl;
@@ -50,6 +50,28 @@ textModel.chat = async function* ({ turns, signal }) {
     : undefined;
   yield { type: 'end', reason: 'done', costUsd: 0.01, proposal };
 };
+
+textModel.options = [
+  'Primavera con calma.',
+  'Luz de primavera.',
+  'Ya es primavera.',
+];
+
+/** One green dot, whatever they ask for. */
+const DOT =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkiHL7DwAC4AGHHnnnnwAAAABJRU5ErkJggg==';
+imageModel.generate = () =>
+  Promise.resolve({
+    data: new Uint8Array(Buffer.from(DOT, 'base64')),
+    mimeType: 'image/webp',
+    costUsd: 0.04,
+  });
+// What the worker does.
+new ImageRunner(
+  app.get(DatabaseService),
+  storage,
+  imageModel,
+).onApplicationBootstrap();
 
 /** Stripe, where every card works. It notifies after the person is back. */
 payments.checkout = ({ workspaceId, seats, successUrl }) => {
