@@ -2,6 +2,7 @@ import styles from './icon.module.css';
 
 /** Drawn on a grid of 24. */
 const ICONS = {
+  back: 'M19 12H5M11 6l-6 6 6 6',
   board: 'M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z',
   check: 'm5 12.5 4.5 4.5L19 7',
   chevronDown: 'm6 9 6 6 6-6',

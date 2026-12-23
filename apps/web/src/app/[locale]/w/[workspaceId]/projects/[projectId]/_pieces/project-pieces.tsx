@@ -7,19 +7,14 @@ import { AddPiece } from './add-piece';
 import { Board } from './board';
 import { Filters, useAddress } from './filters';
 import { List } from './list';
+import { LastChange } from './last-change';
 import { filterPieces } from './order';
 import { Timeline } from './timeline';
-import { useChanges, type Outcome } from './use-changes';
+import { useChanges } from './use-changes';
 import { useLivePieces } from './use-live-pieces';
 import styles from './project-pieces.module.css';
 
 const VIEWS = ['board', 'list', 'timeline'] as const;
-const ERRORS = [
-  'piece.empty',
-  'piece.invalid_move',
-  'piece.client_approval_required',
-  'piece.revision_conflict',
-] as const;
 
 /** The same pieces and filters, seen in three ways. */
 export function ProjectPieces({
@@ -41,7 +36,12 @@ export function ProjectPieces({
 }) {
   const t = useTranslations('board');
   const { pieces, move, setDates, outcome } = useChanges(saved);
-  useLivePieces(projectId, pieces);
+  // Their own changes also come back, and are already on the screen.
+  useLivePieces(
+    projectId,
+    (id, revision) =>
+      !pieces.some((piece) => piece.id === id && piece.revision >= revision),
+  );
   const [address, setAddress] = useAddress();
   const view = VIEWS.find((view) => view === address.view) ?? 'board';
   const found = filterPieces(pieces, address);
@@ -86,27 +86,5 @@ export function ProjectPieces({
         />
       )}
     </section>
-  );
-}
-
-function LastChange({ outcome }: { outcome?: Outcome }) {
-  const t = useTranslations();
-  if (!outcome) return <p role="status" className={styles.status} />;
-  const { piece, status, error } = outcome;
-  const { title } = piece;
-  const values = { title, status: status ? t(`piece.status.${status}`) : '' };
-  if (error) {
-    const known = ERRORS.find((code) => code === error);
-    const key = known ? (known.slice('piece.'.length) as 'empty') : 'failed';
-    return (
-      <p role="alert" className={styles.error}>
-        {t(`board.errors.${key}`, values)}
-      </p>
-    );
-  }
-  return (
-    <p role="status" className={styles.status}>
-      {status ? t('board.moved', values) : t('board.dated', { title })}
-    </p>
   );
 }

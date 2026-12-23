@@ -84,10 +84,12 @@
       "due": "Due date",
       "cost": "Cost",
       "starts": "Start",
-      "status": "Status"
+      "status": "Status",
+      "summary": "Description"
     },
     "noDates": "No date",
-    "noCost": "No cost"
+    "noCost": "No cost",
+    "noSummary": "No description"
   },
   "newProject": {
     "title": "New project",
@@ -245,5 +247,21 @@
     "deleted": "This project is deleted. It goes away for good on {date}.",
     "isArchived": "Archived",
     "goneOn": "Deleted. It goes away for good on {date}"
+  },
+  "managePiece": {
+    "options": "Piece options",
+    "edit": "Edit piece",
+    "delete": "Delete piece",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "deleteTitle": "Delete “{title}”?",
+    "deleteText": "It leaves the project for everyone. You can undo it as long as you stay on this page.",
+    "deleted": "You deleted “{title}”.",
+    "undo": "Undo",
+    "undoing": "Undoing…",
+    "failed": "We could not save the change. Check the details and try again.",
+    "conflict": "Someone else changed this piece while you were editing it. Close this window to see how it is now, and try again."
   }
 }

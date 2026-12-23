@@ -94,6 +94,10 @@ export const getProject = cache((id: string) =>
 export const getPieces = (projectId: string) =>
   api(`/projects/${projectId}/pieces`, pieceSchema.array());
 
+export const getPiece = cache((id: string) =>
+  api(`/pieces/${id}`, pieceSchema),
+);
+
 export const getMembers = async (workspaceId: string) =>
   (await api(`/workspaces/${workspaceId}/members`, membersSchema)).members;
 

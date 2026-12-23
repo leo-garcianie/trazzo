@@ -80,3 +80,18 @@ test('renews the session when its hour is over', async ({ page }) => {
   const renewed = await read();
   expect(renewed.session.refresh_token).not.toBe(session.refresh_token);
 });
+
+test('keeps a language chosen before the page is ready', async ({ page }) => {
+  let open = () => {};
+  const ready = new Promise<void>((resolve) => (open = resolve));
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await ready;
+    await route.continue();
+  });
+  await page.goto('/login', { waitUntil: 'commit' });
+  await page.getByRole('combobox', { name: 'Idioma' }).selectOption('en');
+  open();
+  await expect(
+    page.getByRole('button', { name: 'Continue with Google' }),
+  ).toBeVisible();
+});

@@ -5,6 +5,7 @@ import { Avatar } from '@/components/avatar/avatar';
 import { SectionIcon } from '@/components/section-icon/section-icon';
 import { useDueDate } from '@/projects/use-due-date';
 import { useMoney } from '@/projects/use-money';
+import { PieceLink } from './piece-link';
 import styles from './piece-card.module.css';
 
 export function PieceCard({
@@ -47,7 +48,7 @@ export function PieceCard({
         {menu}
       </div>
       <h3 id={`title-${id}`} className={styles.title}>
-        {title}
+        <PieceLink piece={piece} className={styles.link} />
       </h3>
       {summary && <p className={styles.summary}>{summary}</p>}
       {(dueOn || cost) && (
