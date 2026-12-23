@@ -308,7 +308,8 @@
       "approved": "approved “{name}”",
       "changes_requested": "requested changes to “{name}”"
     },
-    "old": "It no longer counts: there were changes later."
+    "old": "It no longer counts: there were changes later.",
+    "versions": "Versions"
   },
   "comments": {
     "title": "Comments",
@@ -340,7 +341,11 @@
     "deleting": "Deleting…",
     "deleteTitle": "Delete your comment?",
     "deleteText": "This cannot be undone. The replies stay.",
-    "failed": "We could not save the change. Try again."
+    "failed": "We could not save the change. Try again.",
+    "commentFragment": "Comment on this part",
+    "wholePiece": "Comment on the whole piece",
+    "fragmentGone": "This part is no longer in the text.",
+    "textChanged": "The text changed, and that part is not the same. Select it again."
   },
   "editor": {
     "edit": "Edit text",
@@ -390,5 +395,30 @@
     "blocked": "This text can no longer be saved: someone else changed it, or the piece was closed. Copy what you need before you close it.",
     "finish": "Finish",
     "close": "Close"
+  },
+  "versions": {
+    "pageTitle": "Versions of {title}",
+    "title": "Version history",
+    "back": "Back to the piece",
+    "list": "Versions",
+    "none": "There are no versions yet. One is saved each time someone finishes writing.",
+    "unfinished": "The text changed after the last version. Another one will be saved when they finish writing.",
+    "version": "Version {number}",
+    "current": "Version {number}, current",
+    "versionOf": "Version {number}, from {date}",
+    "by": "{name}, {date}",
+    "restoredFrom": "Restored from version {number}",
+    "first": "It is the first one",
+    "compared": "Compared with version {number}",
+    "sameText": "Same words as version {number}: only the format changed",
+    "added": "Added",
+    "removed": "Removed",
+    "restore": "Restore this version",
+    "restoreTitle": "Restore version {number}?",
+    "restoreText": "Its text becomes version {next}. The others are kept.",
+    "restoreApproved": "Its text becomes version {next}, and the others are kept. The piece loses its approval and goes back to Draft.",
+    "restoring": "Restoring…",
+    "cancel": "Cancel",
+    "failed": "We could not restore it. Someone may be writing: try again in a moment."
   }
 }

@@ -2,6 +2,8 @@ import 'server-only';
 import {
   assetSchema,
   documentSchema,
+  documentVersionDetailSchema,
+  documentVersionSchema,
   errorSchema,
   fileUrlSchema,
   homeSchema,
@@ -105,6 +107,12 @@ export const getPiece = cache((id: string) =>
 /** Only a text or a brief has one. */
 export const getDocument = (pieceId: string) =>
   api(`/pieces/${pieceId}/document`, documentSchema);
+
+export const getVersions = (pieceId: string) =>
+  api(`/pieces/${pieceId}/document/versions`, documentVersionSchema.array());
+
+export const getVersion = (id: string) =>
+  api(`/document-versions/${id}`, documentVersionDetailSchema);
 
 export const getAssets = (pieceId: string) =>
   api(`/pieces/${pieceId}/assets`, assetSchema.array());
