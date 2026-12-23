@@ -8,6 +8,7 @@ Object.assign(process.env, {
   // Valid but useless: the database is in memory.
   DATABASE_URL: 'postgresql://trazzo_api@localhost:1/none',
   SHARE_LINK_SECRET: 'only-for-tests-only-for-tests-only',
+  WEB_URL: 'http://localhost:3100',
   // The web is in front, and says who asks.
   PROXY_HOPS: '1',
 });

@@ -7,6 +7,9 @@ import {
   activityPageSchema,
   notificationsPageSchema,
   type ListActivity,
+  creditEntriesPageSchema,
+  usageSchema,
+  workspacePlanSchema,
   documentSchema,
   documentVersionDetailSchema,
   documentVersionSchema,
@@ -179,6 +182,22 @@ export const getMembersAndInvitations = (workspaceId: string) =>
 
 export const getMembers = async (workspaceId: string) =>
   (await getMembersAndInvitations(workspaceId)).members;
+
+/** For whoever can edit. */
+export const getUsage = (workspaceId: string) =>
+  api(`/workspaces/${workspaceId}/usage`, usageSchema);
+
+/** Only for owners, and what follows too. */
+export const getPlan = (workspaceId: string) =>
+  api(`/workspaces/${workspaceId}/plan`, workspacePlanSchema);
+
+export const getCreditEntries = (workspaceId: string, cursor?: string) =>
+  api(
+    `/workspaces/${workspaceId}/usage/entries?${new URLSearchParams(
+      cursor ? { cursor } : {},
+    )}`,
+    creditEntriesPageSchema,
+  );
 
 /** For a while only. Null when the files are not available. */
 export async function getFileUrl(id: string) {

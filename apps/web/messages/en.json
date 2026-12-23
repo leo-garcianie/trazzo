@@ -583,7 +583,8 @@
     "title": "Settings",
     "profile": "Profile",
     "workspace": "Workspace",
-    "members": "Members"
+    "members": "Members",
+    "plan": "Plan and usage"
   },
   "profile": {
     "name": "Name",
@@ -682,5 +683,72 @@
     "expired": "The invitation to {workspaceName} expired. Ask {invitedBy} for another one.",
     "revoked": "The invitation to {workspaceName} was revoked. Ask {invitedBy} for another one.",
     "used": "The invitation to {workspaceName} was already used. Ask {invitedBy} for another one."
+  },
+  "plan": {
+    "names": {
+      "free": "Free",
+      "team": "Team"
+    },
+    "current": "{plan} plan",
+    "price": "{count, plural, one {$99 a month for # person.} other {$99 a month per person, for # people.}}",
+    "renewsOn": "The next payment is on {date}.",
+    "endsOn": "It goes back to Free on {date}.",
+    "pastDue": "The last payment did not go through. Check the card in Stripe: we will try again.",
+    "notForViewers": "Only owners and editors see the plan and its usage.",
+    "demo": "Nothing is paid in the demo.",
+    "compare": {
+      "cost": {
+        "name": "Price",
+        "free": "$0",
+        "team": "$99 a month per person"
+      },
+      "people": {
+        "name": "People",
+        "free": "1",
+        "team": "Up to 10"
+      },
+      "projects": {
+        "name": "Active projects",
+        "free": "3",
+        "team": "No limit"
+      },
+      "credits": {
+        "name": "AI credits a month",
+        "free": "100",
+        "team": "2,500"
+      }
+    },
+    "upgrade": "Change to Team",
+    "downgrade": "Go back to Free",
+    "resume": "Stay in Team",
+    "receipts": "Card and receipts in Stripe",
+    "testCard": "Payments are a test: nothing is charged. In Stripe, use the card 4242 4242 4242 4242 with any future date and any code.",
+    "unavailable": "Payments are not available now.",
+    "failed": "We could not do it. Try again.",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "downgradeTitle": "Go back to Free?",
+    "downgradeText": "Team stays until the end of the paid month. After that nothing is deleted, but editors will only be able to read and pending invitations will be revoked.",
+    "waiting": "We got your payment. Turning on Team…",
+    "stillWaiting": "It is taking longer than usual. Come back to this page in a few minutes.",
+    "usage": "Usage",
+    "credits": "Trazzo AI credits",
+    "creditsLeft": "{left} of {granted} left",
+    "creditsText": "They renew on {date}. If they run out, everything else keeps working.",
+    "people": "People and invitations",
+    "projects": "Active projects",
+    "storage": "Files",
+    "of": "{used} of {limit}",
+    "noLimit": "{used}, no limit",
+    "megas": "{used} of {limit} MB",
+    "entries": {
+      "title": "Credits of the month",
+      "grant": "Credits of the plan",
+      "refund": "{name}, given back",
+      "chat": "Chat",
+      "text": "Texts",
+      "image": "Images",
+      "older": "See older ones"
+    }
   }
 }
