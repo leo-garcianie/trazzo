@@ -11,7 +11,7 @@ import { LastChange } from './last-change';
 import { filterPieces } from './order';
 import { Timeline } from './timeline';
 import { useChanges } from './use-changes';
-import { useLivePieces } from './use-live-pieces';
+import { useLiveProject } from './use-live-project';
 import styles from './project-pieces.module.css';
 
 const VIEWS = ['board', 'list', 'timeline'] as const;
@@ -37,11 +37,12 @@ export function ProjectPieces({
   const t = useTranslations('board');
   const { pieces, move, setDates, outcome } = useChanges(saved);
   // Their own changes also come back, and are already on the screen.
-  useLivePieces(
-    projectId,
-    (id, revision) =>
-      !pieces.some((piece) => piece.id === id && piece.revision >= revision),
-  );
+  useLiveProject(projectId, {
+    'piece.changed': ({ id, revision }) =>
+      !pieces.some(
+        (piece) => piece.id === id && piece.revision >= Number(revision),
+      ),
+  });
   const [address, setAddress] = useAddress();
   const view = VIEWS.find((view) => view === address.view) ?? 'board';
   const found = filterPieces(pieces, address);

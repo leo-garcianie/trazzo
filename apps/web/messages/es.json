@@ -263,5 +263,80 @@
     "undoing": "Deshaciendo…",
     "failed": "No pudimos guardar el cambio. Revisa los datos e inténtalo otra vez.",
     "conflict": "Alguien más cambió esta pieza mientras la editabas. Cierra esta ventana para ver cómo quedó y vuelve a intentarlo."
+  },
+  "document": {
+    "done": "Hecha",
+    "toDo": "Pendiente"
+  },
+  "review": {
+    "text": "Texto",
+    "files": "Archivos",
+    "noText": "Todavía no tiene texto.",
+    "noFiles": "Todavía no tiene archivos.",
+    "open": "Abrir «{name}» en otra pestaña",
+    "version": "Versión {number}",
+    "status": {
+      "pending": "Por revisar",
+      "approved": "Aprobada",
+      "changes_requested": "Con cambios pedidos"
+    },
+    "approve": "Aprobar",
+    "approveNamed": "Aprobar «{name}»",
+    "request": "Pedir cambios",
+    "requestNamed": "Pedir cambios en «{name}»",
+    "what": "¿Qué hay que cambiar?",
+    "cancel": "Cancelar",
+    "send": "Pedir cambios",
+    "sending": "Enviando…",
+    "clientCloses": "En este proyecto, la aprobación final es del cliente. La tuya queda registrada.",
+    "done": {
+      "approved": "La aprobaste.",
+      "changes_requested": "Pediste cambios. Tu comentario está en la conversación.",
+      "noted": "Tu aprobación quedó registrada. Falta la del cliente."
+    },
+    "errors": {
+      "outdated": "Hay una versión más nueva. Revísala antes de decidir.",
+      "not_in_review": "Esta pieza ya no está en revisión.",
+      "failed": "No pudimos guardar tu decisión. Inténtalo otra vez."
+    },
+    "decisions": "Decisiones",
+    "decided": {
+      "approved": "aprobó",
+      "changes_requested": "pidió cambios"
+    },
+    "about": "en «{name}»",
+    "old": "Ya no cuenta: hubo cambios después."
+  },
+  "comments": {
+    "title": "Comentarios",
+    "none": "Todavía no hay comentarios.",
+    "new": "Nuevo comentario",
+    "share": "También lo ve el cliente",
+    "comment": "Comentar",
+    "reply": "Responder",
+    "yourReply": "Tu respuesta",
+    "sharedReply": "Tu respuesta, que también ve el cliente",
+    "shared": "Lo ve el cliente",
+    "client": "Cliente",
+    "edited": "editado",
+    "deleted": "Comentario eliminado",
+    "about": "Sobre «{name}»",
+    "resolve": "Resolver",
+    "reopen": "Reabrir",
+    "resolved": "Resueltos ({count})",
+    "saidResolved": "Conversación resuelta.",
+    "saidReopened": "Conversación reabierta.",
+    "saidDeleted": "Comentario eliminado.",
+    "options": "Opciones de tu comentario",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "yourComment": "Tu comentario",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "deleting": "Eliminando…",
+    "deleteTitle": "¿Eliminar tu comentario?",
+    "deleteText": "No se puede deshacer. Las respuestas se quedan.",
+    "failed": "No pudimos guardar el cambio. Inténtalo otra vez."
   }
 }

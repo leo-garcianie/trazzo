@@ -1,5 +1,7 @@
 import 'server-only';
 import {
+  assetSchema,
+  documentSchema,
   errorSchema,
   fileUrlSchema,
   homeSchema,
@@ -7,6 +9,8 @@ import {
   meSchema,
   pieceSchema,
   projectSchema,
+  reviewSchema,
+  threadSchema,
   type ProjectState,
 } from '@trazzo/contracts';
 import { headers } from 'next/headers';
@@ -97,6 +101,19 @@ export const getPieces = (projectId: string) =>
 export const getPiece = cache((id: string) =>
   api(`/pieces/${id}`, pieceSchema),
 );
+
+/** Only a text or a brief has one. */
+export const getDocument = (pieceId: string) =>
+  api(`/pieces/${pieceId}/document`, documentSchema);
+
+export const getAssets = (pieceId: string) =>
+  api(`/pieces/${pieceId}/assets`, assetSchema.array());
+
+export const getReviews = (pieceId: string) =>
+  api(`/pieces/${pieceId}/reviews`, reviewSchema.array());
+
+export const getThreads = (pieceId: string) =>
+  api(`/pieces/${pieceId}/threads`, threadSchema.array());
 
 export const getMembers = async (workspaceId: string) =>
   (await api(`/workspaces/${workspaceId}/members`, membersSchema)).members;

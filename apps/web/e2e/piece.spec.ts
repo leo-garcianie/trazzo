@@ -71,9 +71,9 @@ test('changes the status of a piece from its page', async ({ page }) => {
   // From what waits for a review.
   await page.getByRole('link', { name: 'Set principal de creativos' }).click();
   await page.getByRole('button', { name: 'Pasar a Borrador' }).click();
-  await expect(page.getByRole('status')).toHaveText(
-    '«Set principal de creativos» pasó a Borrador.',
-  );
+  await expect(
+    page.getByText('«Set principal de creativos» pasó a Borrador.'),
+  ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Pasar a En revisión' }),
   ).toBeVisible();

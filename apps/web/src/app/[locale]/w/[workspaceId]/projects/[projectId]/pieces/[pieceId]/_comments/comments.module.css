@@ -1,0 +1,144 @@
+.comments {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+}
+
+.heading {
+  font-size: var(--text-heading);
+}
+
+.none {
+  color: var(--ink-muted);
+}
+
+.thread {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.comment {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+}
+
+.said {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.facts strong {
+  color: var(--ink);
+  font-size: var(--text-base);
+  font-weight: var(--medium);
+}
+
+.tag {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-small);
+  background: var(--clay-pale);
+  color: var(--clay-dark);
+}
+
+.body {
+  color: var(--ink-soft);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.quote {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--line);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+.links {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.link {
+  min-height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--green);
+  font-weight: var(--medium);
+  cursor: pointer;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field {
+  display: grid;
+  gap: 0.4375rem;
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+}
+
+.input {
+  width: 100%;
+  padding: var(--space-2) 0.625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 400;
+  resize: vertical;
+}
+
+.share {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.5rem;
+  color: var(--ink-soft);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.error {
+  color: var(--clay-dark);
+}
+
+.resolved summary {
+  min-height: 1.5rem;
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+  cursor: pointer;
+}
+
+.resolved[open] {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.resolved .thread {
+  margin-top: var(--space-4);
+}
