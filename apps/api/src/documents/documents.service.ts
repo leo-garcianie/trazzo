@@ -76,9 +76,10 @@ export class DocumentsService {
 
   /** Takes the turn to write, if nobody else has it. */
   lock(session: Session, pieceId: string): Promise<Document> {
-    return this.edit(session, pieceId, async (tx) => {
+    return this.edit(session, pieceId, async (tx, _context, { isMine }) => {
       // Whoever wrote before may have left without giving the turn back.
-      await saveVersion(tx, pieceId);
+      // Whoever only keeps the turn is still in the middle of a version.
+      if (!isMine) await saveVersion(tx, pieceId);
       await tx
         .updateTable('app.documents')
         .set({ editing_by: session.profileId, editing_until: TURN })
@@ -199,7 +200,7 @@ export class DocumentsService {
     run: (
       tx: Tx,
       context: Editable,
-      current: { revision: number },
+      current: { revision: number; isMine: boolean },
     ) => Promise<void>,
   ): Promise<Document> {
     const { profileId } = session;
@@ -216,7 +217,8 @@ export class DocumentsService {
         .forUpdate()
         .executeTakeFirst();
       if (!current) throw notFound('Document');
-      if (current.taken && current.editing_by !== profileId) {
+      const isMine = current.taken && current.editing_by === profileId;
+      if (current.taken && !isMine) {
         const { editing } = await readDocument(tx, pieceId);
         throw conflict('document.locked', 'Someone else is writing', {
           editing,
@@ -225,7 +227,7 @@ export class DocumentsService {
       if (context.piece.status === 'delivered') {
         throw conflict('piece.delivered', 'Reopen the piece to change it');
       }
-      await run(tx, context, current);
+      await run(tx, context, { revision: current.revision, isMine });
       return readDocument(tx, pieceId);
     });
   }

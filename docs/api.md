@@ -130,6 +130,7 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 
 - El contenido usa el formato del editor (Tiptap), solo con los bloques que Trazzo sabe mostrar. Cabe hasta 1 MB.
 - Guardar toma el turno si está libre y lo renueva por 60 segundos.
+- Volver a tomar el turno propio solo lo renueva. Quien se queda pensando lo pide cada 30 segundos.
 - El historial guarda una versión al soltar el turno, al tomarlo si alguien lo dejó a medias, al mandar a revisión y al aprobar. Si el texto no cambió, no agrega otra.
 
 | Código | Estado | Cuándo |

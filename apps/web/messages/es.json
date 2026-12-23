@@ -341,5 +341,54 @@
     "deleteTitle": "¿Eliminar tu comentario?",
     "deleteText": "No se puede deshacer. Las respuestas se quedan.",
     "failed": "No pudimos guardar el cambio. Inténtalo otra vez."
+  },
+  "editor": {
+    "edit": "Editar texto",
+    "opening": "Abriendo…",
+    "cancel": "Cancelar",
+    "writer": "{name} está escribiendo ahora. Podrás editar cuando termine.",
+    "locked": "Alguien más está escribiendo. Inténtalo en un momento.",
+    "failed": "No pudimos abrir el texto. Inténtalo otra vez.",
+    "approvedTitle": "¿Editar un texto aprobado?",
+    "approvedText": "Al cambiarlo pierde su aprobación y la pieza vuelve a Borrador.",
+    "text": "Texto de la pieza",
+    "format": "Formato",
+    "block": "Tipo de texto",
+    "blocks": {
+      "paragraph": "Texto",
+      "title": "Título",
+      "subtitle": "Subtítulo"
+    },
+    "tools": {
+      "bold": "Negrita",
+      "italic": "Cursiva",
+      "bulletList": "Lista",
+      "orderedList": "Lista numerada",
+      "taskList": "Lista de tareas",
+      "blockquote": "Cita",
+      "link": "Enlace",
+      "table": "Insertar tabla"
+    },
+    "tableOptions": "Opciones de la tabla",
+    "table": {
+      "addRow": "Agregar fila",
+      "addColumn": "Agregar columna",
+      "deleteRow": "Quitar fila",
+      "deleteColumn": "Quitar columna",
+      "deleteTable": "Quitar tabla"
+    },
+    "taskDone": "Hecha: {text}",
+    "taskToDo": "Pendiente: {text}",
+    "address": "Dirección",
+    "wrongAddress": "Escribe una dirección web o un correo.",
+    "saveLink": "Guardar enlace",
+    "unlink": "Quitar enlace",
+    "saved": "Guardado: {date}",
+    "saving": "Guardando…",
+    "notSaved": "Sin guardar",
+    "retrying": "No hay conexión con Trazzo. Seguimos intentando guardar: no cierres esta página.",
+    "blocked": "Este texto ya no se puede guardar: alguien más lo cambió o la pieza se cerró. Copia lo que te falte antes de cerrar.",
+    "finish": "Terminar",
+    "close": "Cerrar"
   }
 }
