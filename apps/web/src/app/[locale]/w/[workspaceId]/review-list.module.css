@@ -6,7 +6,9 @@
   list-style: none;
 }
 
+/* All of it opens the piece, but only its title reads as a link. */
 .item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.6875rem;
@@ -30,6 +32,16 @@
 .text {
   flex: 1;
   min-width: 0;
+}
+
+.item:hover {
+  background: var(--paper);
+}
+
+.title::after {
+  position: absolute;
+  inset: 0;
+  content: '';
 }
 
 .title {

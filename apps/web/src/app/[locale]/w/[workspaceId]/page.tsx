@@ -75,7 +75,11 @@ export default async function HomePage({
             {t('home.waiting')}
           </h2>
           {toReview.length > 0 ? (
-            <ReviewList items={toReview} today={today} />
+            <ReviewList
+              workspaceId={workspaceId}
+              items={toReview}
+              today={today}
+            />
           ) : (
             <p className={styles.empty}>{t('home.nothing')}</p>
           )}
