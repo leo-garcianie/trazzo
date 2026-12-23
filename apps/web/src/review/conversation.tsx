@@ -7,11 +7,13 @@ import { send } from '@/browser/api';
 import { CommentForm } from './comment-form';
 import { CommentItem } from './comment-item';
 import type { Said } from './comments';
+import { readMentions, type Person } from './mentions';
 import { useReviewApi } from './review-api';
 import styles from './comments.module.css';
 
 export function Conversation({
   thread,
+  people,
   about,
   number,
   me,
@@ -21,6 +23,7 @@ export function Conversation({
   onMoved,
 }: {
   thread: Thread;
+  people: Person[];
   /** The file it talks about. */
   about?: { name: string; href: string };
   /** The one of its point in the image. */
@@ -48,8 +51,12 @@ export function Conversation({
     replyButton.current?.focus();
   }
 
+  const others = people.filter(({ profileId }) => profileId !== me);
   async function reply(body: string) {
-    const error = await api.reply(id, body);
+    const error = await api.reply(id, {
+      body,
+      mentions: readMentions(body, others),
+    });
     if (error) return error;
     router.refresh();
     stopReplying();
@@ -107,6 +114,7 @@ export function Conversation({
         <CommentItem
           key={comment.id}
           comment={comment}
+          people={people}
           timezone={timezone}
           canChange={canComment && comment.author.id === me}
           onDeleted={() => onMoved('saidDeleted')}
@@ -144,6 +152,7 @@ export function Conversation({
         <CommentForm
           label={t(shared ? 'sharedReply' : 'yourReply')}
           submit={t('reply')}
+          people={others}
           autoFocus
           onSend={reply}
           onCancel={stopReplying}

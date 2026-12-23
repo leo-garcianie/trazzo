@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { checkPage } from './check-page';
+import { newAddress } from './people';
 
 test.describe('in Spanish', () => {
   test.use({ locale: 'es-MX' });
@@ -23,6 +24,18 @@ test.describe('in Spanish', () => {
     await expect(page).toHaveURL('/login');
     await page.goto('/');
     await expect(title).toBeVisible();
+  });
+
+  test('opens the demo from its own page', async ({ page }) => {
+    await page.setExtraHTTPHeaders(newAddress());
+    await page.goto('/demo');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Prueba Trazzo',
+    );
+    await expect(page.getByRole('button', { name: /Google/ })).toHaveCount(0);
+    await checkPage(page);
+    await page.getByRole('button', { name: 'Abrir la demo' }).click();
+    await expect(page).toHaveURL(/\/w\/[\w-]+$/);
   });
 });
 

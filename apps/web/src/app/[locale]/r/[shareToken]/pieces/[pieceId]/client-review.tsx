@@ -52,7 +52,7 @@ export function ClientReview({
       isClient: true,
       comment: (pieceId, { body, anchor }) =>
         act(`/shared/pieces/${pieceId}/threads`, { body, anchor }),
-      reply: (threadId, body) =>
+      reply: (threadId, { body }) =>
         act(`/shared/threads/${threadId}/comments`, { body }),
       review: async (pieceId, review) => {
         const path = `/shared/pieces/${pieceId}/reviews`;

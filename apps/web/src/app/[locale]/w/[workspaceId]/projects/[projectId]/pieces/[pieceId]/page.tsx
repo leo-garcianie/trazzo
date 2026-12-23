@@ -120,6 +120,7 @@ export default async function PiecePage({ params }: Props) {
                   <TextContent
                     {...review}
                     document={document}
+                    place={{ workspaceId, projectId }}
                     status={piece.status}
                     canWrite={canWrite}
                     me={profile.id}
@@ -146,6 +147,7 @@ export default async function PiecePage({ params }: Props) {
               </div>
               <Comments
                 pieceId={pieceId}
+                people={members}
                 threads={threads}
                 files={files}
                 me={profile.id}

@@ -171,3 +171,48 @@ test('the team chooses the language, the last day and when it ends', async ({
   await checkPage(client);
   await client.context().close();
 });
+
+test('a client sees the images inside a text', async ({ page, browser }) => {
+  const { dialog, link } = await share(page);
+  await dialog.press('Escape');
+  await page.getByRole('button', { name: 'Lista', exact: true }).click();
+  await page.getByRole('link', { name: 'Textos de la landing' }).click();
+  await page.getByRole('button', { name: 'Editar texto' }).click();
+  await expect(
+    page.getByRole('textbox', { name: 'Texto de la pieza' }),
+  ).toBeFocused();
+  await page.getByRole('button', { name: 'Imagen', exact: true }).click();
+  const adding = page.getByRole('dialog', { name: 'Imagen' });
+  const insert = adding.getByRole('button', { name: 'Insertar imagen' });
+  await insert.click();
+  await expect(adding.getByRole('alert')).toContainText('Elige una imagen');
+  const chooser = page.waitForEvent('filechooser');
+  await adding.getByRole('button', { name: 'Elegir imagen' }).click();
+  await (await chooser).setFiles('public/examples/image-1.png');
+  await adding.getByLabel(/^Descripción/).fill('Taza de café');
+  await checkPage(page);
+  await insert.click();
+  await expect(adding).toBeHidden();
+  const seen = (one: Page) => one.getByRole('img', { name: 'Taza de café' });
+  const loads = (one: Page) =>
+    expect
+      .poll(() =>
+        seen(one).evaluate((image: HTMLImageElement) => image.naturalWidth),
+      )
+      .toBeGreaterThan(0);
+  await loads(page);
+  await page.getByRole('button', { name: 'Terminar' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Editar texto' }),
+  ).toBeVisible();
+  await loads(page);
+  await page.getByRole('button', { name: 'Pasar a En revisión' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Pasar a Borrador' }),
+  ).toBeVisible();
+
+  const client = await openAsClient(browser, link);
+  await client.getByRole('link', { name: 'Textos de la landing' }).click();
+  await loads(client);
+  await checkPage(client);
+});

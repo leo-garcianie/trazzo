@@ -7,17 +7,20 @@ import documentStyles from '@/components/document-view/document-view.module.css'
 import { useMoment } from '@/projects/use-moment';
 import styles from './editor.module.css';
 import { createExtensions } from './extensions';
+import type { Place } from './image-dialog';
 import { Toolbar } from './toolbar';
 import { useTurn } from './use-turn';
 
 export default function TextEditor({
   document,
+  place,
   timezone,
   onSaved,
   onClose,
 }: {
   /** As it was when they took the turn. */
   document: Document;
+  place: Place;
   timezone: string;
   onSaved: () => void;
   onClose: () => void;
@@ -49,7 +52,7 @@ export default function TextEditor({
   return (
     <div className={styles.editor}>
       <div className={styles.bar}>
-        <Toolbar editor={editor} pieceId={document.pieceId} />
+        <Toolbar editor={editor} pieceId={document.pieceId} place={place} />
         <div className={styles.state}>
           <span>
             {state === 'saved'
