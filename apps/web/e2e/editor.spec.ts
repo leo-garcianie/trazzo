@@ -167,6 +167,8 @@ test('warns before an approved text loses its approval', async ({ page }) => {
     .getByRole('main')
     .getByRole('link', { name: 'Guía de regalos' })
     .click();
+  // A phone shows one column of the board at a time.
+  await page.getByRole('button', { name: 'Lista', exact: true }).click();
   await page.getByRole('link', { name: 'Calendario del mes' }).click();
   await button(page, 'Editar texto').click();
   const dialog = page.getByRole('dialog', {
