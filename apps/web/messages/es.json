@@ -240,7 +240,9 @@
     "restore": "Recuperar proyecto",
     "restoring": "Recuperando…",
     "noRoom": "Tu plan no tiene lugar para más proyectos activos. Archiva uno para recuperar este.",
-    "failed": "No pudimos guardar el cambio. Inténtalo otra vez."
+    "failed": "No pudimos guardar el cambio. Inténtalo otra vez.",
+    "brandKit": "Kit de marca",
+    "noBrandKit": "Ninguno"
   },
   "closedProjects": {
     "title": "Archivados y eliminados",
@@ -584,7 +586,8 @@
     "profile": "Perfil",
     "workspace": "Espacio",
     "members": "Miembros",
-    "plan": "Plan y uso"
+    "plan": "Plan y uso",
+    "brand-kits": "Kits de marca"
   },
   "profile": {
     "name": "Nombre",
@@ -750,5 +753,40 @@
       "image": "Imágenes",
       "older": "Ver más antiguos"
     }
+  },
+  "brandKits": {
+    "intro": "El logo, los colores y la voz de cada marca. Trazzo IA los usa en los proyectos que tienen el kit.",
+    "empty": "Todavía no hay kits.",
+    "new": "Nuevo kit",
+    "options": "Opciones de {name}",
+    "edit": "Editar",
+    "editTitle": "Editar {name}",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar {name}?",
+    "deleteText": "Sus proyectos se quedan sin kit. No se puede deshacer.",
+    "deleting": "Eliminando…",
+    "name": "Nombre",
+    "example": "Café Monte",
+    "logo": "Logo",
+    "removeLogo": "Quitar logo",
+    "colors": "Colores",
+    "colorsHint": "El primero es el principal.",
+    "colorNumber": "Color {number}",
+    "colorName": "Nombre del color {number}",
+    "colorExample": "Verde hoja",
+    "addColor": "Agregar color",
+    "remove": "Quitar",
+    "removeColor": "Quitar el color {number}",
+    "voice": "Tono de voz",
+    "voiceExample": "Escríbelo como se lo dirías a alguien nuevo.",
+    "cancel": "Cancelar",
+    "save": "Guardar kit",
+    "saving": "Guardando…",
+    "failed": "No pudimos guardarlo. Inténtalo otra vez.",
+    "nameTaken": "Ya hay un kit con ese nombre.",
+    "badLogo": "No pudimos subir el logo. Prueba con otra imagen.",
+    "badColors": "Revisa el nombre del kit y de cada color.",
+    "chooseLogo": "Elegir imagen",
+    "changeLogo": "Cambiar"
   }
 }
