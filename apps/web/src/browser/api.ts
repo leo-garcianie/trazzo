@@ -1,24 +1,47 @@
 import { errorSchema } from '@trazzo/contracts';
+import type { z } from 'zod';
+
+type Method = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /**
  * Asks the API from the page. proxy.ts adds the session.
- * Answers null, or the code of what went wrong.
+ * Answers what it says, or the code of what went wrong.
  */
+export async function ask<T extends z.ZodType>(
+  method: Method,
+  path: string,
+  answer: T,
+  body?: object,
+): Promise<{ data: z.infer<T>; error: null } | { data: null; error: string }> {
+  try {
+    const response = await request(method, path, body);
+    const data: unknown = await response.json();
+    if (response.ok) return { data: answer.parse(data), error: null };
+    return { data: null, error: errorSchema.parse(data).code };
+  } catch {
+    return { data: null, error: 'unknown' };
+  }
+}
+
+/** When only how it went matters: null, or the code of what went wrong. */
 export async function send(
-  method: 'POST' | 'PATCH' | 'DELETE',
+  method: Method,
   path: string,
   body?: object,
 ): Promise<string | null> {
   try {
-    const response = await fetch(`/api/v1${path}`, {
-      method,
-      headers: body && { 'content-type': 'application/json' },
-      body: body && JSON.stringify(body),
-      signal: AbortSignal.timeout(15_000),
-    });
+    const response = await request(method, path, body);
     if (response.ok) return null;
     return errorSchema.parse(await response.json()).code;
   } catch {
     return 'unknown';
   }
 }
+
+const request = (method: Method, path: string, body?: object) =>
+  fetch(`/api/v1${path}`, {
+    method,
+    headers: body && { 'content-type': 'application/json' },
+    body: body && JSON.stringify(body),
+    signal: AbortSignal.timeout(15_000),
+  });

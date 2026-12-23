@@ -2,7 +2,7 @@
 
 import { PIECE_MOVES, type Member, type Piece } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
-import { useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '@/components/avatar/avatar';
 import { Button } from '@/components/button/button';
 import { Chip } from '@/components/chip/chip';
@@ -13,6 +13,7 @@ import { useMoney } from '@/projects/use-money';
 import { LastChange } from '../../_pieces/last-change';
 import { useChanges } from '../../_pieces/use-changes';
 import { useLiveProject } from '../../_pieces/use-live-project';
+import { WritingContext } from './_editor/writing';
 import { DeletedPiece } from './deleted-piece';
 import { ManagePiece } from './manage-piece';
 import styles from './page.module.css';
@@ -49,10 +50,14 @@ function Detail({
   const { pieces, move, outcome } = useChanges([saved]);
   const [piece] = pieces;
   const { id, kind, title, summary, status } = piece;
+  const writing = useRef(false);
+  const setWriting = useCallback((now: boolean) => {
+    writing.current = now;
+  }, []);
   useLiveProject(piece.projectId, {
     'piece.changed': (change) =>
       change.id === id && Number(change.revision) > piece.revision,
-    'document.changed': (change) => change.id === id,
+    'document.changed': (change) => change.id === id && !writing.current,
     'thread.changed': ({ pieceId }) => pieceId === id,
   });
   // Approving is below, next to what is approved.
@@ -106,7 +111,7 @@ function Detail({
       ) : (
         <p className={styles.none}>{t('piece.noSummary')}</p>
       )}
-      {children}
+      <WritingContext value={setWriting}>{children}</WritingContext>
     </article>
   );
 }

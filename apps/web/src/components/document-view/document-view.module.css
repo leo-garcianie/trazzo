@@ -9,12 +9,18 @@
   min-width: 0;
 }
 
+/* The editor has them one level up: it does not know where the text goes. */
+.document :is(h2, h3, h4) {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-md);
+}
+
+.document h2,
 .document h3 {
-  margin-top: var(--space-3);
   font-size: var(--text-heading);
 }
 
-.document h3:first-child {
+.document > :first-child {
   margin-top: 0;
 }
 
@@ -63,8 +69,15 @@
 
 .table th,
 .table td {
+  min-width: 6rem;
+  height: 2.375rem;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
+}
+
+/* An empty line is also seen. */
+.document p:empty::before {
+  content: '\200b';
 }
