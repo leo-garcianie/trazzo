@@ -8,6 +8,7 @@ import { goneOn } from '@/projects/days';
 import { dayIn, todayIn } from '@/projects/project-status';
 import { useDueDate } from '@/projects/use-due-date';
 import { getProjects, getWorkspace } from '@/server/api';
+import { Empty, ListPage } from '../_shell/list-page';
 import styles from './page.module.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,13 +29,9 @@ export default async function ClosedProjectsPage({
   const t = await getTranslations('closedProjects');
   const projects = [...archived, ...deleted];
   return (
-    <div className={styles.page}>
-      <header>
-        <h1 className={styles.title}>{t('title')}</h1>
-        <p className={styles.intro}>{t('intro')}</p>
-      </header>
+    <ListPage title={t('title')} intro={t('intro')}>
       {projects.length === 0 ? (
-        <p className={styles.empty}>{t('empty')}</p>
+        <Empty>{t('empty')}</Empty>
       ) : (
         <ul className={styles.list}>
           {projects.map((project) => (
@@ -46,7 +43,7 @@ export default async function ClosedProjectsPage({
           ))}
         </ul>
       )}
-    </div>
+    </ListPage>
   );
 }
 

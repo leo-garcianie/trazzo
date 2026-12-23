@@ -87,3 +87,8 @@ del {
   background: var(--clay-pale);
   color: var(--clay-dark);
 }
+
+mark {
+  background: var(--review-pale);
+  color: inherit;
+}

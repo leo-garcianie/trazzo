@@ -27,6 +27,18 @@ export async function Sidebar({ params }: Props) {
           <SectionIcon name="home" />
           {t('workspace.home')}
         </NavLink>
+        <NavLink href={`${home}/search`} className={styles.link}>
+          <Icon name="search" size={16} />
+          {t('search.title')}
+        </NavLink>
+        <NavLink href={`${home}/briefs`} className={styles.link}>
+          <SectionIcon name="brief" />
+          {t('briefs.title')}
+        </NavLink>
+        <NavLink href={`${home}/creatives`} className={styles.link}>
+          <SectionIcon name="creative" />
+          {t('creatives.title')}
+        </NavLink>
         <hr className={styles.line} />
         <div className={styles.heading}>
           <h2 id="sidebar-projects" className={styles.title}>

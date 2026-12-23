@@ -1,6 +1,9 @@
 import 'server-only';
 import {
   assetSchema,
+  briefSchema,
+  creativesPageSchema,
+  searchResultsSchema,
   documentSchema,
   documentVersionDetailSchema,
   documentVersionSchema,
@@ -122,6 +125,25 @@ export const getReviews = (pieceId: string) =>
 
 export const getThreads = (pieceId: string) =>
   api(`/pieces/${pieceId}/threads`, threadSchema.array());
+
+export const getBriefs = (workspaceId: string) =>
+  api(`/workspaces/${workspaceId}/briefs`, briefSchema.array());
+
+export const getCreatives = (
+  workspaceId: string,
+  { format, cursor }: { format?: string; cursor?: string },
+) => {
+  const query = new URLSearchParams({ limit: '24' });
+  if (format) query.set('format', format);
+  if (cursor) query.set('cursor', cursor);
+  return api(`/workspaces/${workspaceId}/assets?${query}`, creativesPageSchema);
+};
+
+export const search = (workspaceId: string, words: string) =>
+  api(
+    `/workspaces/${workspaceId}/search?${new URLSearchParams({ q: words })}`,
+    searchResultsSchema,
+  );
 
 export const getMembers = async (workspaceId: string) =>
   (await api(`/workspaces/${workspaceId}/members`, membersSchema)).members;

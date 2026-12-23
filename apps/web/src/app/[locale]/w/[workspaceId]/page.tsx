@@ -1,13 +1,17 @@
+import type { Home } from '@trazzo/contracts';
 import type { Metadata } from 'next';
+import { useTranslations } from 'next-intl';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 import { ButtonLink } from '@/components/button/button';
 import { FilePreview } from '@/components/file-preview/file-preview';
 import { Icon } from '@/components/icon/icon';
 import { ProjectCard } from '@/projects/project-card';
+import { PieceList } from '@/projects/piece-list';
+import { useDueDate } from '@/projects/use-due-date';
 import { todayIn } from '@/projects/project-status';
 import { getHome, getWorkspace } from '@/server/api';
-import { ReviewList } from './review-list';
+
 import styles from './page.module.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -75,7 +79,7 @@ export default async function HomePage({
             {t('home.waiting')}
           </h2>
           {toReview.length > 0 ? (
-            <ReviewList
+            <ToReview
               workspaceId={workspaceId}
               items={toReview}
               today={today}
@@ -102,5 +106,28 @@ export default async function HomePage({
         )}
       </div>
     </div>
+  );
+}
+
+function ToReview({
+  workspaceId,
+  items,
+  today,
+}: {
+  workspaceId: string;
+  items: Home['toReview'];
+  today: string;
+}) {
+  const t = useTranslations('project');
+  const dueDate = useDueDate(today);
+  return (
+    <PieceList
+      workspaceId={workspaceId}
+      items={items.map(({ piece, project }) => ({
+        piece,
+        project,
+        fact: piece.dueOn && t('due', { date: dueDate(piece.dueOn) }),
+      }))}
+    />
   );
 }

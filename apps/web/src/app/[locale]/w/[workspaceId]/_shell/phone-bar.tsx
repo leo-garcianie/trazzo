@@ -16,6 +16,10 @@ export async function PhoneBar({ params }: Props) {
         <SectionIcon name="home" size={20} />
         {t('home')}
       </NavLink>
+      <NavLink href={`${home}/search`} className={styles.link}>
+        <Icon name="search" size={20} />
+        {t('search')}
+      </NavLink>
       <NavLink href={`${home}/more`} className={styles.link}>
         <Icon name="list" size={20} />
         {t('more')}
