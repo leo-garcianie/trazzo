@@ -7,7 +7,7 @@ import { send } from '@/browser/api';
 import { Button } from '@/components/button/button';
 import styles from './manage.module.css';
 
-/** Above a project that is archived or deleted, which can only be read. */
+/** For a project that is archived or deleted, and what to do about it. */
 export function ClosedNotice({
   projectId,
   text,

@@ -239,7 +239,7 @@
   },
   "closedProjects": {
     "title": "Archivados y eliminados",
-    "intro": "Abre uno para verlo o recuperarlo.",
+    "intro": "Abre uno para recuperarlo.",
     "empty": "No hay proyectos archivados ni eliminados.",
     "archived": "Este proyecto está archivado. Recupéralo para hacer cambios.",
     "deleted": "Este proyecto está eliminado. Se borra para siempre el {date}.",

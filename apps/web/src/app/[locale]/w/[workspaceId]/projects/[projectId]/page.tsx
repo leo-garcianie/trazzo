@@ -24,13 +24,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { workspaceId, projectId } = await params;
-  const [{ profile, workspace }, project, pieces, members] = await Promise.all([
+  const [{ profile, workspace }, project, members] = await Promise.all([
     getWorkspace(workspaceId),
     getProject(projectId),
-    getPieces(projectId),
     getMembers(workspaceId),
   ]);
   if (project.workspaceId !== workspaceId) notFound();
+  // The pieces of a deleted project cannot be seen until it is recovered.
+  const pieces =
+    project.state === 'deleted' ? null : await getPieces(projectId);
   const today = todayIn(profile.timezone);
   const isOwner = workspace.role === 'owner';
   const isEditor = workspace.role !== 'viewer';
@@ -64,24 +66,28 @@ export default async function ProjectPage({ params }: Props) {
           />
         )}
       </NextIntlClientProvider>
-      <Summary
-        project={project}
-        pieces={pieces}
-        members={members}
-        today={today}
-      />
-      <NextIntlClientProvider
-        messages={{ board, timeline, piece, addPiece, project: texts }}
-      >
-        <ProjectPieces
-          projectId={projectId}
-          pieces={pieces}
-          members={members}
-          today={today}
-          dueOn={project.dueOn}
-          canEdit={canEdit}
-        />
-      </NextIntlClientProvider>
+      {pieces && (
+        <>
+          <Summary
+            project={project}
+            pieces={pieces}
+            members={members}
+            today={today}
+          />
+          <NextIntlClientProvider
+            messages={{ board, timeline, piece, addPiece, project: texts }}
+          >
+            <ProjectPieces
+              projectId={projectId}
+              pieces={pieces}
+              members={members}
+              today={today}
+              dueOn={project.dueOn}
+              canEdit={canEdit}
+            />
+          </NextIntlClientProvider>
+        </>
+      )}
     </div>
   );
 }
