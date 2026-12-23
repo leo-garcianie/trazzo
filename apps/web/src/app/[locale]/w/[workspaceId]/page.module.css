@@ -37,6 +37,18 @@
   font-size: var(--text-heading);
 }
 
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+
+.closed {
+  margin-bottom: 0.6875rem;
+  color: var(--ink-soft);
+}
+
 .empty {
   padding: var(--space-6) var(--space-4);
   border-radius: var(--radius);

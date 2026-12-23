@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { checkPage } from './check-page';
-import { enterWithGoogle } from './people';
+import { enterWithGoogle, openDemo } from './people';
 
 test.use({ locale: 'es-MX' });
 
@@ -49,4 +49,97 @@ test('says so when the plan has no room for more', async ({ page }) => {
     'Cuatro',
   );
   await checkPage(page);
+});
+
+const NAME = 'Lanzamiento de primavera';
+const choose = async (page: Page, option: string) => {
+  await page.getByRole('button', { name: 'Opciones del proyecto' }).click();
+  await page.getByRole('button', { name: option }).click();
+};
+const openProject = (page: Page) =>
+  page.getByRole('main').getByRole('link', { name: NAME }).click();
+
+test('edits a project', async ({ page }) => {
+  await openDemo(page);
+  await openProject(page);
+  await choose(page, 'Editar proyecto');
+  const dialog = page.getByRole('dialog', { name: 'Editar proyecto' });
+  await expect(dialog.getByRole('radio', { name: 'Taza' })).toBeChecked();
+  await expect(dialog.getByLabel('Presupuesto')).toHaveValue('24000');
+  await checkPage(page);
+  await dialog.getByLabel('Nombre').fill('Otoño');
+  await dialog.getByLabel('Fecha de entrega').fill('2030-09-01');
+  await dialog.getByLabel('Presupuesto').fill('30000.50');
+  await dialog.getByLabel('Responsable').selectOption('Julia Sáenz');
+  await dialog.getByRole('radio', { name: 'Regalo' }).check();
+  await dialog.getByRole('button', { name: 'Guardar cambios' }).click();
+
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Otoño');
+  const summary = page.getByRole('region', { name: 'Resumen' });
+  await expect(summary).toContainText('1 sept 2030');
+  await expect(summary).toContainText('$30,000.50');
+  await expect(summary).toContainText('Dirige Julia Sáenz');
+  await expect(
+    page.getByRole('button', { name: 'Opciones del proyecto' }),
+  ).toBeFocused();
+});
+
+test('archives a project, and recovers it', async ({ page }) => {
+  await openDemo(page);
+  await openProject(page);
+  await choose(page, 'Archivar proyecto');
+  await expect(page.getByText(/^Este proyecto está archivado/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Añadir pieza' })).toHaveCount(
+    0,
+  );
+  await checkPage(page);
+  await page.getByRole('button', { name: 'Recuperar proyecto' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Añadir pieza' }),
+  ).toBeVisible();
+});
+
+test('deletes a project after asking, and recovers it', async ({ page }) => {
+  await openDemo(page);
+  await openProject(page);
+  const dialog = page.getByRole('dialog', { name: `¿Eliminar «${NAME}»?` });
+  await choose(page, 'Eliminar proyecto');
+  await checkPage(page);
+  await dialog.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(dialog).toBeHidden();
+  await choose(page, 'Eliminar proyecto');
+  await dialog.getByRole('button', { name: 'Eliminar proyecto' }).click();
+
+  await expect(page).toHaveURL(/\/projects$/);
+  const row = page.getByRole('main').getByRole('link', { name: NAME });
+  await expect(row).toContainText('Se borra para siempre el');
+  await checkPage(page);
+  await page.getByRole('link', { name: 'Inicio' }).first().click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Hola/);
+  await expect(page.getByRole('article').filter({ hasText: NAME })).toHaveCount(
+    0,
+  );
+  await page.getByRole('link', { name: 'Archivados y eliminados' }).click();
+  await row.click();
+  await expect(page.getByText(/^Este proyecto está eliminado/)).toBeVisible();
+  await checkPage(page);
+  await page.getByRole('button', { name: 'Recuperar proyecto' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Añadir pieza' }),
+  ).toBeVisible();
+});
+
+test('going back with a window open does not block the page', async ({
+  page,
+}) => {
+  await openDemo(page);
+  await openProject(page);
+  await choose(page, 'Editar proyecto');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.goBack();
+  await openProject(page);
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await page.getByRole('button', { name: 'Añadir pieza' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
 });

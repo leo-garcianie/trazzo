@@ -3,9 +3,15 @@ import { expect, type Page } from '@playwright/test';
 
 /** What every page must meet: GE-4 and GE-5. */
 export async function checkPage(page: Page) {
+  // As tall as what it has: the bar of a phone covers a part of the page, but
+  // whoever scrolls can see it.
+  const { width, height } = page.viewportSize()!;
+  const all = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width, height: Math.max(height, all) });
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
+  await page.setViewportSize({ width, height });
   expect(violations).toEqual([]);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,

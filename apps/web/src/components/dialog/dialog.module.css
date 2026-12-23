@@ -23,7 +23,12 @@
   padding: var(--space-5);
 }
 
-.fields label {
+.text {
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  color: var(--ink-soft);
+}
+
+.fields > label {
   display: grid;
   gap: 0.4375rem;
   align-content: start;
