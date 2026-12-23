@@ -451,41 +451,41 @@ erDiagram
 
 Una restricción simple no alcanza para estas. Se cumplen en la API, dentro de una transacción, y las marcadas con ● también con un disparador en la base de datos.
 
-| Regla                                                                                                      |     |
-| ---------------------------------------------------------------------------------------------------------- | --- |
-| Un espacio conserva al menos un propietario                                                                | ●   |
-| `activity_events` y `credit_entries` no se editan. Solo se borran junto con su espacio o proyecto          | ●   |
-| Un `document` solo cuelga de piezas de texto o brief; un `asset`, de creativos o archivos                  | ●   |
-| Un comentario del cliente solo va en un hilo compartido de su proyecto                                     | ●   |
-| El importe usa la moneda del espacio                                                                       | ●   |
-| Eliminar un proyecto y deshacerlo es solo del propietario                                                  | ●   |
-| Un responsable nuevo es del espacio                                                                        | ●   |
-| Los cambios de estado siguen el diagrama de [Estados](states.md)                                           |     |
-| El uso de créditos no supera el saldo. Se bloquea la fila de `subscriptions` del espacio mientras se cobra |     |
-| El almacenamiento no supera 200 MB por espacio                                                             |     |
-| Límites del plan: personas, proyectos activos y créditos                                                   |     |
+| Regla | |
+|---|---|
+| Un espacio conserva al menos un propietario | ● |
+| `activity_events` y `credit_entries` no se editan. Solo se borran junto con su espacio o proyecto | ● |
+| Un `document` solo cuelga de piezas de texto o brief; un `asset`, de creativos o archivos | ● |
+| Un comentario del cliente solo va en un hilo compartido de su proyecto | ● |
+| El importe usa la moneda del espacio | ● |
+| Eliminar un proyecto y deshacerlo es solo del propietario | ● |
+| Un responsable nuevo es del espacio | ● |
+| Los cambios de estado siguen el diagrama de [Estados](states.md) | |
+| El uso de créditos no supera el saldo. Se bloquea la fila de `subscriptions` del espacio mientras se cobra | |
+| El almacenamiento no supera 200 MB por espacio | |
+| Límites del plan: personas, proyectos activos y créditos | |
 
 ## Permisos por fila
 
 Todas las tablas tienen los permisos por fila encendidos y nada se permite por defecto. «Miembro» es cualquier persona del espacio al que pertenece la fila.
 
-| Tablas                                                                                                    | Leer                                                | Escribir                                                                                                                     |
-| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `profiles`                                                                                                | Uno mismo y quienes comparten espacio               | Uno mismo                                                                                                                    |
-| `workspaces`                                                                                              | Miembro                                             | Propietario                                                                                                                  |
-| `memberships`                                                                                             | Miembro                                             | El propietario cambia roles y quita personas. Cualquiera puede salir. Nadie agrega a otro: se entra aceptando una invitación |
-| `invitations`                                                                                             | Propietario                                         | Propietario                                                                                                                  |
-| `subscriptions`, `credit_entries`                                                                         | Propietario; el editor consulta el saldo por la API | Solo el servicio                                                                                                             |
-| `projects`, `pieces`, `documents`, `document_versions`, `assets`, `asset_versions`, `files`, `brand_kits` | Miembro                                             | Propietario y editor                                                                                                         |
-| `project_budgets`, `piece_costs`                                                                          | Propietario y editor                                | Propietario y editor                                                                                                         |
-| `share_links`                                                                                             | Propietario y editor                                | Propietario y editor                                                                                                         |
-| `clients`                                                                                                 | Miembro. El cliente, solo su ficha                  | El cliente, al identificarse                                                                                                 |
-| `comment_threads`, `comments`, `comment_mentions`                                                         | Miembro                                             | Miembro; cada quien edita solo lo suyo                                                                                       |
-| `reviews`                                                                                                 | Miembro                                             | Propietario y editor                                                                                                         |
-| `activity_events`                                                                                         | Miembro                                             | Se agrega con cada acción                                                                                                    |
-| `notifications`                                                                                           | Su destinatario                                     | Las crea el servicio. Su destinatario las marca leídas                                                                       |
-| `ai_conversations`, `ai_messages`, `ai_requests`                                                          | Quien la inició                                     | Quien la inició, si es propietario o editor. Respuestas, estados y costos, solo el servicio                                  |
-| `ai_daily_spend`, `stripe_events`, `stripe_cancellations`                                                 | Nadie                                               | Solo el servicio                                                                                                             |
+| Tablas | Leer | Escribir |
+|---|---|---|
+| `profiles` | Uno mismo y quienes comparten espacio | Uno mismo |
+| `workspaces` | Miembro | Propietario |
+| `memberships` | Miembro | El propietario cambia roles y quita personas. Cualquiera puede salir. Nadie agrega a otro: se entra aceptando una invitación |
+| `invitations` | Propietario | Propietario |
+| `subscriptions`, `credit_entries` | Propietario; el editor consulta el saldo por la API | Solo el servicio |
+| `projects`, `pieces`, `documents`, `document_versions`, `assets`, `asset_versions`, `files`, `brand_kits` | Miembro | Propietario y editor |
+| `project_budgets`, `piece_costs` | Propietario y editor | Propietario y editor |
+| `share_links` | Propietario y editor | Propietario y editor |
+| `clients` | Miembro. El cliente, solo su ficha | El cliente, al identificarse |
+| `comment_threads`, `comments`, `comment_mentions` | Miembro | Miembro; cada quien edita solo lo suyo |
+| `reviews` | Miembro | Propietario y editor |
+| `activity_events` | Miembro | Se agrega con cada acción |
+| `notifications` | Su destinatario | Las crea el servicio. Su destinatario las marca leídas |
+| `ai_conversations`, `ai_messages`, `ai_requests` | Quien la inició | Quien la inició, si es propietario o editor. Respuestas, estados y costos, solo el servicio |
+| `ai_daily_spend`, `stripe_events`, `stripe_cancellations` | Nadie | Solo el servicio |
 
 **El cliente con enlace** usa un rol de base de datos propio. Lee su proyecto, las piezas que no están en borrador, sus archivos, textos y versiones, y los hilos compartidos. Escribe comentarios y decisiones a su nombre. No alcanza ninguna otra tabla.
 
@@ -493,11 +493,11 @@ Todas las tablas tienen los permisos por fila encendidos y nada se permite por d
 
 Las tablas viven en el esquema `app`, que Supabase no expone: el navegador no puede llegar a ellas ni con una sesión válida. La API entra con `trazzo_api`, que solo no puede leer nada, y en cada transacción toma un rol:
 
-| Rol           | Quién                     | Datos que lleva                       |
-| ------------- | ------------------------- | ------------------------------------- |
-| `app_member`  | Una persona con cuenta    | `app.profile_id`                      |
-| `app_client`  | Un cliente con enlace     | `app.share_link_id` y `app.client_id` |
-| `app_service` | Tareas y avisos de Stripe | Ninguno. No tiene permisos por fila   |
+| Rol | Quién | Datos que lleva |
+|---|---|---|
+| `app_member` | Una persona con cuenta | `app.profile_id` |
+| `app_client` | Un cliente con enlace | `app.share_link_id` y `app.client_id` |
+| `app_service` | Tareas y avisos de Stripe | Ninguno. No tiene permisos por fila |
 
 - Los cambios se permiten por columna. Por ejemplo, nadie puede mover un proyecto a otro espacio.
 - Crear un espacio y aceptar una invitación se hacen con `create_workspace` y `accept_invitation`, porque la persona todavía no es miembro.
@@ -506,10 +506,10 @@ Las tablas viven en el esquema `app`, que Supabase no expone: el navegador no pu
 
 ## Qué pasa al borrar
 
-| Se elimina              | Resultado                                                                                                                                                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Una pieza o un proyecto | Se oculta y se puede recuperar 30 días. Después se borran sus archivos y luego sus filas                                                                                                               |
-| Un comentario           | Se oculta el texto y se conserva el lugar en la conversación                                                                                                                                           |
-| Un miembro del espacio  | Se borra su membresía; su trabajo y su nombre permanecen                                                                                                                                               |
-| Una cuenta              | Se borran el acceso, sus chats con la IA, sus avisos y las invitaciones a su correo. Nombre, puesto y foto pasan a ser anónimos. Los espacios donde era la única propietaria se borran, si lo confirmó |
-| Una copia de la demo    | Se borra todo a las 24 horas, menos los archivos de ejemplo, que se comparten                                                                                                                          |
+| Se elimina | Resultado |
+|---|---|
+| Una pieza o un proyecto | Se oculta y se puede recuperar 30 días. Después se borran sus archivos y luego sus filas |
+| Un comentario | Se oculta el texto y se conserva el lugar en la conversación |
+| Un miembro del espacio | Se borra su membresía; su trabajo y su nombre permanecen |
+| Una cuenta | Se borran el acceso, sus chats con la IA, sus avisos y las invitaciones a su correo. Nombre, puesto y foto pasan a ser anónimos. Los espacios donde era la única propietaria se borran, si lo confirmó |
+| Una copia de la demo | Se borra todo a las 24 horas, menos los archivos de ejemplo, que se comparten |
