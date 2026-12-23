@@ -32,8 +32,10 @@ export function Decisions({
               <Avatar name={author.fullName} size="small" />
               <div>
                 <p>
-                  <strong>{author.fullName}</strong> {t(`decided.${decision}`)}
-                  {name && ` ${t('about', { name })}`}
+                  <strong>{author.fullName}</strong>{' '}
+                  {name
+                    ? t(`decidedOn.${decision}`, { name })
+                    : t(`decided.${decision}`)}
                 </p>
                 <p className={styles.facts}>
                   <time dateTime={review.createdAt}>
