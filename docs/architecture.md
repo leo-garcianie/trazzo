@@ -121,6 +121,7 @@ Son las mismas en español y en inglés: el idioma sale del perfil o del enlace,
 | `/w/:workspaceId/creatives` | Creativos |
 | `/w/:workspaceId/briefs` | Briefs |
 | `/w/:workspaceId/search` | Resultados de búsqueda |
+| `/w/:workspaceId/projects` | Proyectos archivados y eliminados |
 | `/w/:workspaceId/projects/new` | Nuevo proyecto |
 | `/w/:workspaceId/projects/:projectId?view=board` | Tablero. También `list` y `timeline` |
 | `/w/:workspaceId/projects/:projectId/pieces/:pieceId` | Brief o detalle de un creativo |

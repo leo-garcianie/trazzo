@@ -5,15 +5,15 @@ import { errorSchema } from '@trazzo/contracts';
  * Answers null, or the code of what went wrong.
  */
 export async function send(
-  method: 'POST' | 'PATCH',
+  method: 'POST' | 'PATCH' | 'DELETE',
   path: string,
-  body: object,
+  body?: object,
 ): Promise<string | null> {
   try {
     const response = await fetch(`/api/v1${path}`, {
       method,
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
+      headers: body && { 'content-type': 'application/json' },
+      body: body && JSON.stringify(body),
       signal: AbortSignal.timeout(15_000),
     });
     if (response.ok) return null;

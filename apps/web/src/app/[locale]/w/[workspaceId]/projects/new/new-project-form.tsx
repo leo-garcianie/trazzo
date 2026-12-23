@@ -11,8 +11,8 @@ import { useTranslations } from 'next-intl';
 import { startTransition, useActionState, useState } from 'react';
 import { Button, ButtonLink } from '@/components/button/button';
 import { Illustration } from '@/components/cover/illustration';
+import { CoverPicker } from '@/projects/cover-picker';
 import type { CreateError } from '@/server/actions';
-import { CoverPicker } from './cover-picker';
 import styles from './new-project-form.module.css';
 
 export function NewProjectForm({
