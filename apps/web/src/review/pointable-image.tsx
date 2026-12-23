@@ -3,7 +3,7 @@
 import type { File } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import type { KeyboardEvent, MouseEvent } from 'react';
-import { useTarget } from '../../_comments/target';
+import { useTarget } from './target';
 import styles from './asset.module.css';
 
 export type Pin = { id: string; number: number; x: number; y: number };
@@ -27,12 +27,15 @@ const place = ({ x, y }: { x: number; y: number }) => ({
 export function PointableImage({
   name,
   file,
+  src,
   versionId,
   pins,
   canComment,
 }: {
   name: string;
   file: File;
+  /** Where it is. */
+  src: string;
   versionId: string;
   pins: Pin[];
   canComment: boolean;
@@ -89,7 +92,7 @@ export function PointableImage({
         {/* Its address lasts a while, and has to be the one of the file. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`/files/${file.id}`}
+          src={src}
           alt={name}
           width={width ?? undefined}
           height={height ?? undefined}

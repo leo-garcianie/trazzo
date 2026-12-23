@@ -7,6 +7,7 @@ import { send } from '@/browser/api';
 import { CommentForm } from './comment-form';
 import { CommentItem } from './comment-item';
 import type { Said } from './comments';
+import { useReviewApi } from './review-api';
 import styles from './comments.module.css';
 
 export function Conversation({
@@ -24,8 +25,8 @@ export function Conversation({
   about?: { name: string; href: string };
   /** The one of its point in the image. */
   number?: number;
-  me: string;
-  timezone: string;
+  me: string | null;
+  timezone?: string;
   canComment: boolean;
   canResolve: boolean;
   /** Its place in the page changed. */
@@ -33,12 +34,14 @@ export function Conversation({
 }) {
   const t = useTranslations('comments');
   const router = useRouter();
+  const api = useReviewApi();
   const replyButton = useRef<HTMLButtonElement>(null);
   const [replying, setReplying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
   const { id, anchor, visibility, resolvedAt, comments } = thread;
-  const shared = visibility === 'shared';
+  // For a client, all they see is.
+  const shared = visibility === 'shared' && !api.isClient;
 
   function stopReplying() {
     setReplying(false);
@@ -46,7 +49,7 @@ export function Conversation({
   }
 
   async function reply(body: string) {
-    const error = await send('POST', `/threads/${id}/comments`, { body });
+    const error = await api.reply(id, body);
     if (error) return error;
     router.refresh();
     stopReplying();

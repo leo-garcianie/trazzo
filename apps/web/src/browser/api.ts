@@ -1,7 +1,7 @@
 import { errorSchema } from '@trazzo/contracts';
 import type { z } from 'zod';
 
-type Method = 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /**
  * Asks the API from the page. proxy.ts adds the session.
@@ -33,9 +33,11 @@ export async function send(
   method: Method,
   path: string,
   body?: object,
+  /** The link of a client, instead of a session. */
+  share?: string,
 ): Promise<string | null> {
   try {
-    const response = await request(method, path, body);
+    const response = await request(method, path, body, share);
     if (response.ok) return null;
     return errorSchema.parse(await response.json()).code;
   } catch {
@@ -43,10 +45,13 @@ export async function send(
   }
 }
 
-const request = (method: Method, path: string, body?: object) =>
+const request = (method: Method, path: string, body?: object, share?: string) =>
   fetch(`/api/v1${path}`, {
     method,
-    headers: body && { 'content-type': 'application/json' },
+    headers: {
+      ...(body && { 'content-type': 'application/json' }),
+      ...(share && { authorization: `Share ${share}` }),
+    },
     body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),
   });

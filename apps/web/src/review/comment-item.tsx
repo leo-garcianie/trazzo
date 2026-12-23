@@ -17,7 +17,7 @@ export function CommentItem({
   onDeleted,
 }: {
   comment: Comment;
-  timezone: string;
+  timezone?: string;
   canChange: boolean;
   onDeleted: () => void;
 }) {

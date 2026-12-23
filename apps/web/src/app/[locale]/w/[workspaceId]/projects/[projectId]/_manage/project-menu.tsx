@@ -40,7 +40,7 @@ export function ProjectMenu({
     document.getElementById(BUTTON)?.focus();
   };
   return (
-    <div className={styles.manage}>
+    <div>
       <Menu
         id={BUTTON}
         label={t('options')}

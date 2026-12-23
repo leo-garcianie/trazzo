@@ -47,22 +47,24 @@ type Options = {
   body?: object;
   /** For a session that has just started, when the cookies are not back yet. */
   token?: string;
+  /** The link of a client, instead of a session. */
+  share?: string;
 };
 
 /** Asks the API as the person who is using the web. */
 export async function api<T extends z.ZodType>(
   path: string,
   answer: T,
-  { method, body, token }: Options = {},
+  { method, body, token, share }: Options = {},
 ): Promise<z.infer<T>> {
-  const session = token ?? (await readToken());
-  if (!session) redirect('/login');
+  const session = share ? null : (token ?? (await readToken()));
+  if (!session && !share) redirect('/login');
   // The API counts by address: without this, everyone would share ours.
   const address = (await headers()).get('x-forwarded-for');
   const response = await fetch(`${apiUrl()}/api/v1${path}`, {
     method,
     headers: {
-      authorization: `Bearer ${session}`,
+      authorization: share ? `Share ${share}` : `Bearer ${session}`,
       ...(address && { 'x-forwarded-for': address }),
       ...(body && { 'content-type': 'application/json' }),
     },
@@ -70,7 +72,7 @@ export async function api<T extends z.ZodType>(
     signal: AbortSignal.timeout(15_000),
   });
   // Not for a session that has just started: that one should have worked.
-  if (response.status === 401 && !token) redirect('/login');
+  if (response.status === 401 && !token && !share) redirect('/login');
   // What does not exist, and what is not for them, look the same.
   if (response.status === 404 && !method) notFound();
   const data: unknown = await response.json().catch(() => null);
@@ -204,9 +206,10 @@ export const getCreditEntries = (workspaceId: string, cursor?: string) =>
   );
 
 /** For a while only. Null when the files are not available. */
-export async function getFileUrl(id: string) {
+export async function getFileUrl(id: string, share?: string) {
+  const path = `${share ? '/shared' : ''}/files/${id}/url`;
   try {
-    return (await api(`/files/${id}/url`, fileUrlSchema)).url;
+    return (await api(path, fileUrlSchema, { share })).url;
   } catch (error) {
     if (error instanceof ApiError) return null;
     throw error;

@@ -1,6 +1,7 @@
+import { sharedProjectSchema } from '@trazzo/contracts';
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
-import { routing } from './i18n/routing';
+import { LOCALE_COOKIE, LOCALE_SECONDS, routing } from './i18n/routing';
 import { apiUrl } from './server/env';
 import { createSessionClient, isSessionCookie } from './server/session';
 
@@ -16,7 +17,15 @@ export default async function proxy(request: NextRequest) {
   if (pathname.startsWith('/api/')) return save(toApi(request, token));
   if (!token && (pathname === '/' || pathname.startsWith('/w/')))
     return save(NextResponse.redirect(new URL('/login', request.url)));
-  return save(showInLanguage(request));
+  const locale = await languageOfLink(request);
+  if (locale) request.cookies.set(LOCALE_COOKIE, locale);
+  const response = showInLanguage(request);
+  if (locale)
+    response.cookies.set(LOCALE_COOKIE, locale, {
+      maxAge: LOCALE_SECONDS,
+      sameSite: 'lax',
+    });
+  return save(response);
 }
 
 export const config = {
@@ -53,12 +62,40 @@ async function renewSession(request: NextRequest) {
   return { token: data.session?.access_token ?? null, save };
 }
 
+/**
+ * The one the team chose for a client, the first time they come. After that,
+ * the one of their browser, which they can change.
+ */
+async function languageOfLink(request: NextRequest) {
+  const token = /^\/r\/([\w-]+)/.exec(request.nextUrl.pathname)?.[1];
+  if (!token || request.cookies.has(LOCALE_COOKIE)) return null;
+  const address = request.headers.get('x-forwarded-for');
+  try {
+    const response = await fetch(`${apiUrl()}/api/v1/shared/project`, {
+      headers: {
+        authorization: `Share ${token}`,
+        ...(address && { 'x-forwarded-for': address }),
+      },
+      signal: AbortSignal.timeout(5000),
+    });
+    return sharedProjectSchema.parse(await response.json()).locale;
+  } catch {
+    // The page is the one to say that the link does not work.
+    return null;
+  }
+}
+
+const isShared = (pathname: string) => pathname.startsWith('/api/v1/shared/');
+
 /** The session goes in its header, and its cookies stay here. */
 function toApi(request: NextRequest, token: string | null) {
   const { pathname, search } = request.nextUrl;
   const headers = new Headers(request.headers);
-  headers.delete('authorization');
-  if (token) headers.set('authorization', `Bearer ${token}`);
+  // With the link of a client, it stays as the page sent it.
+  if (!isShared(pathname)) {
+    headers.delete('authorization');
+    if (token) headers.set('authorization', `Bearer ${token}`);
+  }
   const cookies = request.cookies
     .getAll()
     .filter(({ name }) => !isSessionCookie(name))

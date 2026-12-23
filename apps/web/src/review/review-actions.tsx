@@ -4,16 +4,18 @@ import type { CreateReview } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
-import { send } from '@/browser/api';
+
 import { Button } from '@/components/button/button';
 import { RequestChanges } from './request-changes';
+import { useReviewApi } from './review-api';
 import styles from './review.module.css';
 
-export type ReviewError = 'outdated' | 'not_in_review' | 'failed';
+export type ReviewError = 'outdated' | 'not_in_review' | 'nameless' | 'failed';
 
 const ERRORS: Record<string, ReviewError> = {
   'review.outdated': 'outdated',
   'piece.not_in_review': 'not_in_review',
+  'share.identity_required': 'nameless',
 };
 
 export function ReviewActions({
@@ -33,6 +35,7 @@ export function ReviewActions({
 }) {
   const t = useTranslations('review');
   const router = useRouter();
+  const api = useReviewApi();
   const box = useRef<HTMLDivElement>(null);
   const [asking, setAsking] = useState(false);
   const [done, setDone] = useState<CreateReview['decision'] | null>(null);
@@ -40,13 +43,13 @@ export function ReviewActions({
   const [pending, start] = useTransition();
 
   async function decide(decision: CreateReview['decision'], comment?: string) {
-    const review: CreateReview = { ...subject, decision, comment };
-    const code = await send('POST', `/pieces/${pieceId}/reviews`, review);
+    const review = { ...subject, decision, comment };
+    const code = await api.review(pieceId, review);
     const error = code === null ? null : (ERRORS[code] ?? 'failed');
     setError(error);
     setDone(error ? null : decision);
     // What failed because of a change has to show that change.
-    if (error !== 'failed') router.refresh();
+    if (error !== 'failed' && error !== 'nameless') router.refresh();
     // The buttons go away, and the focus cannot go with them.
     if (!error) box.current?.focus();
     return error;
