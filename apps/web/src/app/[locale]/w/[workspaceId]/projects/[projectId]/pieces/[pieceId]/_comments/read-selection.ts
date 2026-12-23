@@ -1,4 +1,4 @@
-import type { Fragment } from './fragment';
+import type { Fragment } from './target';
 
 /** The API takes no more in one comment. */
 const LONGEST = 5000;

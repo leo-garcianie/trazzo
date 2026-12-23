@@ -312,7 +312,8 @@
     "versions": "Versions",
     "oldVersions": "Previous versions ({count})",
     "openVersion": "Open version {number} of {name}",
-    "versionBy": "{name}, {date}"
+    "versionBy": "{name}, {date}",
+    "see": "See {name}"
   },
   "comments": {
     "title": "Comments",
@@ -348,7 +349,9 @@
     "commentFragment": "Comment on this part",
     "wholePiece": "Comment on the whole piece",
     "fragmentGone": "This part is no longer in the text.",
-    "textChanged": "The text changed, and that part is not the same. Select it again."
+    "textChanged": "The text changed, and that part is not the same. Select it again.",
+    "onPoint": "About the point you chose in the image.",
+    "toPoint": "See point {number} in the image"
   },
   "editor": {
     "edit": "Edit text",
@@ -455,5 +458,13 @@
     "deleteFailed": "We could not delete it. Try again.",
     "approvedTitle": "Upload files to an approved piece?",
     "approvedText": "The piece loses its approval and goes back to Draft."
+  },
+  "asset": {
+    "open": "Open original",
+    "versions": "Versions",
+    "version": "Version {number}",
+    "point": "Point at a place in the image",
+    "pin": "Comment {number}",
+    "help": "Click the image to comment on a point. With the keyboard, move it with the arrows and press Enter."
   }
 }
