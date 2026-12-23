@@ -1,4 +1,6 @@
+/* The whole card opens the piece, but it reads as a single link. */
 .card {
+  position: relative;
   min-width: 0;
   padding: 0.875rem;
   border: 1px solid var(--line);
@@ -6,8 +8,31 @@
   background: var(--white);
 }
 
-.card[draggable='true'] {
-  cursor: grab;
+.card:hover {
+  border-color: var(--line-strong);
+}
+
+.card:has(.link:focus-visible) {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+.link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+/* The menu, over the link. */
+.top > button {
+  position: relative;
+  z-index: 1;
 }
 
 .dragged {

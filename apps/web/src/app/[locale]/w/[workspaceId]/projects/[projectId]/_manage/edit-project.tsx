@@ -11,7 +11,7 @@ import { CoverPicker } from '@/projects/cover-picker';
 import { readChanges } from './changes';
 
 export function EditProject({
-  project,
+  project: current,
   members,
   onClose,
 }: {
@@ -22,6 +22,8 @@ export function EditProject({
   const t = useTranslations('manageProject');
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
+  // As it was when they opened it, even if someone changes it meanwhile.
+  const [project] = useState(current);
   const [cover, setCover] = useState(project.cover);
   const [failed, setFailed] = useState(false);
   const [pending, startSaving] = useTransition();
