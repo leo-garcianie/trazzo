@@ -5,7 +5,19 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/icon/icon';
 import { todayIn } from '@/projects/project-status';
-import { getMembers, getPiece, getProject, getWorkspace } from '@/server/api';
+import {
+  getAssets,
+  getDocument,
+  getMembers,
+  getPiece,
+  getProject,
+  getReviews,
+  getThreads,
+  getWorkspace,
+} from '@/server/api';
+import { Comments } from './_comments/comments';
+import { FilesContent, TextContent } from './_review/content';
+import { Decisions } from './_review/decisions';
 import { PieceDetail } from './piece-detail';
 import styles from './page.module.css';
 
@@ -19,15 +31,40 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PiecePage({ params }: Props) {
   const { workspaceId, projectId, pieceId } = await params;
-  const [{ profile, workspace }, project, piece, members] = await Promise.all([
-    getWorkspace(workspaceId),
-    getProject(projectId),
-    getPiece(pieceId),
-    getMembers(workspaceId),
-  ]);
+  const [{ profile, workspace }, project, piece, members, reviews, threads] =
+    await Promise.all([
+      getWorkspace(workspaceId),
+      getProject(projectId),
+      getPiece(pieceId),
+      getMembers(workspaceId),
+      getReviews(pieceId),
+      getThreads(pieceId),
+    ]);
   if (project.workspaceId !== workspaceId || piece.projectId !== projectId)
     notFound();
-  const { board, piece: texts, managePiece } = await getMessages();
+  const isActive = project.state === 'active';
+  const canEdit = workspace.role !== 'viewer' && isActive;
+  const review = {
+    pieceId,
+    canReview: canEdit && piece.status === 'in_review',
+    clientCloses: project.requiresClientApproval,
+  };
+  const isText = piece.kind === 'copy' || piece.kind === 'brief';
+  const [document, assets] = isText
+    ? [await getDocument(pieceId), []]
+    : [null, await getAssets(pieceId)];
+  const names = Object.fromEntries(
+    assets.flatMap(({ name, versions }) =>
+      versions.map(({ id }) => [id, name]),
+    ),
+  );
+  const {
+    board,
+    piece: texts,
+    managePiece,
+    review: reviewTexts,
+    comments,
+  } = await getMessages();
   return (
     <div className={styles.page}>
       <Link
@@ -37,13 +74,45 @@ export default async function PiecePage({ params }: Props) {
         <Icon name="back" />
         {project.name}
       </Link>
-      <NextIntlClientProvider messages={{ board, piece: texts, managePiece }}>
+      <NextIntlClientProvider
+        messages={{
+          board,
+          piece: texts,
+          managePiece,
+          review: reviewTexts,
+          comments,
+        }}
+      >
         <PieceDetail
           piece={piece}
           members={members}
           today={todayIn(profile.timezone)}
-          canEdit={workspace.role !== 'viewer' && project.state === 'active'}
-        />
+          canEdit={canEdit}
+        >
+          <div className={styles.body}>
+            <div className={styles.work}>
+              {document ? (
+                <TextContent {...review} document={document} />
+              ) : (
+                <FilesContent {...review} assets={assets} />
+              )}
+              <Decisions
+                reviews={reviews}
+                names={names}
+                timezone={profile.timezone}
+              />
+            </div>
+            <Comments
+              pieceId={pieceId}
+              threads={threads}
+              names={names}
+              me={profile.id}
+              timezone={profile.timezone}
+              canComment={isActive}
+              canResolve={canEdit}
+            />
+          </div>
+        </PieceDetail>
       </NextIntlClientProvider>
     </div>
   );

@@ -5,15 +5,20 @@ import { listen } from '@/browser/live';
 /** Several changes that come together are asked for once. */
 const WAIT = 200;
 
-/** Shows what other people change. */
-export function useLivePieces(
+type Payload = Record<string, unknown>;
+
+/** Shows what other people change in a project. */
+export function useLiveProject(
   projectId: string,
-  /** If the change is not on the screen yet. */
-  isNew: (id: string, revision: number) => boolean,
+  /** For each event, if it brings something that is not on the screen yet. */
+  events: Record<string, (payload: Payload) => boolean>,
 ) {
   const router = useRouter();
   const refresh = useEffectEvent(() => router.refresh());
-  const matters = useEffectEvent(isNew);
+  const names = useEffectEvent(() => Object.keys(events));
+  const matters = useEffectEvent((event: string, payload: Payload) =>
+    events[event](payload),
+  );
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const update = () => {
@@ -22,9 +27,9 @@ export function useLivePieces(
     };
     const stop = listen(
       `project:${projectId}`,
-      'piece.changed',
-      ({ id, revision }) => {
-        if (matters(String(id), Number(revision))) update();
+      names(),
+      (event, payload) => {
+        if (matters(event, payload)) update();
       },
       update,
     );
