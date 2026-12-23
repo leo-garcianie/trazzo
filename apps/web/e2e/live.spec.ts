@@ -1,42 +1,8 @@
-import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { FakeRealtime } from './fake-realtime';
 import { openDemo } from './people';
 
 test.use({ locale: 'es-MX' });
-
-type Message = [string | null, string | null, string, string, object];
-
-/** Supabase Realtime: lets everyone in, and repeats what the test tells it. */
-class FakeRealtime {
-  readonly joins: { topic: string; payload: object }[] = [];
-  private readonly sockets = new Set<WebSocketRoute>();
-
-  async serve(page: Page) {
-    await page.routeWebSocket(/\/realtime\/v1\/websocket/, (socket) => {
-      this.sockets.add(socket);
-      socket.onMessage((text) => {
-        const [join, ref, topic, event, payload] = JSON.parse(
-          String(text),
-        ) as Message;
-        if (event === 'phx_join') this.joins.push({ topic, payload });
-        const answer = { status: 'ok', response: { postgres_changes: [] } };
-        socket.send(JSON.stringify([join, ref, topic, 'phx_reply', answer]));
-      });
-    });
-  }
-
-  announce(channel: string, event: string, payload: object) {
-    const body = { type: 'broadcast', event, payload };
-    const topic = `realtime:${channel}`;
-    for (const socket of this.sockets)
-      socket.send(JSON.stringify([null, null, topic, 'broadcast', body]));
-  }
-
-  async cut() {
-    const sockets = [...this.sockets];
-    this.sockets.clear();
-    await Promise.all(sockets.map((socket) => socket.close({ code: 1012 })));
-  }
-}
 
 const NAME = 'Textos de la landing';
 const inReview = (page: Page) =>
@@ -56,9 +22,9 @@ test('shows at once what someone else changes', async ({ page }) => {
   const project = page.url().split('/').at(-1)!;
 
   // It asks for the channel of this project, as someone and not in public.
-  await expect.poll(() => realtime.joins.length).toBe(1);
-  expect(realtime.joins[0]).toMatchObject({
-    topic: `realtime:project:${project}`,
+  await expect.poll(() => realtime.countJoins(`project:${project}`)).toBe(1);
+  const topic = `realtime:project:${project}`;
+  expect(realtime.joins.find((join) => join.topic === topic)).toMatchObject({
     payload: {
       config: { private: true },
       access_token: expect.stringMatching(/^ey/),
@@ -93,7 +59,7 @@ test('shows at once what someone else changes', async ({ page }) => {
   // Without connection nobody tells it, and it catches up when it is back.
   await realtime.cut();
   await move('draft');
-  await expect.poll(() => realtime.joins.length).toBe(2);
+  await expect.poll(() => realtime.countJoins(`project:${project}`)).toBe(2);
   await expect(inReview(page)).toHaveCount(0);
 });
 
@@ -104,7 +70,7 @@ test('shows at once what someone says about a piece', async ({ page }) => {
   await page.getByRole('link', { name: 'Lanzamiento, brief creativo' }).click();
   await expect(page.getByRole('region', { name: 'Texto' })).toBeVisible();
   const [project, , pieceId] = page.url().split('/').slice(-3);
-  await expect.poll(() => realtime.joins.length).toBe(1);
+  await expect.poll(() => realtime.countJoins(`project:${project}`)).toBe(1);
   await page.waitForLoadState('networkidle');
 
   const data = { body: '¿Lo vemos hoy?' };

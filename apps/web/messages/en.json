@@ -498,5 +498,84 @@
     "files": "Files",
     "archived": "Archived",
     "in": "In {piece}, of {project}"
+  },
+  "roles": {
+    "owner": "Owner",
+    "editor": "Editor",
+    "viewer": "Viewer"
+  },
+  "events": {
+    "ai": "Trazzo AI",
+    "someone": "Someone",
+    "client": "Client",
+    "other": "<strong>{actor}</strong> made a change",
+    "mention": "<strong>{actor}</strong> mentioned you in <strong>{piece}</strong>",
+    "assignment": "<strong>{actor}</strong> assigned you <strong>{piece}</strong>",
+    "workspace": {
+      "created": "<strong>{actor}</strong> created the workspace",
+      "renamed": "<strong>{actor}</strong> renamed the workspace to <strong>{name}</strong>"
+    },
+    "member": {
+      "joined": "<strong>{actor}</strong> joined the workspace",
+      "left": "<strong>{actor}</strong> left the workspace",
+      "removed": "<strong>{actor}</strong> removed <strong>{target}</strong> from the workspace",
+      "role_changed": "<strong>{actor}</strong> changed the role of <strong>{target}</strong> to {role}"
+    },
+    "project": {
+      "created": "<strong>{actor}</strong> created <strong>{project}</strong>",
+      "updated": "<strong>{actor}</strong> changed the details of <strong>{project}</strong>",
+      "archived": "<strong>{actor}</strong> archived <strong>{project}</strong>",
+      "restored": "<strong>{actor}</strong> restored <strong>{project}</strong>",
+      "deleted": "<strong>{actor}</strong> deleted <strong>{project}</strong>"
+    },
+    "piece": {
+      "created": "<strong>{actor}</strong> added <strong>{piece}</strong>",
+      "updated": "<strong>{actor}</strong> changed the details of <strong>{piece}</strong>",
+      "moved": "<strong>{actor}</strong> moved <strong>{piece}</strong> to {status}",
+      "deleted": "<strong>{actor}</strong> deleted <strong>{piece}</strong>",
+      "restored": "<strong>{actor}</strong> restored <strong>{piece}</strong>"
+    },
+    "document": {
+      "updated": "<strong>{actor}</strong> wrote in <strong>{piece}</strong>"
+    },
+    "asset": {
+      "created": "<strong>{actor}</strong> uploaded a file to <strong>{piece}</strong>",
+      "version_added": "<strong>{actor}</strong> uploaded a new version in <strong>{piece}</strong>",
+      "deleted": "<strong>{actor}</strong> deleted a file from <strong>{piece}</strong>"
+    },
+    "share_link": {
+      "created": "<strong>{actor}</strong> created the client link of <strong>{project}</strong>",
+      "revoked": "<strong>{actor}</strong> revoked the client link of <strong>{project}</strong>"
+    },
+    "comment": {
+      "created": "<strong>{actor}</strong> commented on <strong>{piece}</strong>"
+    },
+    "review": {
+      "approved": "<strong>{actor}</strong> approved {part, select, file {a file of } other {}}<strong>{piece}</strong>",
+      "changes_requested": "<strong>{actor}</strong> requested changes in {part, select, file {a file of } other {}}<strong>{piece}</strong>"
+    }
+  },
+  "activity": {
+    "title": "Activity",
+    "who": "Who",
+    "everyone": "Everyone",
+    "clients": "Clients",
+    "project": "Project",
+    "allProjects": "All",
+    "filter": "Filter",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "empty": "What happens in the workspace will be here.",
+    "nothingFound": "There is no activity with these filters.",
+    "older": "See older"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "unread": "{count, plural, =0 {You are up to date} one {# unread} other {# unread}}",
+    "isUnread": "Unread",
+    "readAll": "Mark all as read",
+    "failed": "We could not save it. Try again.",
+    "empty": "We will tell you when someone mentions you, assigns you a piece or replies.",
+    "older": "See older ones"
   }
 }

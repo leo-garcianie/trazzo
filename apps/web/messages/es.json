@@ -498,5 +498,84 @@
     "files": "Archivos",
     "archived": "Archivado",
     "in": "En {piece}, de {project}"
+  },
+  "roles": {
+    "owner": "Propietario",
+    "editor": "Editor",
+    "viewer": "Lector"
+  },
+  "events": {
+    "ai": "Trazzo IA",
+    "someone": "Alguien",
+    "client": "Cliente",
+    "other": "<strong>{actor}</strong> hizo un cambio",
+    "mention": "<strong>{actor}</strong> te mencionó en <strong>{piece}</strong>",
+    "assignment": "<strong>{actor}</strong> te asignó <strong>{piece}</strong>",
+    "workspace": {
+      "created": "<strong>{actor}</strong> creó el espacio",
+      "renamed": "<strong>{actor}</strong> cambió el nombre del espacio a <strong>{name}</strong>"
+    },
+    "member": {
+      "joined": "<strong>{actor}</strong> se unió al espacio",
+      "left": "<strong>{actor}</strong> salió del espacio",
+      "removed": "<strong>{actor}</strong> quitó a <strong>{target}</strong> del espacio",
+      "role_changed": "<strong>{actor}</strong> cambió el rol de <strong>{target}</strong> a {role}"
+    },
+    "project": {
+      "created": "<strong>{actor}</strong> creó <strong>{project}</strong>",
+      "updated": "<strong>{actor}</strong> cambió los datos de <strong>{project}</strong>",
+      "archived": "<strong>{actor}</strong> archivó <strong>{project}</strong>",
+      "restored": "<strong>{actor}</strong> recuperó <strong>{project}</strong>",
+      "deleted": "<strong>{actor}</strong> eliminó <strong>{project}</strong>"
+    },
+    "piece": {
+      "created": "<strong>{actor}</strong> agregó <strong>{piece}</strong>",
+      "updated": "<strong>{actor}</strong> cambió los datos de <strong>{piece}</strong>",
+      "moved": "<strong>{actor}</strong> pasó <strong>{piece}</strong> a {status}",
+      "deleted": "<strong>{actor}</strong> eliminó <strong>{piece}</strong>",
+      "restored": "<strong>{actor}</strong> recuperó <strong>{piece}</strong>"
+    },
+    "document": {
+      "updated": "<strong>{actor}</strong> escribió en <strong>{piece}</strong>"
+    },
+    "asset": {
+      "created": "<strong>{actor}</strong> subió un archivo a <strong>{piece}</strong>",
+      "version_added": "<strong>{actor}</strong> subió una versión nueva en <strong>{piece}</strong>",
+      "deleted": "<strong>{actor}</strong> eliminó un archivo de <strong>{piece}</strong>"
+    },
+    "share_link": {
+      "created": "<strong>{actor}</strong> creó el enlace del cliente de <strong>{project}</strong>",
+      "revoked": "<strong>{actor}</strong> anuló el enlace del cliente de <strong>{project}</strong>"
+    },
+    "comment": {
+      "created": "<strong>{actor}</strong> comentó en <strong>{piece}</strong>"
+    },
+    "review": {
+      "approved": "<strong>{actor}</strong> aprobó {part, select, file {un archivo de } other {}}<strong>{piece}</strong>",
+      "changes_requested": "<strong>{actor}</strong> pidió cambios en {part, select, file {un archivo de } other {}}<strong>{piece}</strong>"
+    }
+  },
+  "activity": {
+    "title": "Actividad",
+    "who": "Quién",
+    "everyone": "Todos",
+    "clients": "Clientes",
+    "project": "Proyecto",
+    "allProjects": "Todos",
+    "filter": "Filtrar",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "empty": "Aquí verás lo que pase en el espacio.",
+    "nothingFound": "No hay actividad con estos filtros.",
+    "older": "Ver más antigua"
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "unread": "{count, plural, =0 {Estás al día} one {# sin leer} other {# sin leer}}",
+    "isUnread": "Sin leer",
+    "readAll": "Marcar todo como leído",
+    "failed": "No pudimos guardarlo. Inténtalo otra vez.",
+    "empty": "Te avisaremos cuando alguien te mencione, te asigne una pieza o responda.",
+    "older": "Ver más antiguas"
   }
 }

@@ -2,9 +2,11 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Logo } from '@/components/logo/logo';
+import { getWorkspace } from '@/server/api';
 import { DemoNotice } from './_shell/demo-notice';
 import { PhoneBar } from './_shell/phone-bar';
 import { Sidebar } from './_shell/sidebar';
+import { LiveNotifications } from './_shell/live-notifications';
 import styles from './layout.module.css';
 
 /** What surrounds everything inside a workspace. */
@@ -37,6 +39,16 @@ export default function WorkspaceLayout({
       <Suspense>
         <PhoneBar params={params} />
       </Suspense>
+      <Suspense>
+        <Live params={params} />
+      </Suspense>
     </div>
   );
+}
+
+async function Live({
+  params,
+}: Pick<LayoutProps<'/[locale]/w/[workspaceId]'>, 'params'>) {
+  const { profile } = await getWorkspace((await params).workspaceId);
+  return <LiveNotifications profileId={profile.id} />;
 }
