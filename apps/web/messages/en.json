@@ -63,7 +63,8 @@
       "on_time": "On time",
       "late": "Late",
       "delivered": "Delivered"
-    }
+    },
+    "ai": "Trazzo AI"
   },
   "piece": {
     "status": {
@@ -833,5 +834,52 @@
     "cancel": "Cancel",
     "continue": "Continue",
     "whoFailed": "We could not save it. Check the email and try again."
+  },
+  "ai": {
+    "title": "Trazzo AI",
+    "conversations": "Conversations",
+    "new": "New conversation",
+    "older": "See earlier messages",
+    "intro": "Ask about this project or request a plan. Trazzo AI reads its pieces and texts, but changes nothing: that is up to you.",
+    "ideas": {
+      "plan": "Plan the pieces missing for the due date",
+      "missing": "What is at risk of being late?",
+      "post": "Write a short social post about this project"
+    },
+    "you": "You asked:",
+    "answer": "Answer from Trazzo AI",
+    "sources": "{count, plural, one {Read # text} other {Read # texts}}",
+    "stopped": "The answer stopped here.",
+    "resume": "Resume the answer",
+    "writing": "Trazzo AI is writing…",
+    "ready": "Answer ready.",
+    "question": "Your question",
+    "placeholder": "Ask or request something about the project",
+    "writesIn": "Writes in",
+    "es": "Spanish",
+    "en": "English",
+    "credits": "{count, plural, one {{amount} credit left} other {{amount} credits left}}",
+    "stop": "Stop",
+    "send": "Send",
+    "archived": "The project is not active: you can read the conversation, but not continue it.",
+    "proposal": "{count, plural, one {Proposes # piece} other {Proposes # pieces}}",
+    "add": "{count, plural, =0 {Choose a piece} one {Add # piece to the board} other {Add # pieces to the board}}",
+    "added": "They are on the board now, as drafts.",
+    "addedBefore": "You had already added pieces from this proposal.",
+    "notAdded": "We could not add them. Try again.",
+    "toBoard": "See the board",
+    "example": {
+      "title": "An example of what it answers",
+      "answer": "**Three pieces** are missing to make the due date:\n\n1. **Teaser email**, a week before. Just the date and an image.\n2. **Story set**, with the same light as the approved photos.\n3. **Page copy**, still a draft today.\n\nI would start with the copy: the other two depend on it."
+    },
+    "errors": {
+      "noCredits": "It takes {needed} credits and {left} are left. They renew on {date}.",
+      "dailyLimit": "Trazzo AI reached its limit for today. Come back tomorrow.",
+      "unavailable": "Trazzo AI is not available right now.",
+      "busy": "It is still answering the last question.",
+      "refused": "Trazzo AI cannot help with that. Nothing was charged.",
+      "tooFast": "You are going very fast. Wait a minute and try again.",
+      "failed": "Something failed and nothing was charged. Try again."
+    }
   }
 }

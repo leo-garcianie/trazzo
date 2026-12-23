@@ -63,7 +63,8 @@
       "on_time": "En tiempo",
       "late": "Atrasado",
       "delivered": "Entregado"
-    }
+    },
+    "ai": "Trazzo IA"
   },
   "piece": {
     "status": {
@@ -833,5 +834,52 @@
     "cancel": "Cancelar",
     "continue": "Continuar",
     "whoFailed": "No pudimos guardarlo. Revisa el correo e inténtalo otra vez."
+  },
+  "ai": {
+    "title": "Trazzo IA",
+    "conversations": "Conversaciones",
+    "new": "Nueva conversación",
+    "older": "Ver mensajes anteriores",
+    "intro": "Pregunta por este proyecto o pide un plan. Trazzo IA lee sus piezas y textos, pero no cambia nada: eso lo decides tú.",
+    "ideas": {
+      "plan": "Planea las piezas que faltan para la entrega",
+      "missing": "¿Qué está en riesgo de atrasarse?",
+      "post": "Escribe un texto corto para redes sobre este proyecto"
+    },
+    "you": "Preguntaste:",
+    "answer": "Respuesta de Trazzo IA",
+    "sources": "{count, plural, one {Leyó # texto} other {Leyó # textos}}",
+    "stopped": "La respuesta se detuvo aquí.",
+    "resume": "Retomar la respuesta",
+    "writing": "Trazzo IA está escribiendo…",
+    "ready": "Respuesta lista.",
+    "question": "Tu pregunta",
+    "placeholder": "Pregunta o pide algo sobre el proyecto",
+    "writesIn": "Escribe en",
+    "es": "Español",
+    "en": "Inglés",
+    "credits": "{count, plural, one {Queda {amount} crédito} other {Quedan {amount} créditos}}",
+    "stop": "Detener",
+    "send": "Enviar",
+    "archived": "El proyecto no está activo: puedes leer la conversación, pero no seguirla.",
+    "proposal": "{count, plural, one {Propone # pieza} other {Propone # piezas}}",
+    "add": "{count, plural, =0 {Elige alguna pieza} one {Agregar # pieza al tablero} other {Agregar # piezas al tablero}}",
+    "added": "Ya están en el tablero, como borradores.",
+    "addedBefore": "Ya habías agregado piezas de esta propuesta.",
+    "notAdded": "No pudimos agregarlas. Inténtalo otra vez.",
+    "toBoard": "Ver el tablero",
+    "example": {
+      "title": "Un ejemplo de lo que responde",
+      "answer": "Faltan **tres piezas** para llegar a la entrega:\n\n1. **Correo de intriga**, una semana antes. Solo la fecha y una imagen.\n2. **Set para Story**, con la misma luz que las fotos ya aprobadas.\n3. **Textos de la página**, que hoy siguen en borrador.\n\nEmpezaría por los textos: las otras dos dependen de ellos."
+    },
+    "errors": {
+      "noCredits": "Hacen falta {needed} créditos y quedan {left}. Se renuevan el {date}.",
+      "dailyLimit": "Trazzo IA llegó a su límite de hoy. Vuelve mañana.",
+      "unavailable": "Trazzo IA no está disponible en este momento.",
+      "busy": "Todavía está respondiendo la pregunta anterior.",
+      "refused": "Trazzo IA no puede ayudar con eso. No se cobró nada.",
+      "tooFast": "Vas muy rápido. Espera un minuto e inténtalo otra vez.",
+      "failed": "Algo falló y no se cobró nada. Inténtalo otra vez."
+    }
   }
 }

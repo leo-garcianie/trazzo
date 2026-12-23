@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { send } from '@/browser/api';
 import { ReviewApiContext, type ReviewApi } from '@/review/review-api';
+import { byLink } from './by-link';
 import { IdentityDialog } from './identity-dialog';
 
 const never = () => () => {};
@@ -35,16 +36,17 @@ export function ClientReview({
   const answer = useRef<(known: boolean) => void>(undefined);
 
   const api = useMemo<ReviewApi>(() => {
+    const headers = byLink(shareToken);
     const askWho = () =>
       new Promise<boolean>((resolve) => {
         answer.current = resolve;
         setAsking(true);
       });
     const act = async (path: string, body: object) => {
-      const error = await send('POST', path, body, shareToken);
+      const error = await send('POST', path, body, headers);
       if (error !== 'share.identity_required') return error;
       if (!(await askWho())) return error;
-      return send('POST', path, body, shareToken);
+      return send('POST', path, body, headers);
     };
     return {
       isClient: true,
