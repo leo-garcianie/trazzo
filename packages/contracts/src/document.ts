@@ -68,6 +68,13 @@ export const plainText = (content: DocumentContent): string =>
     .map((line) => line.map(({ text }) => text ?? '\n').join(''))
     .join('\n');
 
+/** Without words or images there is nothing to read. */
+export function isBlank(content: DocumentContent): boolean {
+  const hasImage = ({ type, content = [] }: DocumentNode): boolean =>
+    type === 'image' || content.some(hasImage);
+  return !plainText(content).trim() && !content.content.some(hasImage);
+}
+
 export const documentSchema = z.strictObject({
   pieceId: z.uuid(),
   content: documentContentSchema,

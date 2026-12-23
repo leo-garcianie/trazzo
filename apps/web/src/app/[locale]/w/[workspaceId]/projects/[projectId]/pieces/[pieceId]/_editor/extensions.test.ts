@@ -27,6 +27,17 @@ describe('what the editor writes', () => {
     ]);
   });
 
+  it('keeps which file an image is, not its address', () => {
+    const { content } = write(
+      '<img data-file="f1" src="/files/f1" alt="A cup" width="40" height="30">',
+    );
+    expect(content[0]).toMatchObject({
+      type: 'image',
+      attrs: { fileId: 'f1', alt: 'A cup' },
+    });
+    expect(content[0].attrs).not.toHaveProperty('src');
+  });
+
   it('leaves out what would not be saved', () => {
     // One bad link would make the API say no to the whole text.
     const content = write(`

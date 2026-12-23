@@ -156,3 +156,24 @@ test('only its author can change a comment', async ({ page }) => {
     comments(page).getByRole('button', { name: 'Opciones de tu comentario' }),
   ).toHaveCount(0);
 });
+
+test('mentions someone in a comment and in its answer', async ({ page }) => {
+  await openPiece(page, 'Lanzamiento, brief creativo');
+  const area = comments(page);
+  await area.getByRole('textbox', { name: 'Nuevo comentario' }).fill('Mira');
+  await area.getByRole('button', { name: 'Mencionar a alguien' }).click();
+  await checkPage(page);
+  const sent = page.waitForRequest(
+    (request) =>
+      request.method() === 'POST' && request.url().endsWith('/threads'),
+  );
+  await page.getByRole('button', { name: 'Julia Sáenz', exact: true }).click();
+  await page.keyboard.type('esto');
+  await area.getByRole('button', { name: 'Comentar', exact: true }).click();
+  const { mentions } = (await sent).postDataJSON() as { mentions: string[] };
+  expect(mentions).toHaveLength(1);
+  const comment = area
+    .getByRole('article')
+    .filter({ hasText: 'Mira @Julia Sáenz esto' });
+  await expect(comment.locator('strong', { hasText: '@Julia' })).toBeVisible();
+});

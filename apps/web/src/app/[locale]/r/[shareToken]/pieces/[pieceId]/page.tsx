@@ -61,6 +61,7 @@ export default async function ClientPiecePage({ params }: Props) {
           <div className={styles.work}>
             {document ? (
               <Text
+                files={`/r/${shareToken}/files`}
                 pieceId={pieceId}
                 document={document}
                 threads={threads}
@@ -105,15 +106,23 @@ function Text({
   threads,
   canComment,
   canReview,
+  files,
 }: {
   pieceId: string;
+  files: string;
   document: NonNullable<SharedPieceDetail['document']>;
   threads: SharedPieceDetail['threads'];
   canComment: boolean;
   canReview: boolean;
 }) {
   const t = useTranslations('review');
-  const view = <DocumentView content={content} notes={commentNotes(threads)} />;
+  const view = (
+    <DocumentView
+      content={content}
+      notes={commentNotes(threads)}
+      files={files}
+    />
+  );
   return (
     <section aria-labelledby="piece-content" className={review.section}>
       <h2 id="piece-content" className="visually-hidden">

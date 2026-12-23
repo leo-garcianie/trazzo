@@ -1,11 +1,15 @@
 import { useTranslations } from 'next-intl';
 import {
+  useId,
+  useRef,
   useState,
   useTransition,
   type ReactNode,
   type SubmitEvent,
 } from 'react';
 import { Button } from '@/components/button/button';
+import { Menu } from '@/components/menu/menu';
+import { addMention, type Person } from './mentions';
 import styles from './comments.module.css';
 
 const ERRORS: Record<string, 'textChanged' | 'nameless'> = {
@@ -20,6 +24,7 @@ export function CommentForm({
   initial,
   autoFocus,
   about,
+  people = [],
   onSend,
   onCancel,
   children,
@@ -30,12 +35,16 @@ export function CommentForm({
   autoFocus?: boolean;
   /** What it talks about. */
   about?: ReactNode;
+  /** Who can be mentioned. */
+  people?: Person[];
   /** Answers null, or what went wrong. */
   onSend: (body: string, form: FormData) => Promise<string | null>;
   onCancel?: () => void;
   children?: ReactNode;
 }) {
   const t = useTranslations('comments');
+  const box = useRef<HTMLTextAreaElement>(null);
+  const menu = useId();
   const [failed, setFailed] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -59,6 +68,7 @@ export function CommentForm({
       <label className={styles.field}>
         {label}
         <textarea
+          ref={box}
           name="body"
           rows={3}
           required
@@ -70,6 +80,19 @@ export function CommentForm({
         />
       </label>
       {children}
+      {people.length > 0 && (
+        <div className={styles.mention}>
+          <span aria-hidden="true">{t('mention')}</span>
+          <Menu
+            id={menu}
+            label={t('mention')}
+            options={people.map((person) => ({
+              text: person.fullName,
+              run: () => addMention(box.current!, person),
+            }))}
+          />
+        </div>
+      )}
       {failed && !pending && (
         <p role="alert" className={styles.error}>
           {t(ERRORS[failed] ?? 'failed')}

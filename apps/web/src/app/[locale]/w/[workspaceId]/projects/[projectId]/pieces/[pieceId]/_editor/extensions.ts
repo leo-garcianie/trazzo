@@ -1,6 +1,7 @@
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { TableKit } from '@tiptap/extension-table';
 import StarterKit from '@tiptap/starter-kit';
+import { Image } from './image';
 
 /** The same addresses the API accepts: documentContentSchema. */
 export const isAddress = (href: string) =>
@@ -22,4 +23,5 @@ export const createExtensions = (
     a11y: { checkboxLabel: (node, done) => taskLabel(node.textContent, done) },
   }),
   TableKit,
+  Image,
 ];

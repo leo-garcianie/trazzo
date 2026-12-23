@@ -1,6 +1,10 @@
 'use client';
 
-import type { CreateReview, CreateThread } from '@trazzo/contracts';
+import type {
+  CreateComment,
+  CreateReview,
+  CreateThread,
+} from '@trazzo/contracts';
 import { createContext, useContext } from 'react';
 import { send } from '@/browser/api';
 
@@ -10,11 +14,11 @@ export type ReviewApi = {
   isClient: boolean;
   comment: (
     pieceId: string,
-    thread: Pick<CreateThread, 'body' | 'visibility'> & {
+    thread: Pick<CreateThread, 'body' | 'visibility' | 'mentions'> & {
       anchor?: CreateThread['anchor'];
     },
   ) => Promise<string | null>;
-  reply: (threadId: string, body: string) => Promise<string | null>;
+  reply: (threadId: string, reply: CreateComment) => Promise<string | null>;
   review: (pieceId: string, review: CreateReview) => Promise<string | null>;
 };
 
@@ -22,8 +26,8 @@ const TEAM: ReviewApi = {
   isClient: false,
   comment: (pieceId, thread) =>
     send('POST', `/pieces/${pieceId}/threads`, thread),
-  reply: (threadId, body) =>
-    send('POST', `/threads/${threadId}/comments`, { body }),
+  reply: (threadId, reply) =>
+    send('POST', `/threads/${threadId}/comments`, reply),
   review: (pieceId, review) =>
     send('POST', `/pieces/${pieceId}/reviews`, review),
 };

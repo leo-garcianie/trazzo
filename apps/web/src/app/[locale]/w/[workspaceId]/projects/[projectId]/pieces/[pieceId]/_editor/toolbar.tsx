@@ -5,6 +5,7 @@ import { useState, type ComponentProps } from 'react';
 import { Icon } from '@/components/icon/icon';
 import { Menu } from '@/components/menu/menu';
 import { Select } from '@/components/select/select';
+import { ImageDialog, type Place } from './image-dialog';
 import { LinkDialog } from './link-dialog';
 import { readFragment, type Range } from './rewrite';
 import { RewriteDialog } from './rewrite-dialog';
@@ -40,12 +41,15 @@ const TABLE = [
 export function Toolbar({
   editor,
   pieceId,
+  place,
 }: {
   editor: Editor;
   pieceId: string;
+  place: Place;
 }) {
   const t = useTranslations('editor');
   const [linking, setLinking] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [rewriting, setRewriting] = useState<Range | null>(null);
   const { on, block, canRewrite } = useEditorState({
     editor,
@@ -96,6 +100,11 @@ export function Toolbar({
         on={on.includes('link')}
         onClick={() => setLinking(true)}
       />
+      <Tool
+        icon="image"
+        label={t('tools.image')}
+        onClick={() => setAdding(true)}
+      />
       {on.includes('table') ? (
         <Menu
           id="table-options"
@@ -127,6 +136,13 @@ export function Toolbar({
           pieceId={pieceId}
           range={rewriting}
           onClose={() => setRewriting(null)}
+        />
+      )}
+      {adding && (
+        <ImageDialog
+          editor={editor}
+          place={place}
+          onClose={() => setAdding(false)}
         />
       )}
       {linking && (
