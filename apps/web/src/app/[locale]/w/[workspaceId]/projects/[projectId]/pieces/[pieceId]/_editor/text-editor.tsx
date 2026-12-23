@@ -49,7 +49,7 @@ export default function TextEditor({
   return (
     <div className={styles.editor}>
       <div className={styles.bar}>
-        <Toolbar editor={editor} />
+        <Toolbar editor={editor} pieceId={document.pieceId} />
         <div className={styles.state}>
           <span>
             {state === 'saved'
