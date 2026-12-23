@@ -18,6 +18,7 @@ import {
 import { ClosedNotice } from './_manage/closed-notice';
 import { ProjectMenu } from './_manage/project-menu';
 import { ProjectPieces } from './_pieces/project-pieces';
+import { Share } from './_share/share';
 import { Summary } from './summary';
 import styles from './page.module.css';
 
@@ -53,18 +54,27 @@ export default async function ProjectPage({ params }: Props) {
     project: texts,
     manageProject,
     cover,
+    share,
   } = await getMessages();
   return (
     <div className={styles.page}>
-      <NextIntlClientProvider messages={{ manageProject, cover }}>
+      <NextIntlClientProvider messages={{ manageProject, cover, share }}>
         <ProjectHeader project={project}>
           {canEdit && (
-            <ProjectMenu
-              project={project}
-              members={members}
-              brandKits={brandKits.map(({ id, name }) => ({ id, name }))}
-              canDelete={isOwner}
-            />
+            <div className={styles.actions}>
+              <Share
+                project={{
+                  id: projectId,
+                  requiresClientApproval: project.requiresClientApproval,
+                }}
+              />
+              <ProjectMenu
+                project={project}
+                members={members}
+                brandKits={brandKits.map(({ id, name }) => ({ id, name }))}
+                canDelete={isOwner}
+              />
+            </div>
           )}
         </ProjectHeader>
         {project.state !== 'active' && (

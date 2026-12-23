@@ -1,7 +1,7 @@
 import { useFormatter } from 'next-intl';
 
 /** "3 mar, 14:05", where the person is. */
-export function useMoment(timeZone: string) {
+export function useMoment(timeZone?: string) {
   const format = useFormatter();
   return (moment: string) =>
     format.dateTime(new Date(moment), {

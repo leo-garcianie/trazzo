@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { pieceHref } from '@/projects/piece-href';
 import { PieceList } from '@/projects/piece-list';
 import { getBriefs, getWorkspace } from '@/server/api';
 import { Empty, ListPage } from '../_shell/list-page';
@@ -26,10 +27,10 @@ export default async function BriefsPage({
         <Empty>{t('empty')}</Empty>
       ) : (
         <PieceList
-          workspaceId={workspaceId}
           items={briefs.map(({ piece, project, excerpt, updatedAt }) => ({
             piece,
-            project,
+            href: pieceHref(workspaceId, project.id, piece.id),
+            project: project.name,
             excerpt,
             fact: t('updated', {
               date: format.dateTime(new Date(updatedAt), {

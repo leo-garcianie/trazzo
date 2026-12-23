@@ -1,8 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { Button } from '@/components/button/button';
-import settings from '../settings.module.css';
-import styles from './members.module.css';
+import { CopyLink } from '@/components/copy-link/copy-link';
 
 export function InvitationLink({
   email,
@@ -12,33 +9,11 @@ export function InvitationLink({
   token: string;
 }) {
   const t = useTranslations('members');
-  const [copied, setCopied] = useState(false);
-  const link = `${window.location.origin}/invitations/accept?token=${token}`;
   return (
-    <div className={styles.link}>
-      <label className={settings.field}>
-        {t('linkFor', { email })}
-        <input
-          readOnly
-          value={link}
-          className={settings.input}
-          onFocus={(event) => event.target.select()}
-        />
-      </label>
-      <Button
-        onClick={() =>
-          // If the browser says no, the link is there to copy it by hand.
-          navigator.clipboard.writeText(link).then(
-            () => setCopied(true),
-            () => setCopied(false),
-          )
-        }
-      >
-        {t('copy')}
-      </Button>
-      <p role="status" className={styles.fact}>
-        {t(copied ? 'copied' : 'linkText')}
-      </p>
-    </div>
+    <CopyLink
+      label={t('linkFor', { email })}
+      link={`${window.location.origin}/invitations/accept?token=${token}`}
+      texts={{ copy: t('copy'), copied: t('copied'), hint: t('linkText') }}
+    />
   );
 }

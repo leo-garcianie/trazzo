@@ -15,12 +15,13 @@ import { FilePreview } from '@/components/file-preview/file-preview';
 import { pieceHref } from '@/projects/piece-href';
 import { ASSET_TONES } from '@/projects/piece-status';
 import { useMoment } from '@/projects/use-moment';
-import { CommentableText } from '../_comments/commentable-text';
-import { TextSection } from '../_editor/text-section';
-import { ManageAsset } from '../_uploads/manage-asset';
-import { Uploads } from '../_uploads/uploads';
-import { ReviewActions } from './review-actions';
-import styles from './review.module.css';
+import { CommentableText } from '@/review/commentable-text';
+import { TextSection } from './_editor/text-section';
+import { ManageAsset } from './_uploads/manage-asset';
+import { Uploads } from './_uploads/uploads';
+import { ReviewActions } from '@/review/review-actions';
+import { commentNotes } from '@/review/threads';
+import styles from '@/review/review.module.css';
 
 type Props = {
   pieceId: string;
@@ -87,16 +88,6 @@ export function TextContent({
     </section>
   );
 }
-
-/** Where the open conversations about a fragment are. */
-const commentNotes = (threads: Thread[]) =>
-  threads.flatMap(({ id, anchor, resolvedAt, comments }) => {
-    if (anchor.type !== 'text' || anchor.start === null || resolvedAt)
-      return [];
-    if (comments.every(({ body }) => body === null)) return [];
-    const { start, end } = anchor;
-    return [{ type: 'comment' as const, id, start, end: end! }];
-  });
 
 /** The files of a piece: each one is decided on its own. */
 export function FilesContent({

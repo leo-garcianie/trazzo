@@ -4,9 +4,10 @@ import type { Thread } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { send } from '@/browser/api';
+
 import { CommentForm } from './comment-form';
 import { Conversation } from './conversation';
+import { useReviewApi } from './review-api';
 import { useTarget } from './target';
 import { isAlive } from './threads';
 import styles from './comments.module.css';
@@ -30,13 +31,15 @@ export function Comments({
   /** The number of each conversation, if this is only about one image. */
   pins?: Record<string, number>;
   /** Who is looking: only they change what they wrote. */
-  me: string;
-  timezone: string;
+  me: string | null;
+  /** The one of the browser, for whoever has no account. */
+  timezone?: string;
   canComment: boolean;
   canResolve: boolean;
 }) {
   const t = useTranslations('comments');
   const router = useRouter();
+  const api = useReviewApi();
   const title = useRef<HTMLHeadingElement>(null);
   const form = useRef<HTMLDivElement>(null);
   const { target, choose } = useTarget();
@@ -50,12 +53,7 @@ export function Comments({
 
   async function start(body: string, form: FormData) {
     const visibility = form.has('share') ? 'shared' : 'internal';
-    const path = `/pieces/${pieceId}/threads`;
-    const error = await send('POST', path, {
-      body,
-      visibility,
-      anchor,
-    });
+    const error = await api.comment(pieceId, { body, visibility, anchor });
     if (!error) choose(null);
     // If the text is another one now, they need to see it.
     if (!error || error === 'thread.text_changed') router.refresh();
@@ -124,10 +122,12 @@ export function Comments({
               )
             }
           >
-            <label className={styles.share}>
-              <input type="checkbox" name="share" />
-              {t('share')}
-            </label>
+            {!api.isClient && (
+              <label className={styles.share}>
+                <input type="checkbox" name="share" />
+                {t('share')}
+              </label>
+            )}
           </CommentForm>
         </div>
       )}

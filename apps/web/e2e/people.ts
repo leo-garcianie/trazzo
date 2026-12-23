@@ -1,10 +1,13 @@
 import { randomInt } from 'node:crypto';
 import { expect, type Page } from '@playwright/test';
 
+/** Each one comes from their own address: the API has limits for each. */
+export const newAddress = () => ({
+  'x-forwarded-for': `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`,
+});
+
 export async function openDemo(page: Page) {
-  // Each one comes from its own address: there is a limit of demos for each.
-  const address = `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`;
-  await page.setExtraHTTPHeaders({ 'x-forwarded-for': address });
+  await page.setExtraHTTPHeaders(newAddress());
   await page.goto('/login');
   await page.getByRole('button', { name: /demo/ }).click();
   await expect(page).toHaveURL(/\/w\/[\w-]+$/);
