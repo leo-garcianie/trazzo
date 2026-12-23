@@ -308,7 +308,8 @@
       "approved": "aprobó «{name}»",
       "changes_requested": "pidió cambios en «{name}»"
     },
-    "old": "Ya no cuenta: hubo cambios después."
+    "old": "Ya no cuenta: hubo cambios después.",
+    "versions": "Versiones"
   },
   "comments": {
     "title": "Comentarios",
@@ -340,7 +341,11 @@
     "deleting": "Eliminando…",
     "deleteTitle": "¿Eliminar tu comentario?",
     "deleteText": "No se puede deshacer. Las respuestas se quedan.",
-    "failed": "No pudimos guardar el cambio. Inténtalo otra vez."
+    "failed": "No pudimos guardar el cambio. Inténtalo otra vez.",
+    "commentFragment": "Comentar este fragmento",
+    "wholePiece": "Comentar toda la pieza",
+    "fragmentGone": "Este fragmento ya no está en el texto.",
+    "textChanged": "El texto cambió y ese fragmento ya no está igual. Selecciónalo otra vez."
   },
   "editor": {
     "edit": "Editar texto",
@@ -390,5 +395,30 @@
     "blocked": "Este texto ya no se puede guardar: alguien más lo cambió o la pieza se cerró. Copia lo que te falte antes de cerrar.",
     "finish": "Terminar",
     "close": "Cerrar"
+  },
+  "versions": {
+    "pageTitle": "Versiones de {title}",
+    "title": "Historial de versiones",
+    "back": "Volver a la pieza",
+    "list": "Versiones",
+    "none": "Todavía no hay versiones. Se guarda una cada vez que alguien termina de escribir.",
+    "unfinished": "El texto cambió después de la última versión. Se guardará otra cuando terminen de escribir.",
+    "version": "Versión {number}",
+    "current": "Versión {number}, actual",
+    "versionOf": "Versión {number}, del {date}",
+    "by": "{name}, {date}",
+    "restoredFrom": "Recuperada de la versión {number}",
+    "first": "Es la primera",
+    "compared": "Comparada con la versión {number}",
+    "sameText": "Mismas palabras que la versión {number}: solo cambió el formato",
+    "added": "Agregado",
+    "removed": "Quitado",
+    "restore": "Recuperar esta versión",
+    "restoreTitle": "¿Recuperar la versión {number}?",
+    "restoreText": "Su texto pasa a ser la versión {next}. Las demás se conservan.",
+    "restoreApproved": "Su texto pasa a ser la versión {next} y las demás se conservan. La pieza pierde su aprobación y vuelve a Borrador.",
+    "restoring": "Recuperando…",
+    "cancel": "Cancelar",
+    "failed": "No pudimos recuperarla. Quizá alguien está escribiendo: inténtalo en un momento."
   }
 }

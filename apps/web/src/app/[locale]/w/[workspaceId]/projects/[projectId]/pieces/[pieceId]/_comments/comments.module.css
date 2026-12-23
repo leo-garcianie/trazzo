@@ -142,3 +142,31 @@
 .resolved .thread {
   margin-top: var(--space-4);
 }
+
+.quote a {
+  text-decoration: underline;
+}
+
+.commentable {
+  position: relative;
+}
+
+.offer {
+  position: absolute;
+  z-index: 1;
+  padding-top: var(--space-2);
+  user-select: none;
+}
+
+.fragment {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.fragment .quote {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}

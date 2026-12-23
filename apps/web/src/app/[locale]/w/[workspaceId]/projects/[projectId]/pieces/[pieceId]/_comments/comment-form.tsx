@@ -14,6 +14,7 @@ export function CommentForm({
   submit,
   initial,
   autoFocus,
+  about,
   onSend,
   onCancel,
   children,
@@ -22,13 +23,15 @@ export function CommentForm({
   submit: string;
   initial?: string;
   autoFocus?: boolean;
+  /** What it talks about. */
+  about?: ReactNode;
   /** Answers null, or what went wrong. */
   onSend: (body: string, form: FormData) => Promise<string | null>;
   onCancel?: () => void;
   children?: ReactNode;
 }) {
   const t = useTranslations('comments');
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   function send(event: SubmitEvent<HTMLFormElement>) {
@@ -39,7 +42,7 @@ export function CommentForm({
     if (!body) return;
     start(async () => {
       const error = await onSend(body, values);
-      setFailed(error !== null);
+      setFailed(error);
       // What did not arrive stays written.
       if (!error) form.reset();
     });
@@ -47,6 +50,7 @@ export function CommentForm({
 
   return (
     <form onSubmit={send} className={styles.form}>
+      {about}
       <label className={styles.field}>
         {label}
         <textarea
@@ -63,7 +67,7 @@ export function CommentForm({
       {children}
       {failed && !pending && (
         <p role="alert" className={styles.error}>
-          {t('failed')}
+          {t(failed === 'thread.text_changed' ? 'textChanged' : 'failed')}
         </p>
       )}
       <div className={styles.actions}>
