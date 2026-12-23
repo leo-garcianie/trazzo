@@ -29,7 +29,9 @@
     "more": "More",
     "account": "Account",
     "workspaces": "Workspaces",
-    "demo": "This is a demo. It is deleted on {date}."
+    "demo": "This is a demo. It is deleted on {date}.",
+    "search": "Search",
+    "sections": "Sections"
   },
   "notFound": {
     "title": "This page does not exist",
@@ -466,5 +468,35 @@
     "point": "Point at a place in the image",
     "pin": "Comment {number}",
     "help": "Click the image to comment on a point. With the keyboard, move it with the arrows and press Enter."
+  },
+  "briefs": {
+    "title": "Briefs",
+    "intro": "The ones of all your active projects.",
+    "empty": "There are no briefs yet. Add one from the board of a project.",
+    "updated": "Written on {date}"
+  },
+  "creatives": {
+    "title": "Creatives",
+    "intro": "The ones of all your active projects.",
+    "formats": "Format",
+    "all": "All",
+    "empty": "There are no creatives yet. Upload the first one from a creative piece.",
+    "noneOfFormat": "There are no creatives with this format.",
+    "pages": "Pages",
+    "newest": "Back to the newest",
+    "older": "See older ones"
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search the workspace",
+    "search": "Search",
+    "intro": "Projects, pieces, texts and files of {name}.",
+    "count": "{count, plural, =0 {No results} one {# result} other {# results}} for “{words}”",
+    "nothing": "Try fewer words, or check how they are written.",
+    "projects": "Projects",
+    "pieces": "Pieces",
+    "files": "Files",
+    "archived": "Archived",
+    "in": "In {piece}, of {project}"
   }
 }

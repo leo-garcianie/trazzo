@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
+import Link from 'next/link';
 import { Avatar } from '@/components/avatar/avatar';
 import { Button } from '@/components/button/button';
 import { Icon } from '@/components/icon/icon';
 import { LanguageSelect } from '@/components/language-select/language-select';
+import { SectionIcon } from '@/components/section-icon/section-icon';
 import { leave, saveLanguage } from '@/server/actions';
 import { getWorkspace } from '@/server/api';
 import { WorkspaceList } from '../_shell/workspace-list';
@@ -30,6 +32,16 @@ export default async function MorePage({
           <p className={styles.workspace}>{workspace.name}</p>
         </div>
       </header>
+      <nav aria-label={t('workspace.sections')} className={styles.sections}>
+        <Link href={`/w/${workspaceId}/briefs`} className={styles.section}>
+          <SectionIcon name="brief" size={20} />
+          {t('briefs.title')}
+        </Link>
+        <Link href={`/w/${workspaceId}/creatives`} className={styles.section}>
+          <SectionIcon name="creative" size={20} />
+          {t('creatives.title')}
+        </Link>
+      </nav>
       <WorkspaceList workspaces={workspaces} current={workspaceId} />
       <LanguageSelect
         label={t('language.label')}
