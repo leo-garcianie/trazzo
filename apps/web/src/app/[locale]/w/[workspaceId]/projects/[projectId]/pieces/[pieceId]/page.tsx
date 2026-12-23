@@ -64,6 +64,7 @@ export default async function PiecePage({ params }: Props) {
     managePiece,
     review: reviewTexts,
     comments,
+    editor,
   } = await getMessages();
   return (
     <div className={styles.page}>
@@ -81,6 +82,7 @@ export default async function PiecePage({ params }: Props) {
           managePiece,
           review: reviewTexts,
           comments,
+          editor,
         }}
       >
         <PieceDetail
@@ -92,7 +94,14 @@ export default async function PiecePage({ params }: Props) {
           <div className={styles.body}>
             <div className={styles.work}>
               {document ? (
-                <TextContent {...review} document={document} />
+                <TextContent
+                  {...review}
+                  document={document}
+                  status={piece.status}
+                  canWrite={canEdit && piece.status !== 'delivered'}
+                  me={profile.id}
+                  timezone={profile.timezone}
+                />
               ) : (
                 <FilesContent {...review} assets={assets} />
               )}

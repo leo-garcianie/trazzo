@@ -134,6 +134,19 @@ describe('Documents (e2e)', () => {
     ]);
   });
 
+  it('does not fill the history while someone keeps their turn', async () => {
+    const team = await people.newTeam();
+    const brief = await newBrief(team);
+    await team.owner.post(`${brief.path}/lock`).expect(200);
+    for (const [index, line] of ['A', 'A B'].entries()) {
+      await brief.save(team.owner, index + 1, line).expect(200);
+      await team.owner.post(`${brief.path}/lock`).expect(200);
+    }
+    expect(await brief.versions()).toHaveLength(0);
+    await team.owner.delete(`${brief.path}/lock`).expect(204);
+    expect(await brief.versions()).toHaveLength(1);
+  });
+
   it('recovers a version without deleting the others', async () => {
     const team = await people.newTeam();
     const brief = await newBrief(team);

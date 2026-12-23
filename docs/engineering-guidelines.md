@@ -73,27 +73,27 @@ docs/
 
 Se usa el [OWASP Top 10:2025](https://top10.owasp.org/2025/) como lista de revisión. Lo principal para Trazzo:
 
-| Riesgo | Qué hacemos |
-|---|---|
-| Acceso indebido | Permiso en la API y por fila, con pruebas por cada rol |
-| Mala configuración | Variables validadas, encabezados de seguridad y nada abierto por defecto |
-| Dependencias | Pocas, con versiones fijas en el lockfile y avisos de Dependabot |
-| Inyección | Consultas con parámetros y entradas validadas |
-| Registro | Quién hizo qué y cuándo, sin contraseñas, enlaces ni contenido privado |
-| Errores mal manejados | Ante la duda se niega el acceso y se deshace la operación |
+| Riesgo                | Qué hacemos                                                              |
+| --------------------- | ------------------------------------------------------------------------ |
+| Acceso indebido       | Permiso en la API y por fila, con pruebas por cada rol                   |
+| Mala configuración    | Variables validadas, encabezados de seguridad y nada abierto por defecto |
+| Dependencias          | Pocas, con versiones fijas en el lockfile y avisos de Dependabot         |
+| Inyección             | Consultas con parámetros y entradas validadas                            |
+| Registro              | Quién hizo qué y cuándo, sin contraseñas, enlaces ni contenido privado   |
+| Errores mal manejados | Ante la duda se niega el acceso y se deshace la operación                |
 
 Ninguna clave se sube a git. `.env.example` lista los nombres, sin valores.
 
 ## Pruebas
 
-| Qué | Herramienta | Cuándo |
-|---|---|---|
-| Reglas de negocio | Vitest | Cada regla nueva |
-| API con base de datos | Vitest y PostgreSQL dentro de Node (PGlite) | Cada ruta: quien puede, quien no puede y dato inválido |
-| Permisos por fila | Vitest y PGlite, con las migraciones reales † | Cada tabla y cada rol |
-| Componentes de la web | Vitest y Testing Library | Los que responden a clics o deciden algo |
-| Cada pantalla | Playwright y axe | Accesibilidad, español, inglés y 360 px |
-| Recorridos principales | Playwright | Pocos: los de [Plan de construcción](build-plan.md#pruebas) |
+| Qué                    | Herramienta                                   | Cuándo                                                      |
+| ---------------------- | --------------------------------------------- | ----------------------------------------------------------- |
+| Reglas de negocio      | Vitest                                        | Cada regla nueva                                            |
+| API con base de datos  | Vitest y PostgreSQL dentro de Node (PGlite)   | Cada ruta: quien puede, quien no puede y dato inválido      |
+| Permisos por fila      | Vitest y PGlite, con las migraciones reales † | Cada tabla y cada rol                                       |
+| Componentes de la web  | Vitest y Testing Library                      | Los que responden a clics o deciden algo                    |
+| Cada pantalla          | Playwright y axe                              | Accesibilidad, español, inglés y 360 px                     |
+| Recorridos principales | Playwright                                    | Pocos: los de [Plan de construcción](build-plan.md#pruebas) |
 
 - No se usa Docker. Las pruebas corren en memoria y no tocan el proyecto de Supabase.
 - Se prueba lo que ve la persona: en Playwright se busca por rol y texto, no por clases.

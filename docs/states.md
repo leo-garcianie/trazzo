@@ -18,15 +18,15 @@ stateDiagram-v2
   delivered --> draft: reabrir
 ```
 
-| Cambio | Quién | Condición |
-|---|---|---|
-| Mandar a revisión | Propietario, editor | Tiene contenido: texto o al menos un archivo listo |
-| Aprobar | Propietario, editor, cliente | Si el proyecto requiere al cliente, solo su aprobación cierra la pieza |
-| Pedir cambios | Propietario, editor, cliente | Con un comentario |
-| Retirar de revisión | Propietario, editor | Ninguna |
-| Entregar | Propietario, editor | Siempre a mano |
-| Editar una aprobada | Propietario, editor | La app avisa que se pierde la aprobación |
-| Reabrir | Propietario, editor | Ninguna |
+| Cambio              | Quién                        | Condición                                                              |
+| ------------------- | ---------------------------- | ---------------------------------------------------------------------- |
+| Mandar a revisión   | Propietario, editor          | Tiene contenido: texto o al menos un archivo listo                     |
+| Aprobar             | Propietario, editor, cliente | Si el proyecto requiere al cliente, solo su aprobación cierra la pieza |
+| Pedir cambios       | Propietario, editor, cliente | Con un comentario                                                      |
+| Retirar de revisión | Propietario, editor          | Ninguna                                                                |
+| Entregar            | Propietario, editor          | Siempre a mano                                                         |
+| Editar una aprobada | Propietario, editor          | La app avisa que se pierde la aprobación                               |
+| Reabrir             | Propietario, editor          | Ninguna                                                                |
 
 Arrastrar una tarjeta a Aprobado equivale a aprobarla: queda firmada por quien la movió, y aprueba todas sus variaciones pendientes. Si el proyecto requiere la aprobación del cliente, la columna no la acepta y explica por qué.
 
