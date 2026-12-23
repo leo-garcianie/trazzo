@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Icon } from '@/components/icon/icon';
 import { todayIn } from '@/projects/project-status';
 import { getMembers, getPiece, getProject, getWorkspace } from '@/server/api';
 import { PieceDetail } from './piece-detail';
@@ -33,6 +34,7 @@ export default async function PiecePage({ params }: Props) {
         href={`/w/${workspaceId}/projects/${projectId}`}
         className={styles.project}
       >
+        <Icon name="back" />
         {project.name}
       </Link>
       <NextIntlClientProvider messages={{ board, piece: texts, managePiece }}>
