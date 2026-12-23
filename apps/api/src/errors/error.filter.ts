@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import {
   Catch,
   HttpException,
+  HttpStatus,
   Logger,
   type ArgumentsHost,
   type ExceptionFilter,
@@ -20,6 +21,8 @@ const DEFAULT_CODES: Record<number, string> = {
   429: 'request.rate_limited',
 };
 
+const MISSING_KEY: number = HttpStatus.SERVICE_UNAVAILABLE;
+
 @Catch()
 export class ErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger(ErrorFilter.name);
@@ -32,7 +35,10 @@ export class ErrorFilter implements ExceptionFilter {
     const requestId = randomUUID();
     const status = error instanceof HttpException ? error.getStatus() : 500;
 
-    if (status >= 500) {
+    // A missing key was already said when starting: see main.ts.
+    const isKnown =
+      error instanceof AppError && error.getStatus() === MISSING_KEY;
+    if (status >= 500 && !isKnown) {
       this.logger.error(
         `Request ${requestId} failed`,
         error instanceof Error ? error.stack : String(error),
