@@ -1,9 +1,16 @@
-import type { Asset, Document, Project } from '@trazzo/contracts';
+import {
+  plainText,
+  type Asset,
+  type Document,
+  type PieceStatus,
+  type Project,
+} from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { Chip } from '@/components/chip/chip';
 import { DocumentView } from '@/components/document-view/document-view';
 import { FilePreview } from '@/components/file-preview/file-preview';
 import { ASSET_TONES } from '@/projects/piece-status';
+import { TextSection } from '../_editor/text-section';
 import { ReviewActions } from './review-actions';
 import styles from './review.module.css';
 
@@ -17,23 +24,41 @@ type Props = {
 /** The text of a piece, and what to do with it. */
 export function TextContent({
   document,
+  status,
+  canWrite,
+  me,
+  timezone,
   ...review
-}: Props & { document: Document }) {
+}: Props & {
+  document: Document;
+  status: PieceStatus;
+  canWrite: boolean;
+  me: string;
+  timezone: string;
+}) {
   const t = useTranslations('review');
-  const { content, revision } = document;
+  const { content, revision, editing } = document;
   return (
     <section aria-labelledby="piece-content" className={styles.section}>
       <h2 id="piece-content" className={styles.heading}>
         {t('text')}
       </h2>
-      {content.content.length > 0 ? (
-        <div className={styles.text}>
-          <DocumentView content={content} />
-        </div>
-      ) : (
-        <p className={styles.none}>{t('noText')}</p>
-      )}
-      <ReviewActions {...review} subject={{ documentRevision: revision }} />
+      <TextSection
+        pieceId={document.pieceId}
+        status={status}
+        writer={editing && editing.id !== me ? editing.fullName : null}
+        canWrite={canWrite}
+        timezone={timezone}
+      >
+        {plainText(content).trim() ? (
+          <div className={styles.text}>
+            <DocumentView content={content} />
+          </div>
+        ) : (
+          <p className={styles.none}>{t('noText')}</p>
+        )}
+        <ReviewActions {...review} subject={{ documentRevision: revision }} />
+      </TextSection>
     </section>
   );
 }

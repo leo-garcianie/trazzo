@@ -341,5 +341,54 @@
     "deleteTitle": "Delete your comment?",
     "deleteText": "This cannot be undone. The replies stay.",
     "failed": "We could not save the change. Try again."
+  },
+  "editor": {
+    "edit": "Edit text",
+    "opening": "Opening…",
+    "cancel": "Cancel",
+    "writer": "{name} is writing now. You can edit when they finish.",
+    "locked": "Someone else is writing. Try again in a moment.",
+    "failed": "We could not open the text. Try again.",
+    "approvedTitle": "Edit an approved text?",
+    "approvedText": "Changing it loses its approval, and the piece goes back to Draft.",
+    "text": "Text of the piece",
+    "format": "Format",
+    "block": "Kind of text",
+    "blocks": {
+      "paragraph": "Text",
+      "title": "Title",
+      "subtitle": "Subtitle"
+    },
+    "tools": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "bulletList": "List",
+      "orderedList": "Numbered list",
+      "taskList": "Task list",
+      "blockquote": "Quote",
+      "link": "Link",
+      "table": "Insert table"
+    },
+    "tableOptions": "Table options",
+    "table": {
+      "addRow": "Add row",
+      "addColumn": "Add column",
+      "deleteRow": "Remove row",
+      "deleteColumn": "Remove column",
+      "deleteTable": "Remove table"
+    },
+    "taskDone": "Done: {text}",
+    "taskToDo": "To do: {text}",
+    "address": "Address",
+    "wrongAddress": "Write a web address or an email.",
+    "saveLink": "Save link",
+    "unlink": "Remove link",
+    "saved": "Saved: {date}",
+    "saving": "Saving…",
+    "notSaved": "Not saved",
+    "retrying": "Trazzo cannot be reached. We keep trying to save: do not close this page.",
+    "blocked": "This text can no longer be saved: someone else changed it, or the piece was closed. Copy what you need before you close it.",
+    "finish": "Finish",
+    "close": "Close"
   }
 }

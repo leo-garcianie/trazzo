@@ -1,0 +1,118 @@
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.writer {
+  color: var(--review-dark);
+}
+
+.error {
+  color: var(--clay-dark);
+}
+
+.editor {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* It stays in sight in a long text. */
+.bar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) 0;
+  background: var(--white);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.tool {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.tool:hover {
+  background: var(--oat);
+}
+
+.tool[aria-pressed='true'] {
+  background: var(--sage);
+  color: var(--green-dark);
+}
+
+.state {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.input {
+  min-height: 14rem;
+  padding: var(--space-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+/* The editor makes its own elements for these. */
+.input :global(ul[data-type='taskList']) {
+  padding: 0;
+  list-style: none;
+}
+
+.input :global(ul[data-type='taskList'] > li) {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.input :global(.tableWrapper) {
+  overflow-x: auto;
+}
+
+.input table {
+  border-collapse: collapse;
+}
+
+.input :is(th, td) {
+  position: relative;
+  min-width: 6rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.input :global(.selectedCell) {
+  background: var(--sage);
+}
+
+.input input[type='checkbox'] {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--green);
+}
