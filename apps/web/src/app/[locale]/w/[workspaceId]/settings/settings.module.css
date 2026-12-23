@@ -1,0 +1,96 @@
+.settings {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 44rem;
+}
+
+.settings > * {
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text-lg);
+  letter-spacing: -0.03em;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  padding: var(--space-2) 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+}
+
+.tab[aria-current] {
+  border-color: var(--green);
+  color: var(--ink);
+}
+
+.sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+}
+
+.section {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.section > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.heading {
+  font-size: var(--text-heading);
+}
+
+.text {
+  color: var(--ink-soft);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+  width: min(28rem, 100%);
+}
+
+.form > button {
+  justify-self: start;
+}
+
+.field {
+  display: grid;
+  gap: 0.4375rem;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control);
+  padding: 0 0.625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.error {
+  color: var(--clay-dark);
+}
+
+.done {
+  color: var(--green);
+}

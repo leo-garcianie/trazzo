@@ -14,19 +14,21 @@ export function ConfirmDialog({
 }: {
   title: string;
   text: string;
-  labels: Record<'cancel' | 'confirm' | 'pending' | 'failed', string>;
+  labels: Record<'cancel' | 'confirm' | 'pending', string> & {
+    failed: string | ((error: string) => string);
+  };
   /** Answers null, or what went wrong. */
   run: () => Promise<string | null>;
   onDone: () => void;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const confirm = () =>
     start(async () => {
       const error = await run();
-      setFailed(error !== null);
+      setError(error);
       if (error) return;
       dialog.current?.close();
       onDone();
@@ -41,9 +43,11 @@ export function ConfirmDialog({
       <p id="confirm-text" className={styles.text}>
         {text}
       </p>
-      {failed && !pending && (
+      {error && !pending && (
         <p role="alert" className={styles.error}>
-          {labels.failed}
+          {typeof labels.failed === 'string'
+            ? labels.failed
+            : labels.failed(error)}
         </p>
       )}
       <footer className={styles.footer}>
