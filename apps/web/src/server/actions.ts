@@ -10,10 +10,16 @@ import {
   type NewProject,
 } from '@trazzo/contracts';
 import { revalidatePath } from 'next/cache';
+import { cookies } from 'next/headers';
 import { redirect, unstable_rethrow } from 'next/navigation';
 import { z } from 'zod';
 import { api, ApiError } from './api';
 import { env } from './env';
+import {
+  INVITATION_COOKIE,
+  INVITATION_SECONDS,
+  invitationTokenSchema,
+} from './invitation';
 import { readToken, sessionClient } from './session';
 
 export type EnterError = 'busy' | 'failed';
@@ -30,7 +36,7 @@ export async function enter(
     next =
       form.get('method') === 'demo'
         ? await startDemo(locale)
-        : await askGoogle();
+        : await askGoogle(form.get('invitation'));
   } catch (error) {
     if (error instanceof ApiError && error.status === 429) return 'busy';
     console.error(error);
@@ -75,11 +81,26 @@ export async function createProject(
   redirect(`/w/${workspaceId}/projects/${id}`);
 }
 
-async function askGoogle() {
+async function askGoogle(invitation: unknown) {
+  const token = invitationTokenSchema.safeParse(invitation);
+  const store = await cookies();
+  // The callback has one address, so what to do next goes in a cookie.
+  if (token.success)
+    store.set(INVITATION_COOKIE, token.data, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: env().WEB_URL.startsWith('https:'),
+      maxAge: INVITATION_SECONDS,
+    });
+  else store.delete(INVITATION_COOKIE);
   const { auth } = await sessionClient();
   const { data, error } = await auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: `${env().WEB_URL}/auth/callback` },
+    options: {
+      redirectTo: `${env().WEB_URL}/auth/callback`,
+      // An invitation is for one email: they choose which account.
+      queryParams: token.success ? { prompt: 'select_account' } : undefined,
+    },
   });
   if (error) throw error;
   return data.url;

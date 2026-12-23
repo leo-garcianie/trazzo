@@ -33,3 +33,7 @@
   color: var(--ink-muted);
   text-align: center;
 }
+
+.accept {
+  margin-bottom: var(--space-3);
+}

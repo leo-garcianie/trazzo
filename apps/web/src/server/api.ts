@@ -173,8 +173,12 @@ export const getUnread = cache(
     (await api('/me/notifications?limit=1', notificationsPageSchema)).unread,
 );
 
+/** The invitations only come for an owner. */
+export const getMembersAndInvitations = (workspaceId: string) =>
+  api(`/workspaces/${workspaceId}/members`, membersSchema);
+
 export const getMembers = async (workspaceId: string) =>
-  (await api(`/workspaces/${workspaceId}/members`, membersSchema)).members;
+  (await getMembersAndInvitations(workspaceId)).members;
 
 /** For a while only. Null when the files are not available. */
 export async function getFileUrl(id: string) {

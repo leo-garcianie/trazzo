@@ -16,7 +16,8 @@
     "errors": {
       "busy": "Ya se abrieron muchas demos desde tu red. Inténtalo de nuevo en una hora.",
       "failed": "No pudimos darte acceso. Inténtalo otra vez."
-    }
+    },
+    "another": "Usar otra cuenta de Google"
   },
   "workspace": {
     "hello": "Hola, {name}",
@@ -577,5 +578,109 @@
     "failed": "No pudimos guardarlo. Inténtalo otra vez.",
     "empty": "Te avisaremos cuando alguien te mencione, te asigne una pieza o responda.",
     "older": "Ver más antiguas"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "profile": "Perfil",
+    "workspace": "Espacio",
+    "members": "Miembros"
+  },
+  "profile": {
+    "name": "Nombre",
+    "job": "Puesto",
+    "timezone": "Zona horaria",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "saved": "Cambios guardados.",
+    "failed": "No pudimos guardarlo. Inténtalo otra vez.",
+    "data": "Tus datos",
+    "dataText": "Tu perfil, tus comentarios, tus revisiones y tus conversaciones con Trazzo IA, en un archivo.",
+    "download": "Descargar mis datos",
+    "delete": "Eliminar mi cuenta",
+    "deleteText": "Se borran tu nombre y tu correo. Lo que hiciste en espacios compartidos se conserva, sin tu nombre.",
+    "deleteTitle": "¿Eliminar tu cuenta?",
+    "deleteWarning": "No se puede deshacer. Si eres el único propietario de algún espacio, antes te diremos cuáles.",
+    "orphans": "Eres el único propietario de estos espacios. Se borrarán con todo lo que tienen dentro:",
+    "orphan": "{name} ({people, plural, one {solo tú} other {# personas}})",
+    "handOver": "Para conservar uno, cancela y haz propietaria a otra persona desde Miembros.",
+    "cancel": "Cancelar",
+    "confirm": "Eliminar mi cuenta",
+    "confirmAll": "Eliminar cuenta y espacios",
+    "deleteFailed": "No pudimos eliminarla. Inténtalo otra vez."
+  },
+  "workspaceSettings": {
+    "name": "Nombre del espacio",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "saved": "Cambios guardados.",
+    "failed": "No pudimos guardarlo. Inténtalo otra vez.",
+    "onlyOwners": "Este espacio es {name}. Solo sus propietarios pueden cambiarle el nombre.",
+    "another": "Otro espacio",
+    "anotherText": "Para separar un equipo o un negocio. Cada espacio tiene su plan, sus proyectos y sus miembros.",
+    "leave": "Salir del espacio",
+    "leaveText": "Dejas de verlo, y lo que hiciste se conserva.",
+    "leaveTitle": "¿Salir de {name}?",
+    "leaveWarning": "Para volver, alguien tendrá que invitarte otra vez.",
+    "leaveConfirm": "Salir",
+    "leaving": "Saliendo…",
+    "lastOwner": "Eres el único propietario. Antes de salir, haz propietaria a otra persona desde Miembros.",
+    "cancel": "Cancelar"
+  },
+  "createWorkspace": {
+    "title": "No tienes ningún espacio",
+    "text": "Crea uno para empezar, o abre el enlace de una invitación.",
+    "name": "Nombre del espacio nuevo",
+    "create": "Crear espacio",
+    "creating": "Creando…",
+    "failed": "No pudimos crearlo. Inténtalo otra vez."
+  },
+  "members": {
+    "people": "{count, plural, one {# persona} other {# personas}}",
+    "me": "(tú)",
+    "roleOf": "Rol de {name}",
+    "remove": "Quitar",
+    "removeName": "Quitar a {name}",
+    "removeTitle": "¿Quitar a {name}?",
+    "removeText": "Pierde el acceso de inmediato. Lo que hizo se conserva.",
+    "removing": "Quitando…",
+    "cancel": "Cancelar",
+    "failed": "No pudimos hacerlo. Inténtalo otra vez.",
+    "invite": "Invitar",
+    "inviteText": "Crea un enlace y envíaselo tú. Solo sirve para ese correo, durante 7 días.",
+    "email": "Correo",
+    "role": "Rol",
+    "createLink": "Crear enlace",
+    "noRoom": "Tu plan no tiene lugar para más personas. Las invitaciones pendientes también cuentan.",
+    "alreadyPending": "Ese correo ya tiene una invitación pendiente. Puedes crear un enlace nuevo abajo.",
+    "wrongEmail": "Revisa el correo.",
+    "linkFor": "Enlace para {email}",
+    "linkText": "Cópialo ahora: después tendrás que crear otro.",
+    "copy": "Copiar",
+    "copied": "Enlace copiado.",
+    "pending": "Invitaciones pendientes",
+    "expires": "Vence el {date}",
+    "expired": "Venció el {date}",
+    "newLink": "Crear otro enlace",
+    "newLinkFor": "Crear otro enlace para {email}",
+    "revoke": "Anular",
+    "revokeFor": "Anular la invitación de {email}",
+    "roles": "Qué puede hacer cada rol",
+    "can": {
+      "owner": "Todo, incluidos los pagos, las personas y eliminar proyectos.",
+      "editor": "Crea, edita, aprueba y comparte. No ve los pagos.",
+      "viewer": "Ve los proyectos y comenta. No ve el presupuesto."
+    }
+  },
+  "invitation": {
+    "title": "Te invitaron a Trazzo",
+    "enter": "Entra con la cuenta de Google del correo al que llegó la invitación.",
+    "accept": "Entraste como {name}. Acepta para unirte al espacio.",
+    "join": "Aceptar invitación",
+    "failed": "No pudimos aceptarla. Inténtalo otra vez.",
+    "gone": "Este enlace ya no sirve. Pide uno nuevo a quien te invitó.",
+    "wrongEmail": "La invitación a {workspaceName} es para otro correo. Usa esa cuenta o pide otra invitación a {invitedBy}.",
+    "expired": "La invitación a {workspaceName} venció. Pide otra a {invitedBy}.",
+    "revoked": "La invitación a {workspaceName} fue anulada. Pide otra a {invitedBy}.",
+    "used": "La invitación a {workspaceName} ya se usó. Pide otra a {invitedBy}."
   }
 }

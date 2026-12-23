@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { LOCALE_COOKIE, LOCALE_SECONDS } from '@/i18n/routing';
 import { api } from '@/server/api';
 import { env } from '@/server/env';
+import { INVITATION_COOKIE, invitationTokenSchema } from '@/server/invitation';
 import { sessionClient } from '@/server/session';
 
 const JUST_NOW = 60_000;
@@ -34,7 +35,15 @@ export async function GET(
       token,
     }));
   }
-  const response = NextResponse.redirect(WEB_URL);
+  const invitation = invitationTokenSchema.safeParse(
+    request.cookies.get(INVITATION_COOKIE)?.value,
+  );
+  const response = NextResponse.redirect(
+    invitation.success
+      ? `${WEB_URL}/invitations/accept?token=${invitation.data}`
+      : WEB_URL,
+  );
+  response.cookies.delete(INVITATION_COOKIE);
   response.cookies.set(LOCALE_COOKIE, profile.locale, {
     maxAge: LOCALE_SECONDS,
     sameSite: 'lax',

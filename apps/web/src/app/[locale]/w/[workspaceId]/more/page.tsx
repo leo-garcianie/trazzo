@@ -45,6 +45,13 @@ export default async function MorePage({
           <Icon name="activity" size={20} />
           {t('activity.title')}
         </Link>
+        <Link
+          href={`/w/${workspaceId}/settings/profile`}
+          className={styles.section}
+        >
+          <Icon name="settings" size={20} />
+          {t('settings.title')}
+        </Link>
       </nav>
       <WorkspaceList workspaces={workspaces} current={workspaceId} />
       <LanguageSelect

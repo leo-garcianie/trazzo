@@ -1,0 +1,100 @@
+.list {
+  width: 100%;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.person {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.name {
+  font-weight: var(--medium);
+  overflow-wrap: anywhere;
+}
+
+.me,
+.fact {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.fact span {
+  margin-left: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.error {
+  flex-basis: 100%;
+  color: var(--clay-dark);
+}
+
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.invite > label:first-child {
+  flex: 1 1 14rem;
+}
+
+.link {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.link > p {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+}
+
+.pending {
+  margin-top: var(--space-3);
+  font-size: var(--text-base);
+}
+
+.pending + .list {
+  margin-top: 0;
+}
+
+.roles {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+}
+
+.roles dt {
+  font-weight: var(--medium);
+}
+
+.roles dd {
+  margin: 0;
+  color: var(--ink-soft);
+}
