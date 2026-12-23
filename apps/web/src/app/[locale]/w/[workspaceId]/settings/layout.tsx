@@ -23,15 +23,17 @@ function Tabs({ params }: Pick<Props, 'params'>) {
   const t = useTranslations('settings');
   return (
     <nav aria-label={t('title')} className={styles.tabs}>
-      {(['profile', 'workspace', 'members', 'plan'] as const).map((tab) => (
-        <NavLink
-          key={tab}
-          href={`/w/${workspaceId}/settings/${tab}`}
-          className={styles.tab}
-        >
-          {t(tab)}
-        </NavLink>
-      ))}
+      {(['profile', 'workspace', 'members', 'brand-kits', 'plan'] as const).map(
+        (tab) => (
+          <NavLink
+            key={tab}
+            href={`/w/${workspaceId}/settings/${tab}`}
+            className={styles.tab}
+          >
+            {t(tab)}
+          </NavLink>
+        ),
+      )}
     </nav>
   );
 }

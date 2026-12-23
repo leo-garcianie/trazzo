@@ -8,7 +8,13 @@ import { Cover } from '@/components/cover/cover';
 import { goneOn } from '@/projects/days';
 import { countPieces, dayIn, todayIn } from '@/projects/project-status';
 import { useDueDate } from '@/projects/use-due-date';
-import { getMembers, getPieces, getProject, getWorkspace } from '@/server/api';
+import {
+  getBrandKits,
+  getMembers,
+  getPieces,
+  getProject,
+  getWorkspace,
+} from '@/server/api';
 import { ClosedNotice } from './_manage/closed-notice';
 import { ProjectMenu } from './_manage/project-menu';
 import { ProjectPieces } from './_pieces/project-pieces';
@@ -24,11 +30,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { workspaceId, projectId } = await params;
-  const [{ profile, workspace }, project, members] = await Promise.all([
-    getWorkspace(workspaceId),
-    getProject(projectId),
-    getMembers(workspaceId),
-  ]);
+  const [{ profile, workspace }, project, members, brandKits] =
+    await Promise.all([
+      getWorkspace(workspaceId),
+      getProject(projectId),
+      getMembers(workspaceId),
+      getBrandKits(workspaceId),
+    ]);
   if (project.workspaceId !== workspaceId) notFound();
   // The pieces of a deleted project cannot be seen until it is recovered.
   const pieces =
@@ -54,6 +62,7 @@ export default async function ProjectPage({ params }: Props) {
             <ProjectMenu
               project={project}
               members={members}
+              brandKits={brandKits.map(({ id, name }) => ({ id, name }))}
               canDelete={isOwner}
             />
           )}

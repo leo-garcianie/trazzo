@@ -6,6 +6,9 @@ export const brandColorSchema = z.strictObject({
   hex: z.string().regex(/^#[\dA-F]{6}$/i),
 });
 
+/** The one of a color that was just added, until they choose it. */
+export const NEW_BRAND_COLOR = '#000000';
+
 export const brandKitSchema = z.strictObject({
   id: z.uuid(),
   workspaceId: z.uuid(),
