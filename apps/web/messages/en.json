@@ -263,5 +263,83 @@
     "undoing": "Undoing…",
     "failed": "We could not save the change. Check the details and try again.",
     "conflict": "Someone else changed this piece while you were editing it. Close this window to see how it is now, and try again."
+  },
+  "document": {
+    "done": "Done",
+    "toDo": "To do"
+  },
+  "review": {
+    "text": "Text",
+    "files": "Files",
+    "noText": "It has no text yet.",
+    "noFiles": "It has no files yet.",
+    "open": "Open “{name}” in another tab",
+    "version": "Version {number}",
+    "status": {
+      "pending": "To review",
+      "approved": "Approved",
+      "changes_requested": "Changes requested"
+    },
+    "approve": "Approve",
+    "approveNamed": "Approve “{name}”",
+    "request": "Request changes",
+    "requestNamed": "Request changes to “{name}”",
+    "what": "What needs to change?",
+    "cancel": "Cancel",
+    "send": "Request changes",
+    "sending": "Sending…",
+    "clientCloses": "In this project, the client gives the final approval. Yours is kept on record.",
+    "done": {
+      "approved": "You approved it.",
+      "changes_requested": "You requested changes. Your comment is in the conversation.",
+      "noted": "Your approval is on record. The client still has to approve."
+    },
+    "errors": {
+      "outdated": "There is a newer version. Review it before you decide.",
+      "not_in_review": "This piece is no longer in review.",
+      "failed": "We could not save your decision. Try again."
+    },
+    "decisions": "Decisions",
+    "decided": {
+      "approved": "approved",
+      "changes_requested": "requested changes"
+    },
+    "decidedOn": {
+      "approved": "approved “{name}”",
+      "changes_requested": "requested changes to “{name}”"
+    },
+    "old": "It no longer counts: there were changes later."
+  },
+  "comments": {
+    "title": "Comments",
+    "none": "There are no comments yet.",
+    "new": "New comment",
+    "share": "The client sees it too",
+    "comment": "Comment",
+    "reply": "Reply",
+    "yourReply": "Your reply",
+    "sharedReply": "Your reply, which the client sees too",
+    "shared": "The client sees it",
+    "client": "Client",
+    "edited": "edited",
+    "deleted": "Deleted comment",
+    "about": "About “{name}”",
+    "resolve": "Resolve",
+    "reopen": "Reopen",
+    "resolved": "Resolved ({count})",
+    "saidResolved": "Conversation resolved.",
+    "saidReopened": "Conversation reopened.",
+    "saidDeleted": "Comment deleted.",
+    "options": "Options for your comment",
+    "edit": "Edit",
+    "delete": "Delete",
+    "yourComment": "Your comment",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "deleteTitle": "Delete your comment?",
+    "deleteText": "This cannot be undone. The replies stay.",
+    "failed": "We could not save the change. Try again."
   }
 }

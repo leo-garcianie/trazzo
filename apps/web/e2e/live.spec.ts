@@ -97,6 +97,24 @@ test('shows at once what someone else changes', async ({ page }) => {
   await expect(inReview(page)).toHaveCount(0);
 });
 
+test('shows at once what someone says about a piece', async ({ page }) => {
+  const realtime = new FakeRealtime();
+  await realtime.serve(page);
+  await openDemo(page);
+  await page.getByRole('link', { name: 'Lanzamiento, brief creativo' }).click();
+  await expect(page.getByRole('region', { name: 'Texto' })).toBeVisible();
+  const [project, , pieceId] = page.url().split('/').slice(-3);
+  await expect.poll(() => realtime.joins.length).toBe(1);
+  await page.waitForLoadState('networkidle');
+
+  const data = { body: '¿Lo vemos hoy?' };
+  const path = `/api/v1/pieces/${pieceId}/threads`;
+  expect((await page.request.post(path, { data })).status()).toBe(201);
+  await expect(page.getByText(data.body)).toHaveCount(0);
+  realtime.announce(`project:${project}`, 'thread.changed', { pieceId });
+  await expect(page.getByText(data.body)).toBeVisible();
+});
+
 test('gives nothing to whoever has not entered', async ({ request }) => {
   expect((await request.get('/live')).status()).toBe(401);
 });

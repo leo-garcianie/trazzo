@@ -5,9 +5,16 @@ import { getFileUrl } from '@/server/api';
 import styles from './file-preview.module.css';
 
 /** What a file looks like. Those that are not images get an icon. */
-export function FilePreview({ file }: { file: FoundFile['file'] }) {
+export function FilePreview({
+  file,
+  whole,
+}: {
+  file: FoundFile['file'];
+  /** Without cutting it, to decide about it. */
+  whole?: boolean;
+}) {
   return (
-    <span className={styles.preview}>
+    <span className={`${styles.preview} ${whole ? styles.whole : ''}`}>
       <SectionIcon name="files" size={24} />
       {file.mimeType.startsWith('image/') && <FileImage id={file.id} />}
     </span>
