@@ -1,6 +1,8 @@
 import 'server-only';
 import {
+  aiMessagesPageSchema,
   assetSchema,
+  conversationSchema,
   briefSchema,
   creativesPageSchema,
   searchResultsSchema,
@@ -190,6 +192,14 @@ export const getBrandKits = (workspaceId: string) =>
   api(`/workspaces/${workspaceId}/brand-kits`, brandKitSchema.array());
 
 /** For whoever can edit. */
+/** The ones of this person: nobody else sees them. */
+export const getConversations = (projectId: string) =>
+  api(`/projects/${projectId}/conversations`, conversationSchema.array());
+
+/** The newest first. */
+export const getChatMessages = (conversationId: string) =>
+  api(`/conversations/${conversationId}/messages`, aiMessagesPageSchema);
+
 export const getUsage = (workspaceId: string) =>
   api(`/workspaces/${workspaceId}/usage`, usageSchema);
 

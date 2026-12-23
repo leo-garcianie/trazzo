@@ -1,0 +1,272 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.5rem;
+  justify-self: start;
+  color: var(--ink-soft);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.conversations {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+}
+
+.conversation {
+  flex: none;
+  max-width: 14rem;
+  padding: var(--space-2) var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-small);
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation:hover,
+.conversation[aria-current] {
+  background: var(--oat);
+  color: var(--ink);
+}
+
+.chat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  justify-items: start;
+  width: 100%;
+  max-width: 46rem;
+}
+
+.title {
+  font-size: var(--text-lg);
+  letter-spacing: -0.03em;
+}
+
+.start {
+  display: grid;
+  gap: var(--space-4);
+  color: var(--ink-soft);
+}
+
+.ideas,
+.messages {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.messages {
+  gap: var(--space-5);
+}
+
+/* A long one does not fit in one line of a phone. */
+.ideas button {
+  padding-block: var(--space-1);
+  text-align: left;
+  white-space: normal;
+}
+
+.question {
+  width: fit-content;
+  max-width: 34rem;
+  margin-left: auto;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--sage);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.sources,
+.note,
+.writing,
+.credits {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.sources summary {
+  min-height: 1.5rem;
+  cursor: pointer;
+}
+
+.sources ul {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.sources li {
+  min-height: 1.5rem;
+}
+
+.sources a,
+.proposal a {
+  color: var(--green);
+  font-weight: var(--medium);
+}
+
+.formatted {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.formatted h3 {
+  font-size: var(--text-heading);
+}
+
+.formatted ul,
+.formatted ol {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.formatted pre {
+  overflow-x: auto;
+}
+
+.formatted strong {
+  font-weight: var(--bold);
+}
+
+.proposal,
+.example {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.example h2 {
+  font-size: var(--text-heading);
+}
+
+.proposal h3 {
+  font-size: var(--text-base);
+}
+
+.proposal ul {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.piece {
+  display: flex;
+  align-items: start;
+  gap: var(--space-2);
+  font-weight: var(--medium);
+}
+
+.piece small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.end {
+  width: 100%;
+  height: 1px;
+  /* So what is written stays over the box to ask. */
+  scroll-margin-bottom: 14rem;
+}
+
+/* Over the bar of a phone, that is as tall as its sections. */
+.form {
+  position: sticky;
+  bottom: 3.875rem;
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.input {
+  width: 100%;
+  padding: var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  resize: none;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.controls > button {
+  margin-left: auto;
+}
+
+.language {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.language select {
+  min-height: 1.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: var(--white);
+  color: var(--ink);
+}
+
+@media (width >= 60rem) {
+  .columns {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  .conversations {
+    display: grid;
+    align-content: start;
+  }
+
+  .conversation {
+    max-width: none;
+  }
+
+  .form {
+    bottom: var(--space-4);
+  }
+}
