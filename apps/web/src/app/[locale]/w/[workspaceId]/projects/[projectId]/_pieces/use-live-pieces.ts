@@ -1,4 +1,3 @@
-import type { Piece } from '@trazzo/contracts';
 import { useRouter } from 'next/navigation';
 import { useEffect, useEffectEvent } from 'react';
 import { listen } from '@/browser/live';
@@ -7,15 +6,14 @@ import { listen } from '@/browser/live';
 const WAIT = 200;
 
 /** Shows what other people change. */
-export function useLivePieces(projectId: string, pieces: Piece[]) {
+export function useLivePieces(
+  projectId: string,
+  /** If the change is not on the screen yet. */
+  isNew: (id: string, revision: number) => boolean,
+) {
   const router = useRouter();
   const refresh = useEffectEvent(() => router.refresh());
-  // Their own changes also come back, and are already on the screen.
-  const isKnown = useEffectEvent((id: unknown, revision: unknown) =>
-    pieces.some(
-      (piece) => piece.id === id && piece.revision >= Number(revision),
-    ),
-  );
+  const matters = useEffectEvent(isNew);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     const update = () => {
@@ -26,7 +24,7 @@ export function useLivePieces(projectId: string, pieces: Piece[]) {
       `project:${projectId}`,
       'piece.changed',
       ({ id, revision }) => {
-        if (!isKnown(id, revision)) update();
+        if (matters(String(id), Number(revision))) update();
       },
       update,
     );

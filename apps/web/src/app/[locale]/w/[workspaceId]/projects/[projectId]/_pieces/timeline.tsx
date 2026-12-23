@@ -8,6 +8,7 @@ import { PIECE_TONES } from '@/projects/piece-status';
 import { useDueDate } from '@/projects/use-due-date';
 import { DatesDialog } from './dates-dialog';
 import { sortPieces } from './order';
+import { PieceLink } from './piece-link';
 import { scaleOf, shiftDates } from './scale';
 import styles from './timeline.module.css';
 
@@ -66,7 +67,7 @@ export function Timeline({
               <li key={piece.id} className={styles.row}>
                 <span className={styles.name}>
                   <SectionIcon name={piece.kind} />
-                  <span className={styles.title}>{piece.title}</span>
+                  <PieceLink piece={piece} className={styles.title} />
                 </span>
                 <div className={styles.track}>
                   <Bar

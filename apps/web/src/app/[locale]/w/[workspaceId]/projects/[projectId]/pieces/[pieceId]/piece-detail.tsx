@@ -1,0 +1,145 @@
+'use client';
+
+import { PIECE_MOVES, type Member, type Piece } from '@trazzo/contracts';
+import { useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { Avatar } from '@/components/avatar/avatar';
+import { Button } from '@/components/button/button';
+import { Chip } from '@/components/chip/chip';
+import { SectionIcon } from '@/components/section-icon/section-icon';
+import { PIECE_TONES } from '@/projects/piece-status';
+import { useDueDate } from '@/projects/use-due-date';
+import { useMoney } from '@/projects/use-money';
+import { LastChange } from '../../_pieces/last-change';
+import { useChanges } from '../../_pieces/use-changes';
+import { useLivePieces } from '../../_pieces/use-live-pieces';
+import { DeletedPiece } from './deleted-piece';
+import { ManagePiece } from './manage-piece';
+import styles from './page.module.css';
+
+type Props = {
+  piece: Piece;
+  members: Member[];
+  /** YYYY-MM-DD, where the person is. */
+  today: string;
+  canEdit: boolean;
+};
+
+export function PieceDetail(props: Props) {
+  // The API no longer gives a deleted piece: only this page can undo it.
+  const [deleted, setDeleted] = useState(false);
+  if (deleted)
+    return (
+      <DeletedPiece piece={props.piece} onRestored={() => setDeleted(false)} />
+    );
+  return <Detail {...props} onDeleted={() => setDeleted(true)} />;
+}
+
+function Detail({
+  piece: saved,
+  members,
+  today,
+  canEdit,
+  onDeleted,
+}: Props & { onDeleted: () => void }) {
+  const t = useTranslations();
+  const { pieces, move, outcome } = useChanges([saved]);
+  const [piece] = pieces;
+  const { id, kind, title, summary, status } = piece;
+  useLivePieces(
+    piece.projectId,
+    (changed, revision) => changed === id && revision > piece.revision,
+  );
+  return (
+    <article className={styles.piece}>
+      <header className={styles.header}>
+        <div className={styles.titles}>
+          <div className={styles.labels}>
+            <span className={styles.kind}>
+              <SectionIcon name={kind} />
+              {t(`piece.kind.${kind}`)}
+            </span>
+            <Chip tone={PIECE_TONES[status]}>
+              {t(`piece.status.${status}`)}
+            </Chip>
+          </div>
+          <h1 className={styles.title}>{title}</h1>
+        </div>
+        {canEdit && (
+          <div className={styles.menu}>
+            <ManagePiece
+              piece={piece}
+              members={members}
+              onDeleted={onDeleted}
+            />
+          </div>
+        )}
+      </header>
+      {canEdit && (
+        <div className={styles.moves}>
+          {PIECE_MOVES[status].map((to, index) => (
+            <Button
+              // The same button for the next state, so it keeps the focus.
+              key={index}
+              variant={index === 0 ? 'primary' : 'secondary'}
+              onClick={() => move(piece, to, null)}
+            >
+              {t('board.moveTo', { status: t(`piece.status.${to}`) })}
+            </Button>
+          ))}
+        </div>
+      )}
+      <LastChange outcome={outcome} />
+      <Facts piece={piece} today={today} />
+      {summary ? (
+        <p className={styles.summary}>{summary}</p>
+      ) : (
+        <p className={styles.none}>{t('piece.noSummary')}</p>
+      )}
+    </article>
+  );
+}
+
+function Facts({
+  piece: { assignee, startsOn, dueOn, cost },
+  today,
+}: {
+  piece: Piece;
+  today: string;
+}) {
+  const t = useTranslations('piece');
+  const dueDate = useDueDate(today);
+  const money = useMoney();
+  const none = (text: string) => <span className={styles.none}>{text}</span>;
+  return (
+    <dl className={styles.facts}>
+      <div>
+        <dt>{t('fields.assignee')}</dt>
+        <dd>
+          {assignee ? (
+            <span className={styles.person}>
+              <Avatar name={assignee.fullName} size="small" />
+              {assignee.fullName}
+            </span>
+          ) : (
+            none(t('unassigned'))
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt>{t('fields.starts')}</dt>
+        <dd>{startsOn ? dueDate(startsOn) : none(t('noDates'))}</dd>
+      </div>
+      <div>
+        <dt>{t('fields.due')}</dt>
+        <dd>{dueOn ? dueDate(dueOn) : none(t('noDates'))}</dd>
+      </div>
+      {cost !== undefined && (
+        <div>
+          <dt>{t('fields.cost')}</dt>
+          <dd>{cost ? money(cost) : none(t('noCost'))}</dd>
+        </div>
+      )}
+    </dl>
+  );
+}

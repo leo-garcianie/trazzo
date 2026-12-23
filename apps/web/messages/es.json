@@ -84,10 +84,12 @@
       "due": "Fecha de entrega",
       "cost": "Costo",
       "starts": "Inicio",
-      "status": "Estado"
+      "status": "Estado",
+      "summary": "Descripción"
     },
     "noDates": "Sin fecha",
-    "noCost": "Sin costo"
+    "noCost": "Sin costo",
+    "noSummary": "Sin descripción"
   },
   "newProject": {
     "title": "Nuevo proyecto",
@@ -245,5 +247,21 @@
     "deleted": "Este proyecto está eliminado. Se borra para siempre el {date}.",
     "isArchived": "Archivado",
     "goneOn": "Eliminado. Se borra para siempre el {date}"
+  },
+  "managePiece": {
+    "options": "Opciones de la pieza",
+    "edit": "Editar pieza",
+    "delete": "Eliminar pieza",
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "deleting": "Eliminando…",
+    "deleteTitle": "¿Eliminar «{title}»?",
+    "deleteText": "Sale del proyecto para todas las personas. Puedes deshacerlo mientras no salgas de esta página.",
+    "deleted": "Eliminaste «{title}».",
+    "undo": "Deshacer",
+    "undoing": "Deshaciendo…",
+    "failed": "No pudimos guardar el cambio. Revisa los datos e inténtalo otra vez.",
+    "conflict": "Alguien más cambió esta pieza mientras la editabas. Cierra esta ventana para ver cómo quedó y vuelve a intentarlo."
   }
 }

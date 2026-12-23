@@ -1,6 +1,7 @@
 'use client';
 
 import type { Locale } from '@trazzo/contracts';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { Icon } from '@/components/icon/icon';
 import { LOCALE_COOKIE, LOCALE_SECONDS } from '@/i18n/routing';
 import styles from './language-select.module.css';
@@ -18,18 +19,28 @@ export function LanguageSelect({
   /** Where else to remember it, besides this browser. */
   save?: (locale: Locale) => Promise<void>;
 }) {
+  const select = useRef<HTMLSelectElement>(null);
+  const choose = async () => {
+    const locale = select.current!.value as Locale;
+    await save?.(locale);
+    changeLanguage(locale);
+  };
+  // They may choose before the code of the page arrives.
+  const chooseEarly = useEffectEvent(() => {
+    if (select.current!.value !== current) void choose();
+  });
+  useEffect(() => chooseEarly(), []);
   return (
     <span className={styles.wrapper}>
       <Icon name="globe" />
       <select
+        ref={select}
+        // Firefox would put back the last one when it loads again.
+        autoComplete="off"
         aria-label={label}
         defaultValue={current}
         className={styles.select}
-        onChange={async (event) => {
-          const locale = event.target.value as Locale;
-          await save?.(locale);
-          changeLanguage(locale);
-        }}
+        onChange={choose}
       >
         {Object.entries(LANGUAGES).map(([locale, name]) => (
           <option key={locale} value={locale} lang={locale}>

@@ -1,17 +1,14 @@
-import {
-  createPiecesSchema,
-  pieceKindSchema,
-  type Member,
-} from '@trazzo/contracts';
+import { createPiecesSchema, type Member } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition, type SubmitEvent } from 'react';
 import { send } from '@/browser/api';
 import { Button } from '@/components/button/button';
 import { Icon } from '@/components/icon/icon';
-import { Select } from '@/components/select/select';
 import { Dialog } from '@/components/dialog/dialog';
 import styles from '@/components/dialog/dialog.module.css';
+import { readAmount } from '@/projects/differences';
+import { PieceFields } from './piece-fields';
 
 /** The button, and the window it opens. The new piece is a draft. */
 export function AddPiece({
@@ -67,55 +64,7 @@ export function AddPiece({
           onClose={() => setOpen(false)}
         >
           <form onSubmit={save}>
-            <div className={styles.fields}>
-              <label className={styles.wide}>
-                {t('piece.fields.title')}
-                <input
-                  name="title"
-                  required
-                  pattern=".*\S.*"
-                  maxLength={200}
-                  autoComplete="off"
-                  className={styles.input}
-                />
-              </label>
-              <label>
-                {t('piece.fields.kind')}
-                <Select name="kind" defaultValue="brief">
-                  {pieceKindSchema.options.map((kind) => (
-                    <option key={kind} value={kind}>
-                      {t(`piece.kind.${kind}`)}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <label>
-                {t('piece.fields.assignee')}
-                <Select name="assignee">
-                  <option value="">{t('piece.unassigned')}</option>
-                  {members.map(({ profileId, fullName }) => (
-                    <option key={profileId} value={profileId}>
-                      {fullName}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <label>
-                {t('piece.fields.due')}
-                <input name="due" type="date" className={styles.input} />
-              </label>
-              <label>
-                {t('piece.fields.cost')}
-                <input
-                  name="cost"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  inputMode="decimal"
-                  className={styles.input}
-                />
-              </label>
-            </div>
+            <PieceFields members={members} />
             {failed && !pending && (
               <p role="alert" className={styles.error}>
                 {t('addPiece.failed')}
@@ -146,6 +95,6 @@ function readPiece(form: FormData) {
     kind: get('kind'),
     assigneeId: get('assignee') || null,
     dueOn: get('due') || null,
-    costMinor: get('cost') ? Math.round(Number(get('cost')) * 100) : null,
+    costMinor: readAmount(get('cost')),
   };
 }

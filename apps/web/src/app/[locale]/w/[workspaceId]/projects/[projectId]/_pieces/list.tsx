@@ -9,6 +9,7 @@ import { PIECE_TONES } from '@/projects/piece-status';
 import { useDueDate } from '@/projects/use-due-date';
 import { useMoney } from '@/projects/use-money';
 import { sortPieces, type Sort } from './order';
+import { PieceLink } from './piece-link';
 import styles from './list.module.css';
 
 const COLUMNS = ['title', 'kind', 'status', 'assignee', 'due', 'cost'] as const;
@@ -61,7 +62,7 @@ export function List({ pieces, today }: { pieces: Piece[]; today: string }) {
               <th scope="row">
                 <span className={styles.name}>
                   <SectionIcon name={piece.kind} />
-                  {piece.title}
+                  <PieceLink piece={piece} />
                 </span>
               </th>
               <td>{t(`piece.kind.${piece.kind}`)}</td>
