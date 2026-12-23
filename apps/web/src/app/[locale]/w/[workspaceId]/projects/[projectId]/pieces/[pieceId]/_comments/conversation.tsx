@@ -1,5 +1,6 @@
 import type { Thread } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition } from 'react';
 import { send } from '@/browser/api';
@@ -11,6 +12,7 @@ import styles from './comments.module.css';
 export function Conversation({
   thread,
   about,
+  number,
   me,
   timezone,
   canComment,
@@ -19,7 +21,9 @@ export function Conversation({
 }: {
   thread: Thread;
   /** The file it talks about. */
-  about?: string;
+  about?: { name: string; href: string };
+  /** The one of its point in the image. */
+  number?: number;
   me: string;
   timezone: string;
   canComment: boolean;
@@ -60,11 +64,28 @@ export function Conversation({
     });
 
   return (
-    <article className={styles.thread}>
-      {(shared || about) && (
+    <article
+      // Next keeps the page before, hidden: there it would be repeated.
+      id={number ? `thread-${id}` : undefined}
+      className={styles.thread}
+    >
+      {(shared || about || number) && (
         <p className={styles.facts}>
+          {number && (
+            <a
+              href={`#pin-${id}`}
+              aria-label={t('toPoint', { number })}
+              className={styles.number}
+            >
+              {number}
+            </a>
+          )}
           {shared && <span className={styles.tag}>{t('shared')}</span>}
-          {about && <span>{t('about', { name: about })}</span>}
+          {about && (
+            <Link href={`${about.href}#thread-${id}`}>
+              {t('about', { name: about.name })}
+            </Link>
+          )}
         </p>
       )}
       {anchor.type === 'text' && (

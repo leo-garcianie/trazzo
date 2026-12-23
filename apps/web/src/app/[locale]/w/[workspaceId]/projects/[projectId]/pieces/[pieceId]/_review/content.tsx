@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { Chip } from '@/components/chip/chip';
 import { DocumentView } from '@/components/document-view/document-view';
 import { FilePreview } from '@/components/file-preview/file-preview';
+import { pieceHref } from '@/projects/piece-href';
 import { ASSET_TONES } from '@/projects/piece-status';
 import { useMoment } from '@/projects/use-moment';
 import { CommentableText } from '../_comments/commentable-text';
@@ -114,6 +115,7 @@ export function FilesContent({
   timezone: string;
 }) {
   const t = useTranslations('review');
+  const assetsHref = `${pieceHref(workspaceId, piece.projectId, piece.id)}/assets`;
   const files =
     assets.length === 0 ? (
       <p className={styles.none}>{t('noFiles')}</p>
@@ -123,13 +125,22 @@ export function FilesContent({
           const [version, ...before] = versions;
           return (
             <li key={id} className={styles.file}>
-              <a
-                href={`/files/${version.file.id}`}
-                target="_blank"
-                aria-label={t('open', { name })}
-              >
-                <FilePreview file={version.file} whole />
-              </a>
+              {version.file.mimeType.startsWith('image/') ? (
+                <Link
+                  href={`${assetsHref}/${id}`}
+                  aria-label={t('see', { name })}
+                >
+                  <FilePreview file={version.file} whole />
+                </Link>
+              ) : (
+                <a
+                  href={`/files/${version.file.id}`}
+                  target="_blank"
+                  aria-label={t('open', { name })}
+                >
+                  <FilePreview file={version.file} whole />
+                </a>
+              )}
               <div className={styles.about}>
                 <h3 className={styles.name}>{name}</h3>
                 <Chip tone={ASSET_TONES[status]}>{t(`status.${status}`)}</Chip>

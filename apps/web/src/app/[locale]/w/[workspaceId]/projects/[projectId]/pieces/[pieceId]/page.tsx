@@ -16,7 +16,7 @@ import {
   getThreads,
   getWorkspace,
 } from '@/server/api';
-import { FragmentProvider } from './_comments/fragment';
+import { TargetProvider } from './_comments/target';
 import { Comments } from './_comments/comments';
 import { FilesContent, TextContent } from './_review/content';
 import { Decisions } from './_review/decisions';
@@ -56,6 +56,17 @@ export default async function PiecePage({ params }: Props) {
   const [document, assets] = isText
     ? [await getDocument(pieceId), []]
     : [null, await getAssets(pieceId)];
+  const files = Object.fromEntries(
+    assets.flatMap(({ id: assetId, name, versions }) =>
+      versions.map(({ id }) => [
+        id,
+        {
+          name,
+          href: `${pieceHref(workspaceId, projectId, pieceId)}/assets/${assetId}?version=${id}`,
+        },
+      ]),
+    ),
+  );
   const names = Object.fromEntries(
     assets.flatMap(({ name, versions }) =>
       versions.map(({ id }) => [id, name]),
@@ -96,7 +107,7 @@ export default async function PiecePage({ params }: Props) {
           today={todayIn(profile.timezone)}
           canEdit={canEdit}
         >
-          <FragmentProvider>
+          <TargetProvider>
             <div className={styles.body}>
               <div className={styles.work}>
                 {document ? (
@@ -130,14 +141,14 @@ export default async function PiecePage({ params }: Props) {
               <Comments
                 pieceId={pieceId}
                 threads={threads}
-                names={names}
+                files={files}
                 me={profile.id}
                 timezone={profile.timezone}
                 canComment={isActive}
                 canResolve={canEdit}
               />
             </div>
-          </FragmentProvider>
+          </TargetProvider>
         </PieceDetail>
       </NextIntlClientProvider>
     </div>
