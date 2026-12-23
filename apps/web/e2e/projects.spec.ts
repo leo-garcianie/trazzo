@@ -122,6 +122,8 @@ test('deletes a project after asking, and recovers it', async ({ page }) => {
   );
   await page.getByRole('link', { name: 'Archivados y eliminados' }).click();
   await row.click();
+  await expect(page.getByText(/^Este proyecto está eliminado/)).toBeVisible();
+  await checkPage(page);
   await page.getByRole('button', { name: 'Recuperar proyecto' }).click();
   await expect(
     page.getByRole('button', { name: 'Añadir pieza' }),

@@ -239,7 +239,7 @@
   },
   "closedProjects": {
     "title": "Archived and deleted",
-    "intro": "Open one to see it or recover it.",
+    "intro": "Open one to recover it.",
     "empty": "There are no archived or deleted projects.",
     "archived": "This project is archived. Recover it to make changes.",
     "deleted": "This project is deleted. It goes away for good on {date}.",
