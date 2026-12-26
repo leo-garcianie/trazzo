@@ -29,7 +29,9 @@
     "more": "Más",
     "account": "Cuenta",
     "workspaces": "Espacios",
-    "demo": "Esto es una demo. Se borra el {date}."
+    "demo": "Esto es una demo. Se borra el {date}.",
+    "search": "Buscar",
+    "sections": "Secciones"
   },
   "notFound": {
     "title": "Esta página no existe",
@@ -466,5 +468,35 @@
     "point": "Señalar un punto de la imagen",
     "pin": "Comentario {number}",
     "help": "Haz clic en la imagen para comentar un punto. Con el teclado, muévelo con las flechas y pulsa Enter."
+  },
+  "briefs": {
+    "title": "Briefs",
+    "intro": "Los de todos tus proyectos activos.",
+    "empty": "Todavía no hay briefs. Agrega uno desde el tablero de un proyecto.",
+    "updated": "Escrito el {date}"
+  },
+  "creatives": {
+    "title": "Creativos",
+    "intro": "Los de todos tus proyectos activos.",
+    "formats": "Formato",
+    "all": "Todos",
+    "empty": "Todavía no hay creativos. Sube el primero desde una pieza de creativos.",
+    "noneOfFormat": "No hay creativos de este formato.",
+    "pages": "Páginas",
+    "newest": "Volver a los más nuevos",
+    "older": "Ver más antiguos"
+  },
+  "search": {
+    "title": "Buscar",
+    "label": "Buscar en el espacio",
+    "search": "Buscar",
+    "intro": "Proyectos, piezas, textos y archivos de {name}.",
+    "count": "{count, plural, =0 {Sin resultados} one {# resultado} other {# resultados}} para «{words}»",
+    "nothing": "Prueba con menos palabras o revisa cómo están escritas.",
+    "projects": "Proyectos",
+    "pieces": "Piezas",
+    "files": "Archivos",
+    "archived": "Archivado",
+    "in": "En {piece}, de {project}"
   }
 }
