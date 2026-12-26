@@ -2,7 +2,14 @@ import { HttpStatus } from '@nestjs/common';
 import { StorageClient } from '@supabase/storage-js';
 import { AppError } from '../errors/app-error.js';
 
+/** What is left, at least, of an address that is given. */
 export const LINK_SECONDS = 60 * 60;
+/**
+ * The same address is given for a while, because with a new one the browser
+ * downloads the image again.
+ */
+const SAME_LINK_SECONDS = 30 * 60;
+const MAX_LINKS = 5000;
 
 /** Where the files live. Files never go through the API itself. */
 export abstract class FileStorage {
@@ -10,7 +17,7 @@ export abstract class FileStorage {
   abstract readonly ready: boolean;
   /** An address where the browser can upload this file, once. */
   abstract uploadUrl(path: string): Promise<string>;
-  /** An address that shows the file for one hour. */
+  /** An address that shows the file for one hour, or a bit more. */
   abstract viewUrl(path: string, downloadAs?: string): Promise<string>;
   /** The real size and first bytes, or null if nothing was uploaded. */
   abstract inspect(
@@ -26,6 +33,7 @@ const HEAD_BYTES = 1024;
 export class SupabaseStorage extends FileStorage {
   readonly ready = true;
   private readonly bucket;
+  private readonly links = new Map<string, { url: string; until: number }>();
 
   constructor(supabaseUrl: string, secretKey: string) {
     super();
@@ -42,13 +50,22 @@ export class SupabaseStorage extends FileStorage {
   }
 
   async viewUrl(path: string, downloadAs?: string) {
+    const key = JSON.stringify([path, downloadAs]);
+    const known = this.links.get(key);
+    if (known && known.until > Date.now()) return known.url;
     const options = { download: downloadAs };
     const { data, error } = await this.bucket.createSignedUrl(
       path,
-      LINK_SECONDS,
+      LINK_SECONDS + SAME_LINK_SECONDS,
       options,
     );
     if (error) throw error;
+    // The oldest goes first. It only means signing it again.
+    if (this.links.size >= MAX_LINKS)
+      this.links.delete(this.links.keys().next().value!);
+    const until = Date.now() + SAME_LINK_SECONDS * 1000;
+    this.links.delete(key);
+    this.links.set(key, { url: data.signedUrl, until });
     return data.signedUrl;
   }
 
@@ -66,7 +83,7 @@ export class SupabaseStorage extends FileStorage {
 
   async put(path: string, data: Uint8Array, contentType: string) {
     // Again over the same path: a job that is retried does not fail here.
-    const options = { contentType, upsert: true };
+    const options = { contentType, upsert: true, cacheControl: '3600' };
     const { error } = await this.bucket.upload(path, data, options);
     if (error) throw error;
   }

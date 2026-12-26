@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Form from 'next/form';
-import Link from 'next/link';
+import { ListLink } from '@/components/list-link/list-link';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/button/button';
 import { Cover } from '@/components/cover/cover';
@@ -70,9 +70,12 @@ export default async function SearchPage({
                   <Cover cover={cover} />
                 </span>
                 <span>
-                  <Link href={`${home}/projects/${id}`} className={styles.name}>
+                  <ListLink
+                    href={`${home}/projects/${id}`}
+                    className={styles.name}
+                  >
                     <Found text={name} words={words} />
-                  </Link>
+                  </ListLink>
                   {state === 'archived' && (
                     <span className={styles.where}>{t('archived')}</span>
                   )}
@@ -104,12 +107,12 @@ export default async function SearchPage({
                   <FilePreview file={file} />
                 </span>
                 <span>
-                  <Link
+                  <ListLink
                     href={pieceHref(workspaceId, project.id, piece.id)}
                     className={styles.name}
                   >
                     <Found text={file.name} words={words} />
-                  </Link>
+                  </ListLink>
                   <span className={styles.where}>
                     {t('in', { piece: piece.title, project: project.name })}
                   </span>

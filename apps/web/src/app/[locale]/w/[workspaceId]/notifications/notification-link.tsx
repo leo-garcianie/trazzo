@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { ListLink } from '@/components/list-link/list-link';
 import { send } from '@/browser/api';
 
 /** Going to see it is reading it. */
@@ -24,8 +24,8 @@ export function NotificationLink({
     if (!error) router.refresh();
   }
   return (
-    <Link href={href} onClick={isRead ? undefined : () => void read()}>
+    <ListLink href={href} onClick={isRead ? undefined : () => void read()}>
       {children}
-    </Link>
+    </ListLink>
   );
 }

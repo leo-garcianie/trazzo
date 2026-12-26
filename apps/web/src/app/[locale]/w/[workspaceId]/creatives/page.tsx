@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+import { ListLink } from '@/components/list-link/list-link';
 import { Chip } from '@/components/chip/chip';
 import { FilePreview } from '@/components/file-preview/file-preview';
 import { pieceHref } from '@/projects/piece-href';
@@ -97,7 +98,7 @@ function Card({
     <li className={styles.card}>
       <FilePreview file={file} whole />
       <h2 className={styles.name}>
-        <Link href={`${home}/assets/${id}`}>{name}</Link>
+        <ListLink href={`${home}/assets/${id}`}>{name}</ListLink>
       </h2>
       <p className={styles.where}>{project.name}</p>
       <p className={styles.facts}>

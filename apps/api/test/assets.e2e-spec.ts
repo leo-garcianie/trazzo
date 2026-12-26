@@ -5,6 +5,7 @@ import {
   creativesPageSchema,
   errorSchema,
   fileUrlSchema,
+  fileUrlsSchema,
   projectSchema,
   uploadSchema,
 } from '@trazzo/contracts';
@@ -53,6 +54,18 @@ describe('Assets (e2e)', () => {
       expect(pathOf(url)).toBe(path);
       const minutes = (Date.parse(expiresAt) - Date.now()) / 60_000;
       expect(Math.round(minutes)).toBe(60);
+    });
+
+    it('open several at once, without those that cannot be seen', async () => {
+      const team = await people.newTeam();
+      const seen = await pieces.readyFile(team);
+      const { fileId: early } = await pieces.upload(team);
+      const foreign = await pieces.readyFile(await people.newTeam());
+      const path = `/files/urls?ids=${[seen, early, foreign].join()}`;
+      const res = await team.owner.get(path).expect(200);
+      const urls = fileUrlsSchema.parse(res.body);
+      expect(Object.keys(urls)).toEqual([seen]);
+      await team.owner.get('/files/urls?ids=x').expect(400);
     });
 
     it.each([
