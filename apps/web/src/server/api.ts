@@ -13,6 +13,7 @@ import {
   usageSchema,
   workspacePlanSchema,
   brandKitSchema,
+  deletedPieceSchema,
   documentSchema,
   documentVersionDetailSchema,
   documentVersionSchema,
@@ -114,6 +115,10 @@ export const getProject = cache((id: string) =>
 export const getPieces = (projectId: string) =>
   api(`/projects/${projectId}/pieces`, pieceSchema.array());
 
+/** For whoever can edit, while the project is active. */
+export const getDeletedPieces = (projectId: string) =>
+  api(`/projects/${projectId}/deleted-pieces`, deletedPieceSchema.array());
+
 export const getPiece = cache((id: string) =>
   api(`/pieces/${id}`, pieceSchema),
 );
@@ -182,8 +187,9 @@ export const getUnread = cache(
 );
 
 /** The invitations only come for an owner. */
-export const getMembersAndInvitations = (workspaceId: string) =>
-  api(`/workspaces/${workspaceId}/members`, membersSchema);
+export const getMembersAndInvitations = cache((workspaceId: string) =>
+  api(`/workspaces/${workspaceId}/members`, membersSchema),
+);
 
 export const getMembers = async (workspaceId: string) =>
   (await getMembersAndInvitations(workspaceId)).members;
@@ -191,7 +197,6 @@ export const getMembers = async (workspaceId: string) =>
 export const getBrandKits = (workspaceId: string) =>
   api(`/workspaces/${workspaceId}/brand-kits`, brandKitSchema.array());
 
-/** For whoever can edit. */
 /** The ones of this person: nobody else sees them. */
 export const getConversations = (projectId: string) =>
   api(`/projects/${projectId}/conversations`, conversationSchema.array());
@@ -200,6 +205,7 @@ export const getConversations = (projectId: string) =>
 export const getChatMessages = (conversationId: string) =>
   api(`/conversations/${conversationId}/messages`, aiMessagesPageSchema);
 
+/** For whoever can edit. */
 export const getUsage = (workspaceId: string) =>
   api(`/workspaces/${workspaceId}/usage`, usageSchema);
 
@@ -216,8 +222,13 @@ export const getCreditEntries = (workspaceId: string, cursor?: string) =>
   );
 
 /** For a while only. Null when the files are not available. */
-export async function getFileUrl(id: string, share?: string) {
-  const path = `${share ? '/shared' : ''}/files/${id}/url`;
+export const getFileUrl = (id: string, share?: string) =>
+  addressOf(`${share ? '/shared' : ''}/files/${id}/url`, share);
+
+export const getPhotoUrl = (profileId: string) =>
+  addressOf(`/people/${profileId}/photo`);
+
+async function addressOf(path: string, share?: string) {
   try {
     return (await api(path, fileUrlSchema, { share })).url;
   } catch (error) {

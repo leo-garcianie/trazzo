@@ -33,7 +33,10 @@ export function EventRow({
   const name = useActorName()(actor);
   return (
     <li className={styles.row}>
-      <Avatar name={name} />
+      <Avatar
+        id={(actor?.kind === 'person' && actor.id) || undefined}
+        name={name}
+      />
       <div className={styles.text}>
         <p className={styles.what}>
           {link(<EventText entry={entry} reason={reason} />)}

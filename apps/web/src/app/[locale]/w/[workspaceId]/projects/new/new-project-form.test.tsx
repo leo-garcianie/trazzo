@@ -11,6 +11,7 @@ beforeEach(() => {
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
       <NewProjectForm
+        workspaceId="w1"
         back="/"
         create={(_last, project) => {
           sent.push(project);

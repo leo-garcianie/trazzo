@@ -1,4 +1,6 @@
 .avatar {
+  position: relative;
+  overflow: hidden;
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -25,4 +27,11 @@
   width: 3rem;
   height: 3rem;
   font-size: var(--text-md);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
 }

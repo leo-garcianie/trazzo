@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
 import type { INestApplication } from '@nestjs/common';
 import {
+  deletedPieceSchema,
   errorSchema,
   pieceSchema,
   projectSchema,
@@ -330,8 +331,19 @@ describe('Projects (e2e)', () => {
       const piece = await newPiece(team, id);
       await team.owner.delete(`/pieces/${piece.id}`).expect(204);
       expect(await listPieces(team.owner, id)).toEqual([]);
+      const path = `/projects/${id}/deleted-pieces`;
+      const deleted = async () =>
+        deletedPieceSchema
+          .array()
+          .parse((await team.owner.get(path).expect(200)).body);
+      expect(await deleted()).toMatchObject([
+        { id: piece.id, title: piece.title },
+      ]);
+      const viewer = await team.join('viewer');
+      await viewer.get(path).expect(403);
       await team.owner.post(`/pieces/${piece.id}/restore`).expect(200);
       expect(await listPieces(team.owner, id)).toHaveLength(1);
+      expect(await deleted()).toEqual([]);
     });
   });
 

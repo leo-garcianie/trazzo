@@ -55,7 +55,8 @@
     "empty": "Todavía no hay proyectos en este espacio.",
     "waiting": "Esperan tu revisión",
     "nothing": "Cuando una pieza pase a revisión, la verás aquí.",
-    "files": "Archivos recientes"
+    "files": "Archivos recientes",
+    "room": "Quedan {left} MB para archivos en este espacio. Elimina los que ya no uses para poder subir más."
   },
   "project": {
     "pieces": "{count, plural, =0 {Sin piezas todavía} one {# pieza} other {# piezas}}",
@@ -166,7 +167,11 @@
       "landscape": "Paisaje",
       "gift": "Regalo",
       "balloons": "Globos"
-    }
+    },
+    "photo": "Tu foto",
+    "choosePhoto": "Subir una foto",
+    "changePhoto": "Cambiar la foto",
+    "badPhoto": "No pudimos abrir esa imagen. Prueba con otra."
   },
   "board": {
     "columns": "Estado",
@@ -246,7 +251,8 @@
     "noRoom": "Tu plan no tiene lugar para más proyectos activos. Archiva uno para recuperar este.",
     "failed": "No pudimos guardar el cambio. Inténtalo otra vez.",
     "brandKit": "Kit de marca",
-    "noBrandKit": "Ninguno"
+    "noBrandKit": "Ninguno",
+    "deletedPieces": "Piezas eliminadas"
   },
   "closedProjects": {
     "title": "Archivados y eliminados",
@@ -266,7 +272,7 @@
     "cancel": "Cancelar",
     "deleting": "Eliminando…",
     "deleteTitle": "¿Eliminar «{title}»?",
-    "deleteText": "Sale del proyecto para todas las personas. Puedes deshacerlo mientras no salgas de esta página.",
+    "deleteText": "Sale del proyecto para todas las personas. La puedes recuperar durante 30 días en las opciones del proyecto.",
     "deleted": "Eliminaste «{title}».",
     "undo": "Deshacer",
     "undoing": "Deshaciendo…",
@@ -617,7 +623,7 @@
     "dataText": "Tu perfil, tus comentarios, tus revisiones y tus conversaciones con Trazzo IA, en un archivo.",
     "download": "Descargar mis datos",
     "delete": "Eliminar mi cuenta",
-    "deleteText": "Se borran tu nombre y tu correo. Lo que hiciste en espacios compartidos se conserva, sin tu nombre.",
+    "deleteText": "Se borran tu nombre, tu foto y tu correo. Lo que hiciste en espacios compartidos se conserva, sin tu nombre.",
     "deleteTitle": "¿Eliminar tu cuenta?",
     "deleteWarning": "No se puede deshacer. Si eres el único propietario de algún espacio, antes te diremos cuáles.",
     "orphans": "Eres el único propietario de estos espacios. Se borrarán con todo lo que tienen dentro:",
@@ -626,7 +632,12 @@
     "cancel": "Cancelar",
     "confirm": "Eliminar mi cuenta",
     "confirmAll": "Eliminar cuenta y espacios",
-    "deleteFailed": "No pudimos eliminarla. Inténtalo otra vez."
+    "deleteFailed": "No pudimos eliminarla. Inténtalo otra vez.",
+    "photo": "Foto",
+    "choosePhoto": "Subir foto",
+    "changePhoto": "Cambiar foto",
+    "removePhoto": "Quitar foto",
+    "badPhoto": "No pudimos abrir esa imagen. Prueba con otra."
   },
   "workspaceSettings": {
     "name": "Nombre del espacio",
@@ -768,7 +779,8 @@
       "text": "Textos",
       "image": "Imágenes",
       "older": "Ver más antiguos"
-    }
+    },
+    "storageText": "Queda poco lugar. Elimina archivos que ya no uses para poder subir más."
   },
   "brandKits": {
     "intro": "El logo, los colores y la voz de cada marca. Trazzo IA los usa en los proyectos que tienen el kit.",
@@ -950,5 +962,14 @@
     "later": "Cerrar y seguir después",
     "again": "Descartar y generar otras",
     "add": "{count, plural, =0 {Elige alguna} one {Agregar # imagen} other {Agregar # imágenes}}"
+  },
+  "deletedPieces": {
+    "title": "Piezas eliminadas",
+    "empty": "No hay piezas eliminadas en este proyecto.",
+    "goneOn": "Se borra para siempre el {date}",
+    "restore": "Recuperar",
+    "restoreOne": "Recuperar «{title}»",
+    "restoring": "Recuperando…",
+    "failed": "No pudimos recuperarla. Inténtalo otra vez."
   }
 }

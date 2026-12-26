@@ -1,11 +1,21 @@
+'use client';
+
+import { Suspense } from 'react';
+import { usePhoto } from '@/people/photos';
 import styles from './avatar.module.css';
 
-/** The initials of someone. With `label` it is the only thing that names them. */
+/**
+ * The photo of someone, or their initials. With `label` it is the only thing
+ * that names them.
+ */
 export function Avatar({
+  id,
   name,
   size = 'medium',
   label,
 }: {
+  /** Who it is. Without it, only their initials. */
+  id?: string;
   name: string;
   size?: 'small' | 'medium' | 'large';
   label?: string;
@@ -18,8 +28,21 @@ export function Avatar({
         : { 'aria-hidden': true })}
     >
       {initialsOf(name)}
+      {id && (
+        <Suspense>
+          <Photo id={id} />
+        </Suspense>
+      )}
     </span>
   );
+}
+
+function Photo({ id }: { id: string }) {
+  const address = usePhoto(id);
+  if (!address) return null;
+  // As a background, one that does not arrive leaves the initials in sight.
+  const backgroundImage = `url(${JSON.stringify(address)})`;
+  return <span className={styles.photo} style={{ backgroundImage }} />;
 }
 
 function initialsOf(name: string) {

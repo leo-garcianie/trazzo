@@ -18,6 +18,7 @@ import {
   updateProjectSchema,
   type CreatePieces,
   type CreateProject,
+  type DeletedPiece,
   type ListProjects,
   type Piece,
   type Project,
@@ -106,6 +107,14 @@ export class ProjectsController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<Piece[]> {
     return this.pieces.list(session, id);
+  }
+
+  @Get('projects/:id/deleted-pieces')
+  listDeletedPieces(
+    @CurrentSession() session: Session,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<DeletedPiece[]> {
+    return this.pieces.listDeleted(session, id);
   }
 
   @Post('projects/:id/pieces')

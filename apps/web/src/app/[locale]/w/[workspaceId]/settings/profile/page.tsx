@@ -6,6 +6,7 @@ import { leave } from '@/server/actions';
 import { getWorkspace } from '@/server/api';
 import styles from '../settings.module.css';
 import { DeleteAccount } from './delete-account';
+import { ProfilePhoto } from './profile-photo';
 import { ProfileForm } from './profile-form';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,6 +26,7 @@ export default async function ProfilePage({
   return (
     <NextIntlClientProvider messages={{ profile: messages }}>
       <div className={styles.sections}>
+        <ProfilePhoto profile={profile} />
         <ProfileForm profile={profile} timezones={timezones} />
         <section className={styles.section}>
           <h2 className={styles.heading}>{t('data')}</h2>

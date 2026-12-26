@@ -46,6 +46,13 @@ export function ProjectMenu({
         label={t('options')}
         options={[
           { text: t('edit'), run: () => setOpen('edit') },
+          {
+            text: t('deletedPieces'),
+            run: () =>
+              router.push(
+                `/w/${project.workspaceId}/projects/${project.id}/deleted`,
+              ),
+          },
           { text: t('archive'), run: archive },
           ...(canDelete
             ? [{ text: t('delete'), run: () => setOpen('delete') }]

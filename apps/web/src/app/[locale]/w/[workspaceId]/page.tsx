@@ -1,17 +1,20 @@
 import type { Home } from '@trazzo/contracts';
 import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
-import { getFormatter, getTranslations } from 'next-intl/server';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+import { Suspense } from 'react';
 import { ButtonLink } from '@/components/button/button';
 import { FilePreview } from '@/components/file-preview/file-preview';
 import { Icon } from '@/components/icon/icon';
+import { isNearlyFull, megas } from '@/files/room';
+import { formatNumber } from '@/i18n/numbers';
 import { ProjectCard } from '@/projects/project-card';
 import { pieceHref } from '@/projects/piece-href';
 import { PieceList } from '@/projects/piece-list';
 import { useDueDate } from '@/projects/use-due-date';
 import { todayIn } from '@/projects/project-status';
-import { getHome, getWorkspace } from '@/server/api';
+import { getHome, getUsage, getWorkspace } from '@/server/api';
 
 import styles from './page.module.css';
 
@@ -54,6 +57,12 @@ export default async function HomePage({
           </ButtonLink>
         )}
       </header>
+
+      {workspace.role !== 'viewer' && (
+        <Suspense>
+          <RoomNotice workspaceId={workspaceId} />
+        </Suspense>
+      )}
 
       <section aria-labelledby="projects">
         <div className={styles.row}>
@@ -107,6 +116,22 @@ export default async function HomePage({
         )}
       </div>
     </div>
+  );
+}
+
+/** Before there is no room for the next file. */
+async function RoomNotice({ workspaceId }: { workspaceId: string }) {
+  const { storage } = await getUsage(workspaceId);
+  if (!isNearlyFull(storage)) return null;
+  const t = await getTranslations('home');
+  const locale = await getLocale();
+  const left = Math.max(0, storage.limitBytes - storage.usedBytes);
+  return (
+    <p className={styles.notice}>
+      {t('room', {
+        left: formatNumber(locale, megas(left), { maximumFractionDigits: 1 }),
+      })}
+    </p>
   );
 }
 
