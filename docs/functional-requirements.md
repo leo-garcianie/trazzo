@@ -177,7 +177,7 @@ Los créditos no se compran aparte. La tarjeta y los recibos se ven en Stripe, e
 
 | Clave | La persona puede | Está terminado cuando |
 |---|---|---|
-| DE-1 | Entrar con «Probar la demo», sin registrarse | Llega a un espacio con proyectos llenos en menos de 5 segundos |
+| DE-1 | Abrir la demo sin registrarse. Publicada, es lo primero que se ve | Llega a un espacio con proyectos llenos en menos de 5 segundos |
 | DE-2 | Cambiar lo que quiera en la demo | Cada visita tiene su propia copia, que se borra a las 24 horas |
 | DE-3 | Abrir la vista del cliente desde la demo | Se ve el proceso de los dos lados: equipo y cliente |
 | DE-4 | Usar la IA en la demo | Tiene un límite por visita, además del tope diario |

@@ -32,7 +32,7 @@ function WorkspaceSidebar({ params }: Props) {
 }
 
 /** Without a workspace yet, its names are not links. */
-function Menu({ workspaceId }: { workspaceId?: string }) {
+export function Menu({ workspaceId }: { workspaceId?: string }) {
   const t = useTranslations();
   const home = workspaceId && `/w/${workspaceId}`;
   return (

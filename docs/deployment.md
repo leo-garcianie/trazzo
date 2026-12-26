@@ -1,5 +1,7 @@
 # Publicación
 
+**Se publica solo como demo** (`DEMO_ONLY=true`): no hay página de acceso, cada visita recibe su propia copia de Halfmoon Studio y Trazzo IA contesta que no está disponible. Entrar con Google sigue en el código, apagado.
+
 Tres partes: los datos en Supabase, la API en Railway y la web en Amplify. Se publica en ese orden, porque cada una necesita la dirección de la anterior.
 
 Preparado el 26 dic 2026 con la documentación de cada servicio. **Todavía no se ha publicado**: lo marcado con ⚠ se confirma la primera vez.
@@ -8,8 +10,10 @@ Preparado el 26 dic 2026 con la documentación de cada servicio. **Todavía no s
 
 Ya está en uso, en `us-west-2` (Oregón). Falta:
 
-- Activar Google en *Authentication > Providers*.
-- En *Authentication > URL Configuration*, poner la dirección de la web y permitir `https://<web>/auth/callback`.
+- ⚠ En *Authentication > Rate Limits*, subir las sesiones anónimas por hora. El límite es por dirección, y todas las visitas llegan desde la de Amplify.
+- Si algún día hay cuentas: activar Google y permitir `https://<web>/auth/callback`.
+
+Las imágenes de la demo se suben con `pnpm --filter api demo:upload`. Ya están.
 
 ## 2. API y tareas en Railway
 
@@ -17,7 +21,7 @@ Un servicio desde GitHub, sin carpeta raíz: necesita `packages/contracts`. Se c
 
 | Ajuste | Valor |
 |---|---|
-| Región | `us-west2` (California), la más cercana a la base |
+| Región | `us-west2` (California), la más cercana a la base. ⚠ En el plan Free la asigna Railway: si queda lejos, mejor Render en Oregón |
 | Build | `pnpm --filter @trazzo/contracts --filter api run build` |
 | Start | `node apps/api/dist/start.js` |
 | Healthcheck | `/api/v1/health` |
@@ -28,7 +32,7 @@ Un servicio desde GitHub, sin carpeta raíz: necesita `packages/contracts`. Se c
 
 La región importa: abrir una pantalla hace varios viajes seguidos a la base.
 
-**Variables:** las de [`apps/api/.env.example`](../apps/api/.env.example), menos `PORT`, que la pone Railway. Cuidado con estas:
+**Variables:** las de [`apps/api/.env.example`](../apps/api/.env.example), menos `PORT`, que la pone Railway, y las de IA y Stripe, que la demo no usa. Cuidado con estas:
 
 | Variable | Valor |
 |---|---|
@@ -40,11 +44,13 @@ La región importa: abrir una pantalla hace varios viajes seguidos a la base.
 
 La configuración está en [`apps/web/amplify.jsonc`](../apps/web/amplify.jsonc). La carpeta raíz de la app es `apps/web`.
 
-**Variables:** las de [`apps/web/.env.example`](../apps/web/.env.example). `API_URL` es la dirección de Railway, sin `/api` al final.
+**Variables:** las de [`apps/web/.env.example`](../apps/web/.env.example). `DEMO_ONLY` va en `true`. `API_URL` es la dirección de Railway, sin `/api` al final.
 
 ⚠ Amplify no documenta cómo compila un monorepo ni cómo elegir la versión de Node, y hace falta la 22 o posterior.
 
 ## 4. Stripe, en modo de prueba
+
+La demo no lo necesita.
 
 Un webhook a `https://<api>/api/v1/webhooks/stripe`. Su secreto va en `STRIPE_WEBHOOK_SECRET`.
 
@@ -53,7 +59,7 @@ Un webhook a `https://<api>/api/v1/webhooks/stripe`. Su secreto va en `STRIPE_WE
 | Qué | Cómo | Si falla |
 |---|---|---|
 | ⚠ La página se abre por partes | El esqueleto sale antes que los datos | Amplify no menciona esta función de Next. Se apaga `cacheComponents` o se cambia de alojamiento |
-| ⚠ El chat escribe poco a poco | Preguntar algo a Trazzo IA | El navegador llama a la API directo, como prevé la [arquitectura](architecture.md#9-alojamiento) |
+| ⚠ El chat escribe poco a poco | Solo si hay llaves de IA: preguntar algo | El navegador llama a la API directo, como prevé la [arquitectura](architecture.md#9-alojamiento) |
 | ⚠ Dirección del visitante | Comparar la que ve la API desde dos redes | Ajustar `PROXY_HOPS`. Si queda mal, todos comparten el mismo límite de peticiones |
 | Demo | Abre en menos de 5 segundos (DE-1) | Revisar que Railway quedó en `us-west2` |
 | Tareas | Una demo vencida desaparece | Revisar los registros de Railway |

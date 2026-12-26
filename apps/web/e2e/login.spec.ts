@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { checkPage } from './check-page';
-import { newAddress } from './people';
+import { DEMO_PORT } from '../playwright.config';
+import { newAddress, openAccount } from './people';
 
 test.describe('in Spanish', () => {
   test.use({ locale: 'es-MX' });
@@ -29,12 +30,46 @@ test.describe('in Spanish', () => {
   test('opens the demo from its own page', async ({ page }) => {
     await page.setExtraHTTPHeaders(newAddress());
     await page.goto('/demo');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Prueba Trazzo',
-    );
-    await expect(page.getByRole('button', { name: /Google/ })).toHaveCount(0);
+    await expect(page).toHaveURL(/\/w\/[\w-]+$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Hola/);
+  });
+});
+
+test.describe('without accounts', () => {
+  test.use({ locale: 'es-MX', baseURL: `http://localhost:${DEMO_PORT}` });
+
+  test('goes straight to the demo, and there is no login', async ({ page }) => {
+    await page.setExtraHTTPHeaders(newAddress());
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/w\/[\w-]+$/);
+    const home = page.url();
+    await expect(page.getByText(/^Esto es una demo/)).toBeVisible();
     await checkPage(page);
-    await page.getByRole('button', { name: 'Abrir la demo' }).click();
+    // Whoever comes back finds the same one.
+    await page.goto('/login');
+    await expect(page).toHaveURL(home);
+    await openAccount(page);
+    await expect(page.getByRole('combobox', { name: 'Idioma' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Cerrar sesión' }),
+    ).toHaveCount(0);
+  });
+
+  test('says so when the demo does not open', async ({ page }) => {
+    await page.setExtraHTTPHeaders(newAddress());
+    // What the server answers when the API is not there.
+    let broken = true;
+    await page.route('**/demo', (route) =>
+      broken && route.request().method() === 'POST'
+        ? route.abort()
+        : route.continue(),
+    );
+    await page.goto('/');
+    const retry = page.getByRole('button', { name: 'Intentar de nuevo' });
+    await expect(retry).toBeVisible();
+    await checkPage(page);
+    broken = false;
+    await retry.click();
     await expect(page).toHaveURL(/\/w\/[\w-]+$/);
   });
 });

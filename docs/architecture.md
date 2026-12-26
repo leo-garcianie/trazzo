@@ -114,7 +114,7 @@ Son las mismas en español y en inglés: el idioma sale del perfil o del enlace,
 | `/forgot-password` | Recuperar contraseña |
 | `/reset-password` | Crear contraseña nueva |
 | `/invitations/accept` | Aceptar una invitación |
-| `/demo` | Probar la demo |
+| `/demo` | Abre la demo sin preguntar nada. Con `DEMO_ONLY` es la única entrada y `/login` lleva aquí |
 | `/w/:workspaceId` | Inicio |
 | `/w/:workspaceId/more` | Más: cuenta y secciones, en celular |
 | `/w/:workspaceId/activity` | Actividad |
