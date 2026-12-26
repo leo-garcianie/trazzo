@@ -46,6 +46,12 @@ La configuración está en [`apps/web/amplify.jsonc`](../apps/web/amplify.jsonc)
 
 **Variables:** las de [`apps/web/.env.example`](../apps/web/.env.example). `DEMO_ONLY` va en `true`. `API_URL` es la dirección de Railway, sin `/api` al final.
 
+⚠ Al publicar desde GitHub, Amplify no usó los comandos de ese archivo. Los que cuentan están en *Settings > Build settings*, y deben ser los mismos.
+
+⚠ Amplify no reenvía a otro servidor lo que el proxy de Next le pide. Por eso `/api` pasa por una ruta de la web.
+
+⚠ El adaptador de Amplify no acepta los enlaces de pnpm. Por eso los dos comandos piden una instalación plana (`pnpm_config_node_linker=hoisted`).
+
 ⚠ Amplify no documenta cómo compila un monorepo ni cómo elegir la versión de Node, y hace falta la 22 o posterior.
 
 ## 4. Stripe, en modo de prueba

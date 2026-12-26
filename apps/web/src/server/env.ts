@@ -13,4 +13,6 @@ const envSchema = z.object({
 
 /** Read when it is used, so the build does not need it. */
 export const env = () => envSchema.parse(process.env);
-export const apiUrl = () => envSchema.shape.API_URL.parse(process.env.API_URL);
+/** Without the last slash, because every path starts with one. */
+export const apiUrl = () =>
+  envSchema.shape.API_URL.parse(process.env.API_URL).replace(/\/+$/, '');

@@ -13,11 +13,12 @@ import {
   useState,
   useTransition,
 } from 'react';
+import { useAnswer } from '@/browser/use-answer';
 import { Button, ButtonLink } from '@/components/button/button';
 import { Illustration } from '@/components/cover/illustration';
 import { uploadCover, type ChosenCover } from '@/projects/own-cover';
 import { CoverPicker } from '@/projects/cover-picker';
-import type { CreateError } from '@/server/actions';
+import type { CreateError, Going } from '@/server/actions';
 import styles from './new-project-form.module.css';
 
 export function NewProjectForm({
@@ -27,16 +28,17 @@ export function NewProjectForm({
 }: {
   workspaceId: string;
   create: (
-    last: CreateError | null,
+    last: CreateError | Going | null,
     project: NewProject,
-  ) => Promise<CreateError>;
+  ) => Promise<CreateError | Going>;
   back: string;
 }) {
   const t = useTranslations('newProject');
-  const [error, send, sending] = useActionState(create, null);
+  const [answer, send, sending] = useActionState(create, null);
+  const { error, going } = useAnswer(answer);
   const [notUploaded, setNotUploaded] = useState(false);
   const [uploading, startUploading] = useTransition();
-  const pending = uploading || sending;
+  const pending = uploading || sending || going;
   const [name, setName] = useState('');
   const [template, setTemplate] = useState<ProjectTemplate>('identity');
   // Until they choose one, the cover follows the template.
