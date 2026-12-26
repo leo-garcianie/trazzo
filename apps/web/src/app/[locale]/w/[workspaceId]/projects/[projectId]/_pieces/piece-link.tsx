@@ -1,6 +1,6 @@
 import type { Piece } from '@trazzo/contracts';
-import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { ListLink } from '@/components/list-link/list-link';
 import { pieceHref } from '@/projects/piece-href';
 
 /** The title of a piece, which opens it. */
@@ -13,13 +13,13 @@ export function PieceLink({
 }) {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   return (
-    <Link
+    <ListLink
       href={pieceHref(workspaceId, projectId, id)}
       // What is dragged is the card, not its address.
       draggable={false}
       className={className}
     >
       {title}
-    </Link>
+    </ListLink>
   );
 }

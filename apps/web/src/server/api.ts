@@ -8,6 +8,7 @@ import {
   searchResultsSchema,
   activityPageSchema,
   notificationsPageSchema,
+  type FileUrls,
   type ListActivity,
   creditEntriesPageSchema,
   usageSchema,
@@ -19,6 +20,7 @@ import {
   documentVersionSchema,
   errorSchema,
   fileUrlSchema,
+  fileUrlsSchema,
   homeSchema,
   membersSchema,
   meSchema,
@@ -224,6 +226,39 @@ export const getCreditEntries = (workspaceId: string, cursor?: string) =>
 /** For a while only. Null when the files are not available. */
 export const getFileUrl = (id: string, share?: string) =>
   addressOf(`${share ? '/shared' : ''}/files/${id}/url`, share);
+
+/** For the images of a page: they are all asked for in one go. */
+export function getImageUrl(id: string) {
+  const next = imagesOfPage();
+  next.ids.add(id);
+  // Whoever comes in this same turn joins. What comes later, in the next one.
+  next.urls ??= Promise.resolve().then(() => {
+    const ids = [...next.ids];
+    next.ids.clear();
+    next.urls = undefined;
+    return askForImages(ids);
+  });
+  return next.urls.then((urls) => urls[id] ?? null);
+}
+
+const imagesOfPage = cache(
+  (): { ids: Set<string>; urls?: Promise<FileUrls> } => ({ ids: new Set() }),
+);
+
+async function askForImages(ids: string[]): Promise<FileUrls> {
+  try {
+    // The API takes a hundred at most.
+    const some = api(
+      `/files/urls?ids=${ids.slice(0, 100).join()}`,
+      fileUrlsSchema,
+    );
+    const rest = ids.length > 100 ? askForImages(ids.slice(100)) : {};
+    return { ...(await some), ...(await rest) };
+  } catch {
+    // Without them there is an icon. The rest of the page says what is wrong.
+    return {};
+  }
+}
 
 export const getPhotoUrl = (profileId: string) =>
   addressOf(`/people/${profileId}/photo`);

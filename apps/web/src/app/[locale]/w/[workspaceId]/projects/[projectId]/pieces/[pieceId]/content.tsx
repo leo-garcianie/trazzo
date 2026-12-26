@@ -10,6 +10,7 @@ import {
 } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import { ListLink } from '@/components/list-link/list-link';
 import { Chip } from '@/components/chip/chip';
 import { DocumentView } from '@/components/document-view/document-view';
 import { FilePreview } from '@/components/file-preview/file-preview';
@@ -122,12 +123,12 @@ export function FilesContent({
           return (
             <li key={id} className={styles.file}>
               {version.file.mimeType.startsWith('image/') ? (
-                <Link
+                <ListLink
                   href={`${assetsHref}/${id}`}
                   aria-label={t('see', { name })}
                 >
                   <FilePreview file={version.file} whole />
-                </Link>
+                </ListLink>
               ) : (
                 <a
                   href={`/files/${version.file.id}`}

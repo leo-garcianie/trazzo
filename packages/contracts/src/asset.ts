@@ -42,6 +42,15 @@ export const fileUrlSchema = z.strictObject({
   url: z.url(),
   expiresAt: z.iso.datetime(),
 });
+/** Several files at once: `?ids=a,b`. */
+export const listFileUrlsSchema = z.strictObject({
+  ids: z
+    .string()
+    .transform((ids) => ids.split(','))
+    .pipe(z.array(z.uuid()).max(100)),
+});
+/** By file. Those that cannot be seen are missing. */
+export const fileUrlsSchema = z.record(z.uuid(), z.url());
 
 export const assetStatusSchema = z.enum([
   'pending',
@@ -86,6 +95,8 @@ export type CreateFile = z.infer<typeof createFileSchema>;
 export type Upload = z.infer<typeof uploadSchema>;
 export type CompleteFile = z.infer<typeof completeFileSchema>;
 export type FileUrl = z.infer<typeof fileUrlSchema>;
+export type ListFileUrls = z.infer<typeof listFileUrlsSchema>;
+export type FileUrls = z.infer<typeof fileUrlsSchema>;
 export type AssetStatus = z.infer<typeof assetStatusSchema>;
 export type Asset = z.infer<typeof assetSchema>;
 export type CreateAsset = z.infer<typeof createAssetSchema>;
