@@ -583,7 +583,8 @@
     "title": "Ajustes",
     "profile": "Perfil",
     "workspace": "Espacio",
-    "members": "Miembros"
+    "members": "Miembros",
+    "plan": "Plan y uso"
   },
   "profile": {
     "name": "Nombre",
@@ -682,5 +683,72 @@
     "expired": "La invitación a {workspaceName} venció. Pide otra a {invitedBy}.",
     "revoked": "La invitación a {workspaceName} fue anulada. Pide otra a {invitedBy}.",
     "used": "La invitación a {workspaceName} ya se usó. Pide otra a {invitedBy}."
+  },
+  "plan": {
+    "names": {
+      "free": "Gratis",
+      "team": "Equipo"
+    },
+    "current": "Plan {plan}",
+    "price": "{count, plural, one {$99 al mes por # persona.} other {$99 al mes por persona, para # personas.}}",
+    "renewsOn": "El próximo cobro es el {date}.",
+    "endsOn": "Vuelve a Gratis el {date}.",
+    "pastDue": "El último cobro no pasó. Revisa la tarjeta en Stripe: lo intentaremos otra vez.",
+    "notForViewers": "El plan y el uso solo los ven los propietarios y los editores.",
+    "demo": "En la demo no se paga nada.",
+    "compare": {
+      "cost": {
+        "name": "Precio",
+        "free": "$0",
+        "team": "$99 al mes por persona"
+      },
+      "people": {
+        "name": "Personas",
+        "free": "1",
+        "team": "Hasta 10"
+      },
+      "projects": {
+        "name": "Proyectos activos",
+        "free": "3",
+        "team": "Sin límite"
+      },
+      "credits": {
+        "name": "Créditos de IA al mes",
+        "free": "100",
+        "team": "2,500"
+      }
+    },
+    "upgrade": "Pasar a Equipo",
+    "downgrade": "Volver a Gratis",
+    "resume": "Quedarse en Equipo",
+    "receipts": "Tarjeta y recibos en Stripe",
+    "testCard": "Los pagos son de prueba: no se cobra nada. En Stripe usa la tarjeta 4242 4242 4242 4242, con cualquier fecha futura y cualquier código.",
+    "unavailable": "Los pagos no están disponibles ahora.",
+    "failed": "No pudimos hacerlo. Inténtalo otra vez.",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "downgradeTitle": "¿Volver a Gratis?",
+    "downgradeText": "Equipo sigue hasta el final del mes pagado. Después no se borra nada, pero los editores solo podrán leer y se anularán las invitaciones pendientes.",
+    "waiting": "Recibimos tu pago. Estamos activando Equipo…",
+    "stillWaiting": "Está tardando más de lo normal. Vuelve a esta página en unos minutos.",
+    "usage": "Uso",
+    "credits": "Créditos de Trazzo IA",
+    "creditsLeft": "Quedan {left} de {granted}",
+    "creditsText": "Se renuevan el {date}. Si se acaban, todo lo demás sigue funcionando.",
+    "people": "Personas e invitaciones",
+    "projects": "Proyectos activos",
+    "storage": "Archivos",
+    "of": "{used} de {limit}",
+    "noLimit": "{used}, sin límite",
+    "megas": "{used} de {limit} MB",
+    "entries": {
+      "title": "Créditos del mes",
+      "grant": "Créditos del plan",
+      "refund": "{name}, devueltos",
+      "chat": "Chat",
+      "text": "Textos",
+      "image": "Imágenes",
+      "older": "Ver más antiguos"
+    }
   }
 }
