@@ -155,6 +155,12 @@ export class DocumentsService {
           created_by: session.profileId,
         })
         .execute();
+      // Nobody stays writing after this.
+      await tx
+        .updateTable('app.documents')
+        .set({ editing_by: null, editing_until: null })
+        .where('piece_id', '=', pieceId)
+        .execute();
     });
   }
 

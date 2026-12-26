@@ -74,3 +74,16 @@ svg {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+ins,
+del {
+  padding: 0 0.125rem;
+  border-radius: 2px;
+  background: var(--good-pale);
+  color: var(--green-dark);
+}
+
+del {
+  background: var(--clay-pale);
+  color: var(--clay-dark);
+}

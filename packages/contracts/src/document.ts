@@ -44,23 +44,29 @@ export const documentContentSchema: z.ZodType<DocumentContent> = z.strictObject(
   { type: z.literal('doc'), content: z.array(nodeSchema) },
 );
 
-/**
- * The plain text, one line per block. Comments on a fragment count letters
- * over this text, so the web and the API must read it the same way.
- */
-export function plainText(content: DocumentContent): string {
-  const lines: string[] = [];
+/** What is in each line. Everything that is not a text is a line break. */
+export function textLines(content: DocumentContent): DocumentNode[][] {
+  const lines: DocumentNode[][] = [];
   const visit = (node: DocumentNode | DocumentContent) => {
     const children = node.content ?? [];
     if (children.some(({ type }) => type === 'text' || type === 'hardBreak')) {
-      lines.push(children.map((child) => child.text ?? '\n').join(''));
+      lines.push(children);
       return;
     }
     children.forEach(visit);
   };
   visit(content);
-  return lines.join('\n');
+  return lines;
 }
+
+/**
+ * The plain text, one line per block. Comments on a fragment count letters
+ * over this text, so the web and the API must read it the same way.
+ */
+export const plainText = (content: DocumentContent): string =>
+  textLines(content)
+    .map((line) => line.map(({ text }) => text ?? '\n').join(''))
+    .join('\n');
 
 export const documentSchema = z.strictObject({
   pieceId: z.uuid(),
