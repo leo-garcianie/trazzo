@@ -240,7 +240,9 @@
     "restore": "Recover project",
     "restoring": "Recovering…",
     "noRoom": "Your plan has no room for more active projects. Archive one to recover this one.",
-    "failed": "We could not save the change. Try again."
+    "failed": "We could not save the change. Try again.",
+    "brandKit": "Brand kit",
+    "noBrandKit": "None"
   },
   "closedProjects": {
     "title": "Archived and deleted",
@@ -584,7 +586,8 @@
     "profile": "Profile",
     "workspace": "Workspace",
     "members": "Members",
-    "plan": "Plan and usage"
+    "plan": "Plan and usage",
+    "brand-kits": "Brand kits"
   },
   "profile": {
     "name": "Name",
@@ -750,5 +753,40 @@
       "image": "Images",
       "older": "See older ones"
     }
+  },
+  "brandKits": {
+    "intro": "The logo, colors and voice of each brand. Trazzo AI uses them in the projects that have the kit.",
+    "empty": "There are no kits yet.",
+    "new": "New kit",
+    "options": "Options of {name}",
+    "edit": "Edit",
+    "editTitle": "Edit {name}",
+    "delete": "Delete",
+    "deleteTitle": "Delete {name}?",
+    "deleteText": "Its projects are left without a kit. It cannot be undone.",
+    "deleting": "Deleting…",
+    "name": "Name",
+    "example": "Café Monte",
+    "logo": "Logo",
+    "removeLogo": "Remove logo",
+    "colors": "Colors",
+    "colorsHint": "The first one is the main one.",
+    "colorNumber": "Color {number}",
+    "colorName": "Name of color {number}",
+    "colorExample": "Leaf green",
+    "addColor": "Add a color",
+    "remove": "Remove",
+    "removeColor": "Remove color {number}",
+    "voice": "Tone of voice",
+    "voiceExample": "Write it as you would tell someone new.",
+    "cancel": "Cancel",
+    "save": "Save kit",
+    "saving": "Saving…",
+    "failed": "We could not save it. Try again.",
+    "nameTaken": "There is already a kit with that name.",
+    "badLogo": "We could not upload the logo. Try another image.",
+    "badColors": "Check the name of the kit and of each color.",
+    "chooseLogo": "Choose an image",
+    "changeLogo": "Change"
   }
 }

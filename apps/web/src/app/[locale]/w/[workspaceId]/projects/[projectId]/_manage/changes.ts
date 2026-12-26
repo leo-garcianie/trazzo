@@ -17,6 +17,7 @@ export function readChanges(
     {
       name: project.name,
       leadId: project.lead?.id ?? null,
+      brandKitId: project.brandKitId,
       dueOn: project.dueOn,
       budgetMinor: project.budget?.amountMinor ?? null,
       cover: project.cover,
@@ -24,6 +25,7 @@ export function readChanges(
     {
       name: get('name').trim(),
       leadId: get('lead') || null,
+      brandKitId: get('brandKit') || null,
       dueOn: get('due') || null,
       budgetMinor: readAmount(get('budget')),
       cover,

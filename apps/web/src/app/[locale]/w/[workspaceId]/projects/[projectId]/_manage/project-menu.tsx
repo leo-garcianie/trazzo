@@ -1,6 +1,6 @@
 'use client';
 
-import type { Member, Project } from '@trazzo/contracts';
+import type { BrandKit, Member, Project } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
@@ -15,10 +15,12 @@ const BUTTON = 'project-options';
 export function ProjectMenu({
   project,
   members,
+  brandKits,
   canDelete,
 }: {
   project: Project;
   members: Member[];
+  brandKits: Pick<BrandKit, 'id' | 'name'>[];
   canDelete: boolean;
 }) {
   const t = useTranslations('manageProject');
@@ -56,7 +58,12 @@ export function ProjectMenu({
         </p>
       )}
       {open === 'edit' && (
-        <EditProject project={project} members={members} onClose={close} />
+        <EditProject
+          project={project}
+          members={members}
+          brandKits={brandKits}
+          onClose={close}
+        />
       )}
       {open === 'delete' && <DeleteProject project={project} onClose={close} />}
     </div>

@@ -7,6 +7,7 @@ const project = {
   lead: { id: LEAD, fullName: 'Inés Robles' },
   dueOn: '2027-02-20',
   budget: { amountMinor: 2_400_050, currency: 'MXN' },
+  brandKitId: null,
   cover: { key: 'cup', background: 'sage' },
 } as Project;
 
@@ -15,6 +16,7 @@ function read(changes: Record<string, string>, cover = project.cover) {
   const same = {
     name: 'Spring',
     lead: LEAD,
+    brandKit: '',
     due: '2027-02-20',
     budget: '24000.5',
   };

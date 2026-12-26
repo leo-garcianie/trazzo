@@ -1,4 +1,4 @@
-import type { Member, Project } from '@trazzo/contracts';
+import type { BrandKit, Member, Project } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, useTransition, type SubmitEvent } from 'react';
@@ -13,10 +13,12 @@ import { readChanges } from './changes';
 export function EditProject({
   project: current,
   members,
+  brandKits,
   onClose,
 }: {
   project: Project;
   members: Member[];
+  brandKits: Pick<BrandKit, 'id' | 'name'>[];
   onClose: () => void;
 }) {
   const t = useTranslations('manageProject');
@@ -91,6 +93,17 @@ export function EditProject({
               {members.map(({ profileId, fullName }) => (
                 <option key={profileId} value={profileId}>
                   {fullName}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <label className={styles.wide}>
+            {t('brandKit')}
+            <Select name="brandKit" defaultValue={project.brandKitId ?? ''}>
+              <option value="">{t('noBrandKit')}</option>
+              {brandKits.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
                 </option>
               ))}
             </Select>
