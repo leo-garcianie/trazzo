@@ -20,7 +20,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: ['format:check', lint, typecheck, test, 'test:e2e', build]
+        # The ones of a browser are slow: each size of screen has its own.
+        task:
+          - format:check
+          - lint
+          - typecheck
+          - test
+          - test:e2e:api
+          - test:e2e:computer
+          - test:e2e:phone
+          - build
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
