@@ -3,9 +3,10 @@
 import type { Locale } from '@trazzo/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { useActionState } from 'react';
+import { useAnswer } from '@/browser/use-answer';
 import { Button } from '@/components/button/button';
 import { Icon } from '@/components/icon/icon';
-import type { EnterError } from '@/server/actions';
+import type { EnterError, Going } from '@/server/actions';
 import styles from './page.module.css';
 
 export function LoginOptions({
@@ -13,7 +14,10 @@ export function LoginOptions({
   invitation,
   hasSession = false,
 }: {
-  enter: (last: EnterError | null, form: FormData) => Promise<EnterError>;
+  enter: (
+    last: EnterError | Going | null,
+    form: FormData,
+  ) => Promise<EnterError | Going>;
   /** To accept it once they are in. The demo cannot. */
   invitation?: string;
   /** Already in, but maybe with the wrong account. */
@@ -21,7 +25,9 @@ export function LoginOptions({
 }) {
   const t = useTranslations('login');
   const locale: Locale = useLocale();
-  const [error, action, pending] = useActionState(enter, null);
+  const [answer, action, sending] = useActionState(enter, null);
+  const { error, going } = useAnswer(answer);
+  const pending = sending || going;
   return (
     <form action={action} className={styles.options}>
       {error && !pending && (

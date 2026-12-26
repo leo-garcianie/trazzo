@@ -24,25 +24,25 @@ import { readToken, sessionClient } from './session';
 
 export type EnterError = 'busy' | 'failed';
 export type CreateError = 'limit' | 'failed';
+/** It worked, and the browser has to go there: see `useAnswer`. */
+export type Going = { to: string };
 
-/** Any of the two buttons of the login. If it works, it goes elsewhere. */
+/** Any of the two buttons of the login. */
 export async function enter(
-  _last: EnterError | null,
+  _last: EnterError | Going | null,
   form: FormData,
-): Promise<EnterError> {
+): Promise<EnterError | Going> {
   const locale = localeSchema.catch('es').parse(form.get('locale'));
-  let next: string;
+  let google: string;
   try {
-    next =
-      form.get('method') === 'demo'
-        ? await startDemo(locale)
-        : await askGoogle(form.get('invitation'));
+    if (form.get('method') === 'demo') return { to: await startDemo(locale) };
+    google = await askGoogle(form.get('invitation'));
   } catch (error) {
     if (error instanceof ApiError && error.status === 429) return 'busy';
     console.error(error);
     return 'failed';
   }
-  redirect(next);
+  redirect(google);
 }
 
 export async function leave() {
@@ -57,12 +57,12 @@ export async function saveLanguage(locale: Locale) {
   await api('/me', meSchema, { method: 'PATCH', body: { locale } });
 }
 
-/** If it works, it goes to the new project. */
+/** If it works, the answer is the way to the new project. */
 export async function createProject(
   workspaceId: string,
-  _last: CreateError | null,
+  _last: CreateError | Going | null,
   project: NewProject,
-): Promise<CreateError> {
+): Promise<CreateError | Going> {
   let id: string;
   try {
     const body = createProjectSchema.parse(project);
@@ -78,7 +78,7 @@ export async function createProject(
   }
   // The sidebar shows it too.
   revalidatePath('/', 'layout');
-  redirect(`/w/${workspaceId}/projects/${id}`);
+  return { to: `/w/${workspaceId}/projects/${id}` };
 }
 
 async function askGoogle(invitation: unknown) {
