@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { extname } from 'node:path';
 import { plainText, type Locale } from '@trazzo/contracts';
 import { sql, type Insertable } from 'kysely';
 import type { Database, Tx } from '../database/schema.js';
@@ -124,8 +125,8 @@ export async function fillWorkspace(
       workspace_id: workspaceId,
       project_id: projectId,
       storage_path: image.path,
-      name: `${name}.png`,
-      mime_type: 'image/png',
+      name: name + extname(image.path),
+      mime_type: image.path.endsWith('.jpg') ? 'image/jpeg' : 'image/png',
       size_bytes: image.sizeBytes,
       width: image.width,
       height: image.height,

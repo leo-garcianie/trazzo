@@ -24,6 +24,17 @@ const database = new DatabaseService(
   new Kysely<Database>({ dialect: new PostgresDialect({ pool }) }),
 );
 
+/** A JPEG is a list of blocks. The one of the frame, C0 to C2, has the size. */
+function jpegSize(data: Buffer) {
+  let at = 2;
+  while (data[at + 1] < 0xc0 || data[at + 1] > 0xc2)
+    at += 2 + data.readUInt16BE(at + 2);
+  return {
+    height: data.readUInt16BE(at + 5),
+    width: data.readUInt16BE(at + 7),
+  };
+}
+
 const images = new Map<string, StoredImage>();
 const missing: string[] = [];
 const names = [
@@ -33,7 +44,7 @@ const names = [
   ),
 ].filter((name) => name !== undefined);
 for (const name of new Set(names)) {
-  const file = `portfolio/${name}.png`;
+  const file = `portfolio/${name}.jpg`;
   if (!existsSync(file)) {
     missing.push(name);
     continue;
@@ -41,23 +52,24 @@ for (const name of new Set(names)) {
   const data = readFileSync(file);
   // What is in demo/ stays in Storage when a workspace is deleted.
   const path = `demo/${file}`;
-  await storage.put(path, data, 'image/png');
-  // Where every PNG keeps its size.
-  const [width, height] = [data.readUInt32BE(16), data.readUInt32BE(20)];
-  images.set(name, { path, width, height, sizeBytes: data.length });
+  await storage.put(path, data, 'image/jpeg');
+  images.set(name, { path, ...jpegSize(data), sizeBytes: data.length });
 }
 
 // Their photos, which are of each person and not of the workspace.
 const photos = new Map<string, string>();
-const people = { maya: { id: OWNER_ID }, ...PORTFOLIO.team };
+const people = {
+  maya: { id: OWNER_ID, job: PORTFOLIO.owner.job },
+  ...PORTFOLIO.team,
+};
 for (const [key, { id }] of Object.entries(people)) {
-  const file = `portfolio/person-${key}.png`;
+  const file = `portfolio/person-${key}.jpg`;
   if (!existsSync(file)) {
     missing.push(`person-${key}`);
     continue;
   }
   const path = newPhotoPath(id);
-  await storage.put(path, readFileSync(file), 'image/png');
+  await storage.put(path, readFileSync(file), 'image/jpeg');
   photos.set(id, path);
 }
 
@@ -90,10 +102,11 @@ try {
         image: (name) => images.get(name) ?? null,
         expires: false,
       });
-      for (const [id, path] of photos) {
+      // They may be there from another time.
+      for (const { id, job } of Object.values(people)) {
         await tx
           .updateTable('app.profiles')
-          .set({ avatar_path: path })
+          .set({ job_title: job as string, avatar_path: photos.get(id) })
           .where('id', '=', id)
           .execute();
       }
