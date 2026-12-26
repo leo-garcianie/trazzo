@@ -1,9 +1,9 @@
 {
   "name": "trazzo",
   "deploy": {
-    "install": "pnpm install --frozen-lockfile",
-    // Both work from any folder of the repository.
-    "build": "pnpm -w run build:contracts && pnpm --filter web exec npx --yes @aws-amplifygen3/adapter-nextjs@1.1.1",
-    "output_directory": ".amplify",
-  },
+    // Amplify only packages a flat node_modules, so both steps ask pnpm for one.
+    "install": "export pnpm_config_node_linker=hoisted && pnpm install --frozen-lockfile",
+    "build": "export pnpm_config_node_linker=hoisted && pnpm -w run build:contracts && pnpm --filter web exec npx --yes @aws-amplifygen3/adapter-nextjs@1.1.1",
+    "output_directory": ".amplify"
+  }
 }
