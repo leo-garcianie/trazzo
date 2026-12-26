@@ -6,6 +6,8 @@ import { Icon } from '@/components/icon/icon';
 import { Menu } from '@/components/menu/menu';
 import { Select } from '@/components/select/select';
 import { LinkDialog } from './link-dialog';
+import { readFragment, type Range } from './rewrite';
+import { RewriteDialog } from './rewrite-dialog';
 import styles from './editor.module.css';
 
 const BLOCKS = ['paragraph', 'title', 'subtitle'] as const;
@@ -35,15 +37,23 @@ const TABLE = [
   (editor: ReturnType<Editor['chain']>) => ReturnType<Editor['chain']>,
 ][];
 
-export function Toolbar({ editor }: { editor: Editor }) {
+export function Toolbar({
+  editor,
+  pieceId,
+}: {
+  editor: Editor;
+  pieceId: string;
+}) {
   const t = useTranslations('editor');
   const [linking, setLinking] = useState(false);
-  const { on, block } = useEditorState({
+  const [rewriting, setRewriting] = useState<Range | null>(null);
+  const { on, block, canRewrite } = useEditorState({
     editor,
     selector: ({ editor }) => ({
       on: [...TOOLS.map(([, name]) => name), 'link', 'table'].filter((name) =>
         editor.isActive(name),
       ),
+      canRewrite: readFragment(editor) !== null,
       block: editor.isActive('heading', { level: 2 })
         ? 'title'
         : editor.isActive('heading')
@@ -100,6 +110,23 @@ export function Toolbar({ editor }: { editor: Editor }) {
           icon="table"
           label={t('tools.table')}
           onClick={() => chain().insertTable({ rows: 3, cols: 3 }).run()}
+        />
+      )}
+      <button
+        type="button"
+        disabled={!canRewrite}
+        title={canRewrite ? undefined : t('rewriteHelp')}
+        onClick={() => setRewriting(readFragment(editor))}
+        className={styles.rewrite}
+      >
+        {t('rewrite')}
+      </button>
+      {rewriting && (
+        <RewriteDialog
+          editor={editor}
+          pieceId={pieceId}
+          range={rewriting}
+          onClose={() => setRewriting(null)}
         />
       )}
       {linking && (

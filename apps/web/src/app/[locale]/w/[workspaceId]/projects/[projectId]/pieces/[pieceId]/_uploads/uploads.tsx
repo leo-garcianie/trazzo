@@ -18,6 +18,7 @@ import { upload } from '@/browser/upload';
 import { Button } from '@/components/button/button';
 import { ConfirmDialog } from '@/components/dialog/confirm-dialog';
 import { ACCEPT, formatOf, titleOf, whatIsWrong } from '@/files/pick-file';
+import { GenerateImages } from '../_images/generate-images';
 import { Queue, type Item } from './queue';
 import { UploadItem } from './upload-item';
 import styles from './uploads.module.css';
@@ -125,6 +126,12 @@ export function Uploads({
         <Button variant="secondary" onClick={() => many.current?.click()}>
           {t('upload')}
         </Button>
+        {kind === 'creative' && (
+          <GenerateImages
+            piece={{ id: pieceId, projectId, status }}
+            workspaceId={workspaceId}
+          />
+        )}
         <p className={styles.hint}>{t('hint')}</p>
       </div>
       <input
