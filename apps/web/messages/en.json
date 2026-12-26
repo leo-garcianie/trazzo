@@ -55,7 +55,8 @@
     "empty": "There are no projects in this workspace yet.",
     "waiting": "Waiting for your review",
     "nothing": "When a piece goes to review, you will see it here.",
-    "files": "Recent files"
+    "files": "Recent files",
+    "room": "There are {left} MB left for files in this workspace. Delete the ones you no longer use to upload more."
   },
   "project": {
     "pieces": "{count, plural, =0 {No pieces yet} one {# piece} other {# pieces}}",
@@ -166,7 +167,11 @@
       "landscape": "Landscape",
       "gift": "Gift",
       "balloons": "Balloons"
-    }
+    },
+    "photo": "Your photo",
+    "choosePhoto": "Upload a photo",
+    "changePhoto": "Change the photo",
+    "badPhoto": "We could not open that image. Try another one."
   },
   "board": {
     "columns": "Status",
@@ -246,7 +251,8 @@
     "noRoom": "Your plan has no room for more active projects. Archive one to recover this one.",
     "failed": "We could not save the change. Try again.",
     "brandKit": "Brand kit",
-    "noBrandKit": "None"
+    "noBrandKit": "None",
+    "deletedPieces": "Deleted pieces"
   },
   "closedProjects": {
     "title": "Archived and deleted",
@@ -266,7 +272,7 @@
     "cancel": "Cancel",
     "deleting": "Deleting…",
     "deleteTitle": "Delete “{title}”?",
-    "deleteText": "It leaves the project for everyone. You can undo it as long as you stay on this page.",
+    "deleteText": "It leaves the project for everyone. You can recover it for 30 days from the options of the project.",
     "deleted": "You deleted “{title}”.",
     "undo": "Undo",
     "undoing": "Undoing…",
@@ -617,7 +623,7 @@
     "dataText": "Your profile, comments, reviews and conversations with Trazzo AI, in one file.",
     "download": "Download my data",
     "delete": "Delete my account",
-    "deleteText": "Your name and email are deleted. What you did in shared workspaces is kept, without your name.",
+    "deleteText": "Your name, photo and email are deleted. What you did in shared workspaces is kept, without your name.",
     "deleteTitle": "Delete your account?",
     "deleteWarning": "It cannot be undone. If you are the only owner of a workspace, we will tell you which ones first.",
     "orphans": "You are the only owner of these workspaces. They will be deleted with everything inside:",
@@ -626,7 +632,12 @@
     "cancel": "Cancel",
     "confirm": "Delete my account",
     "confirmAll": "Delete account and workspaces",
-    "deleteFailed": "We could not delete it. Try again."
+    "deleteFailed": "We could not delete it. Try again.",
+    "photo": "Photo",
+    "choosePhoto": "Upload photo",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "badPhoto": "We could not open that image. Try another one."
   },
   "workspaceSettings": {
     "name": "Workspace name",
@@ -768,7 +779,8 @@
       "text": "Texts",
       "image": "Images",
       "older": "See older ones"
-    }
+    },
+    "storageText": "There is little room left. Delete files you no longer use to upload more."
   },
   "brandKits": {
     "intro": "The logo, colors and voice of each brand. Trazzo AI uses them in the projects that have the kit.",
@@ -950,5 +962,14 @@
     "later": "Close and continue later",
     "again": "Discard and generate others",
     "add": "{count, plural, =0 {Choose one} one {Add # image} other {Add # images}}"
+  },
+  "deletedPieces": {
+    "title": "Deleted pieces",
+    "empty": "There are no deleted pieces in this project.",
+    "goneOn": "It is deleted forever on {date}",
+    "restore": "Recover",
+    "restoreOne": "Recover “{title}”",
+    "restoring": "Recovering…",
+    "failed": "We could not recover it. Try again."
   }
 }

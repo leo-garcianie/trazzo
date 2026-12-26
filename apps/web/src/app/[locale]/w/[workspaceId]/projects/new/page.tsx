@@ -21,6 +21,7 @@ export default async function NewProjectPage({
   return (
     <NextIntlClientProvider messages={{ newProject, cover }}>
       <NewProjectForm
+        workspaceId={workspaceId}
         create={createProject.bind(null, workspaceId)}
         back={`/w/${workspaceId}`}
       />

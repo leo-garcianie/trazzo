@@ -20,6 +20,7 @@ export const memberSchema = z.strictObject({
   profileId: z.uuid(),
   fullName: z.string(),
   jobTitle: z.string().nullable(),
+  photo: z.string().nullable(),
   role: memberRoleSchema,
 });
 

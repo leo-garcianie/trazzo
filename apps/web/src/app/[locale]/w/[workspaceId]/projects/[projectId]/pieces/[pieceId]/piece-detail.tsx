@@ -134,7 +134,7 @@ function Facts({
         <dd>
           {assignee ? (
             <span className={styles.person}>
-              <Avatar name={assignee.fullName} size="small" />
+              <Avatar id={assignee.id} name={assignee.fullName} size="small" />
               {assignee.fullName}
             </span>
           ) : (

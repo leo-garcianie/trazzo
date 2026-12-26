@@ -26,6 +26,7 @@ export interface Database {
     id: string;
     full_name: string;
     job_title: string | null;
+    avatar_path: string | null;
     locale: Generated<Locale>;
     timezone: Generated<string>;
     deleted_at: Date | null;

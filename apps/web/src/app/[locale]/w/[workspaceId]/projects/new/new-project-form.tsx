@@ -3,22 +3,29 @@
 import {
   projectTemplateSchema,
   TEMPLATE_COVERS,
-  type Illustration as Cover,
   type NewProject,
   type ProjectTemplate,
 } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
-import { startTransition, useActionState, useState } from 'react';
+import {
+  startTransition,
+  useActionState,
+  useState,
+  useTransition,
+} from 'react';
 import { Button, ButtonLink } from '@/components/button/button';
 import { Illustration } from '@/components/cover/illustration';
+import { uploadCover, type ChosenCover } from '@/projects/own-cover';
 import { CoverPicker } from '@/projects/cover-picker';
 import type { CreateError } from '@/server/actions';
 import styles from './new-project-form.module.css';
 
 export function NewProjectForm({
+  workspaceId,
   create,
   back,
 }: {
+  workspaceId: string;
   create: (
     last: CreateError | null,
     project: NewProject,
@@ -26,18 +33,28 @@ export function NewProjectForm({
   back: string;
 }) {
   const t = useTranslations('newProject');
-  const [error, send, pending] = useActionState(create, null);
+  const [error, send, sending] = useActionState(create, null);
+  const [notUploaded, setNotUploaded] = useState(false);
+  const [uploading, startUploading] = useTransition();
+  const pending = uploading || sending;
   const [name, setName] = useState('');
   const [template, setTemplate] = useState<ProjectTemplate>('identity');
   // Until they choose one, the cover follows the template.
-  const [cover, setCover] = useState<Cover>();
+  const [cover, setCover] = useState<ChosenCover>();
   return (
     <form
       className={styles.form}
       onSubmit={(event) => {
         // Sent by hand: a form with `action` is emptied, even if it fails.
         event.preventDefault();
-        startTransition(() => send({ name, template, cover }));
+        startUploading(async () => {
+          const kept = cover && (await uploadCover(cover, workspaceId));
+          setNotUploaded(kept === null);
+          if (kept === null) return;
+          // If creating it fails, the photo is not sent again.
+          setCover(kept);
+          startTransition(() => send({ name, template, cover: kept }));
+        });
       }}
     >
       <header className={styles.header}>
@@ -91,9 +108,9 @@ export function NewProjectForm({
           cover={cover ?? TEMPLATE_COVERS[template]}
           onChange={setCover}
         />
-        {error && !pending && (
+        {(notUploaded || error) && !pending && (
           <p role="alert" className={styles.error}>
-            {t(`errors.${error}`)}
+            {t(`errors.${notUploaded || !error ? 'failed' : error}`)}
           </p>
         )}
       </div>
