@@ -1,7 +1,7 @@
 import type { Piece } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { ListLink } from '@/components/list-link/list-link';
 import { Chip } from '@/components/chip/chip';
 import { SectionIcon } from '@/components/section-icon/section-icon';
 
@@ -33,9 +33,9 @@ export function PieceList({
             <SectionIcon name={piece.kind} size={18} />
           </span>
           <span className={styles.text}>
-            <Link href={href} className={styles.title}>
+            <ListLink href={href} className={styles.title}>
               {title ?? piece.title}
-            </Link>
+            </ListLink>
             {(project || fact) && (
               <span className={styles.facts}>
                 {project && <span>{project}</span>}

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Form from 'next/form';
 import Link from 'next/link';
+import { ListLink } from '@/components/list-link/list-link';
 import { EventRow, eventHref } from '@/activity/event-row';
 import rows from '@/activity/event-row.module.css';
 import { Button } from '@/components/button/button';
@@ -125,7 +126,7 @@ export default async function ActivityPage({
                   entry={entry}
                   when={timeOf(entry)}
                   link={(text) =>
-                    href ? <Link href={href}>{text}</Link> : text
+                    href ? <ListLink href={href}>{text}</ListLink> : text
                   }
                 />
               );

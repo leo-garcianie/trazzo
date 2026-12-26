@@ -145,6 +145,7 @@ async function Projects({ workspaceId }: { workspaceId: string }) {
         <li key={id}>
           <NavLink
             href={`/w/${workspaceId}/projects/${id}`}
+            inList
             className={styles.link}
           >
             <span className={styles.cover}>

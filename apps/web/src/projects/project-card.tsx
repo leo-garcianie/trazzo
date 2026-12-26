@@ -1,6 +1,6 @@
 import type { Project } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
+import { ListLink } from '@/components/list-link/list-link';
 import { Avatar } from '@/components/avatar/avatar';
 import { Cover } from '@/components/cover/cover';
 import { ProjectChip } from './project-chip';
@@ -25,12 +25,12 @@ export function ProjectCard({
       </div>
       <div className={styles.body}>
         <h3 className={styles.name}>
-          <Link
+          <ListLink
             href={`/w/${workspaceId}/projects/${id}`}
             className={styles.link}
           >
             {name}
-          </Link>
+          </ListLink>
         </h3>
         <p className={styles.facts}>
           <span>{t('pieces', { count: countPieces(pieces) })}</span>
