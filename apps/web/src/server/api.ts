@@ -10,6 +10,7 @@ import {
   creditEntriesPageSchema,
   usageSchema,
   workspacePlanSchema,
+  brandKitSchema,
   documentSchema,
   documentVersionDetailSchema,
   documentVersionSchema,
@@ -182,6 +183,9 @@ export const getMembersAndInvitations = (workspaceId: string) =>
 
 export const getMembers = async (workspaceId: string) =>
   (await getMembersAndInvitations(workspaceId)).members;
+
+export const getBrandKits = (workspaceId: string) =>
+  api(`/workspaces/${workspaceId}/brand-kits`, brandKitSchema.array());
 
 /** For whoever can edit. */
 export const getUsage = (workspaceId: string) =>
