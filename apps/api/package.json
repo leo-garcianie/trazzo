@@ -23,7 +23,6 @@
     "dev": "nest start --watch",
     "dev:worker": "nest start --watch --entryFile worker",
     "demo:upload": "nest build && node --env-file=.env dist/demo/upload.js",
-    "portfolio:fill": "nest build && node --env-file=.env dist/demo/portfolio.js",
     "typecheck": "tsc --noEmit",
     "serve:test": "tsc -p test/tsconfig.json && node dist-test/test/serve.js"
   },

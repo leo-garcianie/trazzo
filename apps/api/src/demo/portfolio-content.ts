@@ -1,38 +1,48 @@
 import type { Content } from './content.js';
+import { imagePath } from './portfolio-images.js';
 
 /**
- * A studio with work for several brands, to show the app. Only in English.
+ * What the demo has: a studio with work for several brands. Only in English.
  * None of the brands or people exist. The images are in apps/api/portfolio.
  */
 export const PORTFOLIO: Content = {
   workspace: 'Halfmoon Studio',
   currency: 'USD',
-  owner: { name: 'Maya Collins', job: 'Creative director' },
+  owner: {
+    name: 'Maya Collins',
+    job: 'Creative director',
+    photo: imagePath('person-maya'),
+  },
   team: {
     owen: {
       id: 'f0110000-0000-4000-8000-000000000001',
       name: 'Owen Hartley',
       job: 'Strategist',
+      photo: imagePath('person-owen'),
     },
     priya: {
       id: 'f0110000-0000-4000-8000-000000000002',
       name: 'Priya Nair',
       job: 'Copywriter',
+      photo: imagePath('person-priya'),
     },
     lucas: {
       id: 'f0110000-0000-4000-8000-000000000003',
       name: 'Lucas Brandt',
       job: 'Graphic designer',
+      photo: imagePath('person-lucas'),
     },
     amara: {
       id: 'f0110000-0000-4000-8000-000000000004',
       name: 'Amara Osei',
       job: 'Campaign manager',
+      photo: imagePath('person-amara'),
     },
     hana: {
       id: 'f0110000-0000-4000-8000-000000000005',
       name: 'Hana Mori',
       job: 'Photographer and art director',
+      photo: imagePath('person-hana'),
     },
   },
   client: { name: 'Claire Donovan', email: 'claire@example.com' },
