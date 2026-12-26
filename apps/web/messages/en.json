@@ -20,7 +20,8 @@
     "another": "Use another Google account",
     "demoTitle": "Try Trazzo",
     "demoText": "Open a workspace full of projects, without signing up. It is only yours: change anything, it is deleted in 24 hours.",
-    "openDemo": "Open the demo"
+    "demoError": "We could not open the demo",
+    "retry": "Try again"
   },
   "workspace": {
     "hello": "Hello, {name}",
@@ -900,7 +901,7 @@
     "errors": {
       "noCredits": "It takes {needed} credits and {left} are left. They renew on {date}.",
       "dailyLimit": "Trazzo AI reached its limit for today. Come back tomorrow.",
-      "unavailable": "Trazzo AI is not available right now.",
+      "unavailable": "Trazzo AI is not available in this demo.",
       "busy": "It is still answering the last question.",
       "refused": "Trazzo AI cannot help with that. Nothing was charged.",
       "tooFast": "You are going very fast. Wait a minute and try again.",

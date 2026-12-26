@@ -4,6 +4,7 @@ import { Icon } from '@/components/icon/icon';
 import { LanguageSelect } from '@/components/language-select/language-select';
 import { leave, saveLanguage } from '@/server/actions';
 import { getWorkspace } from '@/server/api';
+import { env } from '@/server/env';
 import { WorkspaceList } from './workspace-list';
 import styles from './account-menu.module.css';
 
@@ -35,12 +36,14 @@ export async function AccountMenu({ workspaceId }: { workspaceId: string }) {
           current={await getLocale()}
           save={saveLanguage}
         />
-        <form action={leave}>
-          <button type="submit" className={styles.leave}>
-            <Icon name="leave" />
-            {t('workspace.leave')}
-          </button>
-        </form>
+        {!env().DEMO_ONLY && (
+          <form action={leave}>
+            <button type="submit" className={styles.leave}>
+              <Icon name="leave" />
+              {t('workspace.leave')}
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );

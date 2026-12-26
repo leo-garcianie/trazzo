@@ -31,6 +31,10 @@ export function createPool(options: PoolConfig) {
   const pool = new Pool({
     ...options,
     max: 10,
+    // Opening one takes several trips. With the 10 seconds of the library,
+    // whoever stops to read a page would wait for it in the next one.
+    idleTimeoutMillis: 5 * 60_000,
+    keepAlive: true,
     types: {
       getTypeParser: (oid, format) =>
         PARSERS[oid] ?? types.getTypeParser(oid, format),

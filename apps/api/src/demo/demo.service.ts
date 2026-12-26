@@ -6,7 +6,7 @@ import { ShareTokens } from '../access/share.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
-import { DEMO, findImage } from './content.js';
+import { DemoContent } from './content.js';
 import { fillWorkspace } from './fill-workspace.js';
 
 @Injectable()
@@ -14,6 +14,7 @@ export class DemoService {
   constructor(
     private readonly database: DatabaseService,
     private readonly tokens: ShareTokens,
+    private readonly demo: DemoContent,
   ) {}
 
   /** The copy of this visitor. Coming back opens the same one. */
@@ -38,9 +39,7 @@ export class DemoService {
           (await fillWorkspace(tx, {
             ownerId: profileId,
             locale,
-            content: DEMO,
-            image: (name) => findImage(name, locale),
-            expires: true,
+            demo: this.demo,
           }))
         );
       },
@@ -48,7 +47,7 @@ export class DemoService {
     return {
       ...demo,
       clientToken: this.tokens.link(shareLinkId),
-      expiresAt: expiresAt!.toISOString(),
+      expiresAt: expiresAt.toISOString(),
     };
   }
 }

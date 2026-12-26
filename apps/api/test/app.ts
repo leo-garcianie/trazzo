@@ -15,11 +15,13 @@ import { AppModule } from './../src/app.module.js';
 import { SIGNING_KEYS } from './../src/access/session.js';
 import { configureApp } from './../src/configure-app.js';
 import { KYSELY } from './../src/database/database.service.js';
+import { DemoContent } from './../src/demo/content.js';
 import { FileStorage } from './../src/files/file-storage.js';
 import { ImageModel } from './../src/ai/image-model.js';
 import { TextModel } from './../src/ai/text-model.js';
 import { Payments } from './../src/billing/payments.js';
 import { createDatabase } from './database.js';
+import { TEST_DEMO } from './demo-content.js';
 import { FakeImageModel, FakeTextModel } from './ai.js';
 import { FakePayments } from './payments.js';
 import { FakeStorage } from './storage.js';
@@ -51,6 +53,8 @@ export async function createTestApp(
     .useValue(imageModel)
     .overrideProvider(Payments)
     .useValue(payments)
+    .overrideProvider(DemoContent)
+    .useValue(TEST_DEMO)
     .overrideProvider(KYSELY)
     .useValue(new Kysely({ dialect }))
     .compile();

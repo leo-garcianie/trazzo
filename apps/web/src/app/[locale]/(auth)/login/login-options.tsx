@@ -12,14 +12,12 @@ export function LoginOptions({
   enter,
   invitation,
   hasSession = false,
-  onlyDemo = false,
 }: {
   enter: (last: EnterError | null, form: FormData) => Promise<EnterError>;
   /** To accept it once they are in. The demo cannot. */
   invitation?: string;
   /** Already in, but maybe with the wrong account. */
   hasSession?: boolean;
-  onlyDemo?: boolean;
 }) {
   const t = useTranslations('login');
   const locale: Locale = useLocale();
@@ -35,31 +33,29 @@ export function LoginOptions({
       {invitation && (
         <input type="hidden" name="invitation" value={invitation} />
       )}
-      {!onlyDemo && (
-        <Button
-          type="submit"
-          name="method"
-          value="google"
-          variant={hasSession ? 'secondary' : 'primary'}
-          size="large"
-          wide
-          disabled={pending}
-        >
-          <Icon name="google" />
-          {t(hasSession ? 'another' : 'google')}
-        </Button>
-      )}
+      <Button
+        type="submit"
+        name="method"
+        value="google"
+        variant={hasSession ? 'secondary' : 'primary'}
+        size="large"
+        wide
+        disabled={pending}
+      >
+        <Icon name="google" />
+        {t(hasSession ? 'another' : 'google')}
+      </Button>
       {!invitation && (
         <Button
           type="submit"
           name="method"
           value="demo"
-          variant={onlyDemo ? 'primary' : 'secondary'}
+          variant="secondary"
           size="large"
           wide
           disabled={pending}
         >
-          {t(onlyDemo ? 'openDemo' : 'demo')}
+          {t('demo')}
         </Button>
       )}
       {/* Filling the demo takes a couple of seconds. */}

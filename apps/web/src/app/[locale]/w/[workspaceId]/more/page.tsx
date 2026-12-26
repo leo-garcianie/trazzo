@@ -8,6 +8,7 @@ import { LanguageSelect } from '@/components/language-select/language-select';
 import { SectionIcon } from '@/components/section-icon/section-icon';
 import { leave, saveLanguage } from '@/server/actions';
 import { getWorkspace } from '@/server/api';
+import { env } from '@/server/env';
 import { WorkspaceList } from '../_shell/workspace-list';
 import styles from './page.module.css';
 
@@ -59,12 +60,14 @@ export default async function MorePage({
         current={await getLocale()}
         save={saveLanguage}
       />
-      <form action={leave}>
-        <Button type="submit" variant="secondary" size="large" wide>
-          <Icon name="leave" />
-          {t('workspace.leave')}
-        </Button>
-      </form>
+      {!env().DEMO_ONLY && (
+        <form action={leave}>
+          <Button type="submit" variant="secondary" size="large" wide>
+            <Icon name="leave" />
+            {t('workspace.leave')}
+          </Button>
+        </form>
+      )}
     </div>
   );
 }
