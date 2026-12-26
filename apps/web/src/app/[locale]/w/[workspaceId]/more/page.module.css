@@ -19,3 +19,21 @@
 .workspace {
   color: var(--ink-muted);
 }
+
+.sections {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-large);
+  padding: 0 var(--space-4);
+  font-weight: var(--medium);
+}
+
+.section + .section {
+  border-top: 1px solid var(--line);
+}
