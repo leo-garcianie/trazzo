@@ -1,1 +1,1 @@
-export { default } from '@/components/loading/loading';
+export { ListLoading as default } from '@/components/loading/shapes';

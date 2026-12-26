@@ -25,9 +25,7 @@ export default function WorkspaceLayout({ children, params }: Props) {
           <Link href="/" className={styles.brand}>
             <Logo />
           </Link>
-          <Suspense>
-            <Sidebar params={params} />
-          </Suspense>
+          <Sidebar params={params} />
         </header>
         <div className={styles.content}>
           <Suspense>
