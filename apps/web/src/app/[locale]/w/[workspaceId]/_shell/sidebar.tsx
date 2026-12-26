@@ -4,9 +4,10 @@ import { Cover } from '@/components/cover/cover';
 import { Icon } from '@/components/icon/icon';
 import { SectionIcon } from '@/components/section-icon/section-icon';
 import { countPieces } from '@/projects/project-status';
-import { getProjects, getWorkspace } from '@/server/api';
+import { getProjects, getUnread, getWorkspace } from '@/server/api';
 import { AccountMenu } from './account-menu';
 import { NavLink } from './nav-link';
+import { NotificationsLink } from './notifications-link';
 import styles from './sidebar.module.css';
 
 type Props = Pick<LayoutProps<'/[locale]/w/[workspaceId]'>, 'params'>;
@@ -15,9 +16,10 @@ type Props = Pick<LayoutProps<'/[locale]/w/[workspaceId]'>, 'params'>;
 export async function Sidebar({ params }: Props) {
   const { workspaceId } = await params;
   const t = await getTranslations();
-  const [{ workspace }, projects] = await Promise.all([
+  const [{ workspace }, projects, unread] = await Promise.all([
     getWorkspace(workspaceId),
     getProjects(workspaceId),
+    getUnread(),
   ]);
   const home = `/w/${workspaceId}`;
   return (
@@ -39,6 +41,16 @@ export async function Sidebar({ params }: Props) {
           <SectionIcon name="creative" />
           {t('creatives.title')}
         </NavLink>
+        <NavLink href={`${home}/activity`} className={styles.link}>
+          <Icon name="activity" size={16} />
+          {t('activity.title')}
+        </NavLink>
+        <NotificationsLink
+          href={`${home}/notifications`}
+          unread={unread}
+          iconSize={16}
+          className={styles.link}
+        />
         <hr className={styles.line} />
         <div className={styles.heading}>
           <h2 id="sidebar-projects" className={styles.title}>

@@ -1,0 +1,24 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.filter {
+  display: grid;
+  flex: 0 1 14rem;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--ink-soft);
+  font-weight: var(--medium);
+}
+
+.day {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-heading);
+}
+
+.day::first-letter {
+  text-transform: uppercase;
+}

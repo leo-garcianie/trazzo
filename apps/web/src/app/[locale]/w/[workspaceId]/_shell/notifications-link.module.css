@@ -1,0 +1,15 @@
+.icon {
+  position: relative;
+  display: grid;
+}
+
+.dot {
+  position: absolute;
+  top: -0.125rem;
+  right: -0.125rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid var(--white);
+  border-radius: 50%;
+  background: var(--clay);
+}
