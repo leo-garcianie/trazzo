@@ -1,3 +1,5 @@
+'use client';
+
 import type { Review } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { Avatar } from '@/components/avatar/avatar';
@@ -13,7 +15,8 @@ export function Decisions({
   reviews: Review[];
   /** The file of each version. */
   names: Record<string, string>;
-  timezone: string;
+  /** The one of the browser, for whoever has no account. */
+  timezone?: string;
 }) {
   const t = useTranslations('review');
   const moment = useMoment(timezone);

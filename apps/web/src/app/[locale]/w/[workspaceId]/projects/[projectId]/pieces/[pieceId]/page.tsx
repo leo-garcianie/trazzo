@@ -16,10 +16,10 @@ import {
   getThreads,
   getWorkspace,
 } from '@/server/api';
-import { TargetProvider } from './_comments/target';
-import { Comments } from './_comments/comments';
-import { FilesContent, TextContent } from './_review/content';
-import { Decisions } from './_review/decisions';
+import { TargetProvider } from '@/review/target';
+import { Comments } from '@/review/comments';
+import { FilesContent, TextContent } from './content';
+import { Decisions } from '@/review/decisions';
 import { PieceDetail } from './piece-detail';
 import styles from './page.module.css';
 

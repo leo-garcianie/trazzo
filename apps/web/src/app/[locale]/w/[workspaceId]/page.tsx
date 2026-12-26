@@ -7,6 +7,7 @@ import { ButtonLink } from '@/components/button/button';
 import { FilePreview } from '@/components/file-preview/file-preview';
 import { Icon } from '@/components/icon/icon';
 import { ProjectCard } from '@/projects/project-card';
+import { pieceHref } from '@/projects/piece-href';
 import { PieceList } from '@/projects/piece-list';
 import { useDueDate } from '@/projects/use-due-date';
 import { todayIn } from '@/projects/project-status';
@@ -122,10 +123,10 @@ function ToReview({
   const dueDate = useDueDate(today);
   return (
     <PieceList
-      workspaceId={workspaceId}
       items={items.map(({ piece, project }) => ({
         piece,
-        project,
+        href: pieceHref(workspaceId, project.id, piece.id),
+        project: project.name,
         fact: piece.dueOn && t('due', { date: dueDate(piece.dueOn) }),
       }))}
     />

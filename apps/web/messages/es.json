@@ -302,7 +302,8 @@
     "errors": {
       "outdated": "Hay una versión más nueva. Revísala antes de decidir.",
       "not_in_review": "Esta pieza ya no está en revisión.",
-      "failed": "No pudimos guardar tu decisión. Inténtalo otra vez."
+      "failed": "No pudimos guardar tu decisión. Inténtalo otra vez.",
+      "nameless": "Para decidir, dinos tu nombre y correo."
     },
     "decisions": "Decisiones",
     "decided": {
@@ -356,7 +357,8 @@
     "fragmentGone": "Este fragmento ya no está en el texto.",
     "textChanged": "El texto cambió y ese fragmento ya no está igual. Selecciónalo otra vez.",
     "onPoint": "Sobre el punto que elegiste en la imagen.",
-    "toPoint": "Ver el punto {number} en la imagen"
+    "toPoint": "Ver el punto {number} en la imagen",
+    "nameless": "Para comentar, dinos tu nombre y correo."
   },
   "editor": {
     "edit": "Editar texto",
@@ -788,5 +790,48 @@
     "badColors": "Revisa el nombre del kit y de cada color.",
     "chooseLogo": "Elegir imagen",
     "changeLogo": "Cambiar"
+  },
+  "share": {
+    "open": "Compartir",
+    "title": "Compartir con el cliente",
+    "text": "Quien tenga el enlace ve las piezas en revisión y las aprobadas, comenta y decide, sin crear una cuenta. No ve borradores, presupuestos ni comentarios internos.",
+    "loading": "Buscando el enlace…",
+    "create": "Crear enlace",
+    "link": "Enlace del cliente",
+    "copy": "Copiar",
+    "copied": "Enlace copiado.",
+    "hint": "Envíalo solo a tu cliente.",
+    "expired": "Este enlace ya venció. Cambia la fecha para que vuelva a abrir.",
+    "expires": "Último día (opcional)",
+    "language": "Idioma en que abre",
+    "es": "Español",
+    "en": "Inglés",
+    "approval": "Requiere aprobación del cliente",
+    "approvalText": "Solo su aprobación cierra una pieza. Si está apagado, también puede cerrarla el equipo.",
+    "see": "Ver como cliente",
+    "revoke": "Anular enlace",
+    "revokeText": "Deja de abrir de inmediato.",
+    "revokeNow": "Sí, anular",
+    "keep": "Conservar",
+    "failed": "No pudimos hacerlo. Inténtalo otra vez.",
+    "done": "Listo"
+  },
+  "client": {
+    "waiting": "Esperan tu revisión ({count})",
+    "nothingWaiting": "Nada espera tu revisión por ahora.",
+    "ready": "Ya aprobadas",
+    "changesSent": "Pediste cambios. El equipo ya lo sabe y te mostrará la pieza otra vez cuando esté lista.",
+    "archived": "Este proyecto está archivado. Puedes verlo, pero ya no comentar ni aprobar.",
+    "goneTitle": "Este enlace no funciona",
+    "goneText": "Puede estar incompleto, haber vencido o haberse anulado. Pide uno nuevo a quien te lo envió.",
+    "notReadyTitle": "Esta pieza no está disponible",
+    "notReadyText": "El equipo puede estar trabajando en ella, o el enlace dejó de funcionar.",
+    "who": "¿Quién eres?",
+    "whoText": "Tus comentarios y decisiones se firman con tu nombre. Solo te lo preguntamos una vez.",
+    "name": "Nombre",
+    "email": "Correo",
+    "cancel": "Cancelar",
+    "continue": "Continuar",
+    "whoFailed": "No pudimos guardarlo. Revisa el correo e inténtalo otra vez."
   }
 }

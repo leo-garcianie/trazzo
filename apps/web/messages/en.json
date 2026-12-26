@@ -302,7 +302,8 @@
     "errors": {
       "outdated": "There is a newer version. Review it before you decide.",
       "not_in_review": "This piece is no longer in review.",
-      "failed": "We could not save your decision. Try again."
+      "failed": "We could not save your decision. Try again.",
+      "nameless": "To decide, tell us your name and email."
     },
     "decisions": "Decisions",
     "decided": {
@@ -356,7 +357,8 @@
     "fragmentGone": "This part is no longer in the text.",
     "textChanged": "The text changed, and that part is not the same. Select it again.",
     "onPoint": "About the point you chose in the image.",
-    "toPoint": "See point {number} in the image"
+    "toPoint": "See point {number} in the image",
+    "nameless": "To comment, tell us your name and email."
   },
   "editor": {
     "edit": "Edit text",
@@ -788,5 +790,48 @@
     "badColors": "Check the name of the kit and of each color.",
     "chooseLogo": "Choose an image",
     "changeLogo": "Change"
+  },
+  "share": {
+    "open": "Share",
+    "title": "Share with the client",
+    "text": "Whoever has the link sees the pieces in review and the approved ones, comments and decides, without an account. They do not see drafts, budgets or internal comments.",
+    "loading": "Looking for the link…",
+    "create": "Create link",
+    "link": "Client link",
+    "copy": "Copy",
+    "copied": "Link copied.",
+    "hint": "Send it only to your client.",
+    "expired": "This link has expired. Change the date to open it again.",
+    "expires": "Last day (optional)",
+    "language": "Language it opens in",
+    "es": "Spanish",
+    "en": "English",
+    "approval": "Requires client approval",
+    "approvalText": "Only their approval closes a piece. When off, the team can close it too.",
+    "see": "View as client",
+    "revoke": "Revoke link",
+    "revokeText": "It stops working right away.",
+    "revokeNow": "Yes, revoke",
+    "keep": "Keep it",
+    "failed": "We could not do it. Try again.",
+    "done": "Done"
+  },
+  "client": {
+    "waiting": "Waiting for your review ({count})",
+    "nothingWaiting": "Nothing is waiting for your review right now.",
+    "ready": "Already approved",
+    "changesSent": "You requested changes. The team knows, and will show you the piece again when it is ready.",
+    "archived": "This project is archived. You can see it, but no longer comment or approve.",
+    "goneTitle": "This link does not work",
+    "goneText": "It may be incomplete, expired or revoked. Ask whoever sent it to you for a new one.",
+    "notReadyTitle": "This piece is not available",
+    "notReadyText": "The team may be working on it, or the link stopped working.",
+    "who": "Who are you?",
+    "whoText": "Your comments and decisions are signed with your name. We only ask once.",
+    "name": "Name",
+    "email": "Email",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "whoFailed": "We could not save it. Check the email and try again."
   }
 }
