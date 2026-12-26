@@ -8,27 +8,19 @@ import type {
   ProjectTemplate,
 } from '@trazzo/contracts';
 
-/** In Spanish and in English. */
-export type Text = readonly [es: string, en: string];
-export const inLocale = ([es, en]: Text, locale: Locale) =>
-  locale === 'es' ? es : en;
+/** In Spanish and in English, or the same for everyone. */
+export type Text = string | readonly [es: string, en: string];
+export const inLocale = (text: Text, locale: Locale) =>
+  typeof text === 'string' ? text : text[locale === 'es' ? 0 : 1];
 
-/** The team of the demo. They cannot sign in: nobody is behind them. */
-export const TEAM = {
+/** They cannot sign in: nobody is behind them. */
+const TEAM = {
   julia: { id: 'de300000-0000-4000-8000-000000000001', name: 'Julia Sáenz' },
   tomas: { id: 'de300000-0000-4000-8000-000000000002', name: 'Tomás Vega' },
   sofia: { id: 'de300000-0000-4000-8000-000000000003', name: 'Sofía Ríos' },
   bruno: { id: 'de300000-0000-4000-8000-000000000004', name: 'Bruno Silva' },
   renata: { id: 'de300000-0000-4000-8000-000000000005', name: 'Renata Luna' },
 } as const;
-/** The visitor is the owner. */
-export type Member = keyof typeof TEAM | 'visitor';
-export const VISITOR: { name: string; job: Text } = {
-  name: 'Inés Robles',
-  job: ['Directora creativa', 'Creative director'],
-};
-export const CLIENT = { name: 'Laura Méndez', email: 'laura@example.com' };
-export const WORKSPACE: Text = ['Equipo de marketing', 'Marketing team'];
 
 type Image = {
   width: number;
@@ -57,12 +49,37 @@ export function imagePath(name: ImageName, locale: Locale) {
   return `demo/${folder}${name}.png`;
 }
 
-export const KIT: {
+export function findImage(name: string, locale: Locale) {
+  const image = name as ImageName;
+  const { width, height, bytes } = IMAGES[image];
+  const sizeBytes = typeof bytes === 'number' ? bytes : bytes[locale];
+  return { path: imagePath(image, locale), width, height, sizeBytes };
+}
+
+/** Everything a workspace is filled with. See fill-workspace.ts. */
+export type Content = {
+  workspace: Text;
+  /** Without it, the one of every new workspace. */
+  currency?: string;
+  owner: { name: string; job: Text };
+  team: Record<string, { id: string; name: string }>;
+  client: { name: string; email: string };
+  kits: Record<string, Kit>;
+  /** The first one is the one the client sees. */
+  projects: ProjectContent[];
+  /** About the first project. */
+  chat: { question: Text; answer: Text };
+};
+/** A name in `team`, or "owner". */
+type Member = string;
+type Kit = {
   name: string;
-  logo: ImageName;
+  logo?: string;
   colors: { name: Text; hex: string }[];
   voice: Text;
-} = {
+};
+
+const KIT: Kit = {
   name: 'Monte',
   logo: 'logo',
   colors: [
@@ -77,7 +94,7 @@ export const KIT: {
   ],
 };
 
-type DemoPiece = {
+type PieceContent = {
   kind: PieceKind;
   title: Text;
   summary?: Text;
@@ -88,29 +105,37 @@ type DemoPiece = {
   dueIn?: number;
   cost?: number;
   text?: Text[];
-  assets?: { name: Text; format?: string; image: ImageName }[];
+  assets?: { name: Text; format?: string; image: string }[];
   /** How many of its variations the client approved. All, if it is approved. */
   approved?: number;
-  comments?: { from: Member | 'client'; body: Text; shared?: boolean }[];
+  comments?: {
+    /** Or "client". */
+    from: Member;
+    body: Text;
+    shared?: boolean;
+  }[];
 };
-type DemoProject = {
+type ProjectContent = {
   name: Text;
   template: ProjectTemplate;
   cover: Illustration;
   lead: Member;
+  kit?: string;
+  /** Days since it was created. */
+  age?: number;
   dueIn: number;
   budget?: number;
   forClient?: boolean;
-  pieces: DemoPiece[];
+  pieces: PieceContent[];
 };
 
-/** The first one is the one the client sees. */
-export const PROJECTS: DemoProject[] = [
+const PROJECTS: ProjectContent[] = [
   {
     name: ['Lanzamiento de primavera', 'Spring launch'],
     template: 'launch',
     cover: { key: 'cup', background: 'sage' },
-    lead: 'visitor',
+    kit: 'monte',
+    lead: 'owner',
     dueIn: 60,
     budget: 24_000_00,
     forClient: true,
@@ -199,7 +224,7 @@ export const PROJECTS: DemoProject[] = [
             ],
           },
           {
-            from: 'visitor',
+            from: 'owner',
             body: ['Solo la tienda en línea.', 'Only the online store.'],
           },
         ],
@@ -260,7 +285,7 @@ export const PROJECTS: DemoProject[] = [
         kind: 'files',
         title: ['Kit de prensa', 'Press kit'],
         status: 'draft',
-        assignee: 'visitor',
+        assignee: 'owner',
         startsIn: 14,
         dueIn: 40,
       },
@@ -270,6 +295,7 @@ export const PROJECTS: DemoProject[] = [
     name: ['Guía de regalos', 'Gift guide'],
     template: 'social',
     cover: { key: 'gift', background: 'rose' },
+    kit: 'monte',
     lead: 'renata',
     dueIn: 12,
     budget: 9_000_00,
@@ -350,12 +376,25 @@ export const PROJECTS: DemoProject[] = [
   },
 ];
 
-export const CHAT: { question: Text; answer: Text } = {
+const CHAT: Content['chat'] = {
   question: ['¿Qué falta para el lanzamiento?', 'What is left for the launch?'],
   answer: [
     'Quedan cuatro piezas. El brief creativo y el set principal están en revisión; los textos de la landing y el kit de prensa siguen en borrador. Lo más urgente es el brief: de él salen los textos.',
     'Four pieces are left. The creative brief and the main set are in review; the landing page copy and the press kit are still drafts. The most urgent one is the brief: the copy depends on it.',
   ],
+};
+
+export const DEMO: Content = {
+  workspace: ['Equipo de marketing', 'Marketing team'],
+  owner: {
+    name: 'Inés Robles',
+    job: ['Directora creativa', 'Creative director'],
+  },
+  team: TEAM,
+  client: { name: 'Laura Méndez', email: 'laura@example.com' },
+  kits: { monte: KIT },
+  projects: PROJECTS,
+  chat: CHAT,
 };
 
 /** A line that begins with # is a heading. */

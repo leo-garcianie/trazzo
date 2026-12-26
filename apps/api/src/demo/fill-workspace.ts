@@ -2,22 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { plainText, type Locale } from '@trazzo/contracts';
 import { sql, type Insertable } from 'kysely';
 import type { Database, Tx } from '../database/schema.js';
-import {
-  CHAT,
-  CLIENT,
-  imagePath,
-  IMAGES,
-  inLocale,
-  KIT,
-  PROJECTS,
-  TEAM,
-  toContent,
-  VISITOR,
-  WORKSPACE,
-  type ImageName,
-  type Member,
-  type Text,
-} from './content.js';
+import { inLocale, toContent, type Content, type Text } from './content.js';
 
 type Rows = {
   [Table in keyof Database]?: Insertable<Database[Table]>[];
@@ -44,15 +29,36 @@ const ORDER = [
   'app.ai_messages',
 ] as const;
 
+/** An image that is already in Storage. */
+export type StoredImage = {
+  path: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+};
+type Options = {
+  ownerId: string;
+  locale: Locale;
+  content: Content;
+  /** Null while there is none: the piece has a file less. */
+  image: (name: string) => StoredImage | null;
+  /** Of a demo. The others stay. */
+  expires: boolean;
+};
+
 /**
- * Creates a workspace full of work for a visitor. Everything is prepared
- * first and saved with one query per table, because someone is waiting.
- * Needs the service role.
+ * Creates a workspace full of work. Everything is prepared first and saved
+ * with one query per table, because someone is waiting. Needs the service
+ * role.
  */
-export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
+export async function fillWorkspace(
+  tx: Tx,
+  { ownerId, locale, content, image: findImage, expires }: Options,
+) {
+  const { owner, team, client, kits, projects, chat } = content;
   const say = (text: Text) => inLocale(text, locale);
-  const who = (member: Member) =>
-    member === 'visitor' ? visitorId : TEAM[member].id;
+  const who = (member: string) =>
+    member === 'owner' ? ownerId : team[member].id;
   const now = Date.now();
   const ago = (days: number) => new Date(now - days * 86_400_000);
   const day = (days: number) => ago(-days).toISOString().slice(0, 10);
@@ -61,21 +67,22 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
     .insertInto('app.profiles')
     .values([
       {
-        id: visitorId,
-        full_name: VISITOR.name,
-        job_title: say(VISITOR.job),
+        id: ownerId,
+        full_name: owner.name,
+        job_title: say(owner.job),
         locale,
       },
-      ...Object.values(TEAM).map(({ id, name }) => ({ id, full_name: name })),
+      ...Object.values(team).map(({ id, name }) => ({ id, full_name: name })),
     ])
     .onConflict((conflict) => conflict.doNothing())
     .execute();
   const workspace = await tx
     .insertInto('app.workspaces')
     .values({
-      name: say(WORKSPACE),
-      created_by: visitorId,
-      demo_expires_at: sql<Date>`now() + interval '24 hours'`,
+      name: say(content.workspace),
+      currency: content.currency,
+      created_by: ownerId,
+      demo_expires_at: expires ? sql<Date>`now() + interval '24 hours'` : null,
     })
     .returning(['id', 'currency', 'demo_expires_at'])
     .executeTakeFirstOrThrow();
@@ -83,8 +90,8 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
   await tx
     .insertInto('app.memberships')
     .values([
-      { workspace_id: workspaceId, profile_id: visitorId, role: 'owner' },
-      ...Object.values(TEAM).map(({ id }) => ({
+      { workspace_id: workspaceId, profile_id: ownerId, role: 'owner' },
+      ...Object.values(team).map(({ id }) => ({
         workspace_id: workspaceId,
         profile_id: id,
         role: 'editor' as const,
@@ -104,49 +111,54 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
     ((rows[table] ??= []) as Insertable<Database[T]>[]).push(row);
   };
   const files: Insertable<Database['app.files']>[] = [];
-  const addFile = (image: ImageName, projectId: string | null, by: string) => {
-    const { width, height, bytes } = IMAGES[image];
+  const addFile = (name: string, projectId: string | null, by: string) => {
+    const image = findImage(name);
+    if (!image) return null;
     const id = randomUUID();
     files.push({
       id,
       workspace_id: workspaceId,
       project_id: projectId,
-      storage_path: imagePath(image, locale),
-      name: `${image}.png`,
+      storage_path: image.path,
+      name: `${name}.png`,
       mime_type: 'image/png',
-      size_bytes: typeof bytes === 'number' ? bytes : bytes[locale],
-      width,
-      height,
+      size_bytes: image.sizeBytes,
+      width: image.width,
+      height: image.height,
       status: 'ready',
       uploaded_by: by,
     });
     return id;
   };
 
-  const kitId = randomUUID();
-  add('app.brand_kits', {
-    id: kitId,
-    workspace_id: workspaceId,
-    name: KIT.name,
-    logo_file_id: addFile(KIT.logo, null, visitorId),
-    colors: JSON.stringify(
-      KIT.colors.map(({ name, hex }) => ({ name: say(name), hex })),
-    ),
-    voice: say(KIT.voice),
-  });
+  const kitIds = new Map<string, string>();
+  for (const [key, kit] of Object.entries(kits)) {
+    const id = randomUUID();
+    kitIds.set(key, id);
+    add('app.brand_kits', {
+      id,
+      workspace_id: workspaceId,
+      name: kit.name,
+      logo_file_id: kit.logo ? addFile(kit.logo, null, ownerId) : null,
+      colors: JSON.stringify(
+        kit.colors.map(({ name, hex }) => ({ name: say(name), hex })),
+      ),
+      voice: say(kit.voice),
+    });
+  }
 
-  const ids = PROJECTS.map(() => randomUUID());
+  const ids = projects.map(() => randomUUID());
   const shareLinkId = randomUUID();
   const clientId = randomUUID();
   add('app.share_links', {
     id: shareLinkId,
     project_id: ids[0],
     locale,
-    created_by: visitorId,
+    created_by: ownerId,
   });
-  add('app.clients', { id: clientId, share_link_id: shareLinkId, ...CLIENT });
+  add('app.clients', { id: clientId, share_link_id: shareLinkId, ...client });
 
-  for (const [index, project] of PROJECTS.entries()) {
+  for (const [index, project] of projects.entries()) {
     const projectId = ids[index];
     add('app.projects', {
       id: projectId,
@@ -158,12 +170,12 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
       lead_id: who(project.lead),
       due_on: day(project.dueIn),
       content_locale: locale,
-      brand_kit_id: index < 2 ? kitId : null,
+      brand_kit_id: project.kit ? kitIds.get(project.kit) : null,
       requires_client_approval: project.forClient ?? false,
-      created_by: visitorId,
+      created_by: ownerId,
       // The newest goes first in the list.
-      created_at: ago(31 + index),
-      updated_at: ago(31 + index),
+      created_at: ago(project.age ?? 31 + index),
+      updated_at: ago(project.age ?? 31 + index),
     });
     if (project.budget) {
       add('app.project_budgets', {
@@ -175,7 +187,7 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
 
     for (const [position, piece] of project.pieces.entries()) {
       const pieceId = randomUUID();
-      const author = who(piece.assignee ?? 'visitor');
+      const author = who(piece.assignee ?? 'owner');
       const finished =
         piece.status === 'approved' || piece.status === 'delivered';
       const started = Math.max(-(piece.startsIn ?? 0), 1);
@@ -202,7 +214,7 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
         assignee_id: piece.assignee ? who(piece.assignee) : null,
         starts_on: piece.startsIn === undefined ? null : day(piece.startsIn),
         due_on: piece.dueIn === undefined ? null : day(piece.dueIn),
-        created_by: visitorId,
+        created_by: ownerId,
         delivered_at: piece.status === 'delivered' ? ago(closed) : null,
         // The home page shows first the project that moved last.
         updated_at: ago(closed + index),
@@ -223,7 +235,7 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
       ) => {
         const actor = project.forClient
           ? { actor_kind: 'client' as const, actor_client_id: clientId }
-          : { actor_kind: 'person' as const, actor_profile_id: visitorId };
+          : { actor_kind: 'person' as const, actor_profile_id: ownerId };
         add('app.reviews', {
           piece_id: pieceId,
           decision: 'approved',
@@ -265,6 +277,8 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
         }
       }
       for (const [order, asset] of (piece.assets ?? []).entries()) {
+        const fileId = addFile(asset.image, projectId, author);
+        if (!fileId) continue;
         const assetId = randomUUID();
         const versionId = randomUUID();
         const approved = finished || order < (piece.approved ?? 0);
@@ -280,7 +294,7 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
           id: versionId,
           asset_id: assetId,
           number: 1,
-          file_id: addFile(asset.image, projectId, author),
+          file_id: fileId,
           created_by: author,
           created_at: ago(closed),
         });
@@ -329,13 +343,13 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
   add('app.ai_conversations', {
     id: conversationId,
     project_id: ids[0],
-    profile_id: visitorId,
-    title: say(CHAT.question),
+    profile_id: ownerId,
+    title: say(chat.question),
   });
   for (const [order, [role, text]] of (
     [
-      ['user', CHAT.question],
-      ['assistant', CHAT.answer],
+      ['user', chat.question],
+      ['assistant', chat.answer],
     ] as const
   ).entries()) {
     add('app.ai_messages', {
@@ -351,32 +365,36 @@ export async function fillDemo(tx: Tx, visitorId: string, locale: Locale) {
     (event.created_at as Date).getTime();
   rows['app.activity_events']?.sort((a, b) => when(a) - when(b));
 
-  // A file may belong to a project, and a kit has a logo: the logo goes first.
-  const [logo, ...images] = files;
-  await tx.insertInto('app.files').values(logo).execute();
+  // A file may belong to a project, and a kit has a logo: the logos go first.
+  const save = async (some: typeof files) => {
+    if (some.length === 0) return;
+    await tx.insertInto('app.files').values(some).execute();
+  };
+  await save(files.filter((file) => !file.project_id));
   for (const table of ORDER) {
     const values = rows[table] ?? [];
+    if (values.length === 0) continue;
     await tx
       .insertInto(table)
       .values(values as never)
       .execute();
     if (table === 'app.projects') {
-      await tx.insertInto('app.files').values(images).execute();
+      await save(files.filter((file) => file.project_id));
     }
   }
 
-  // What the visitor finds in their notifications.
+  // What the owner finds in their notifications.
   await sql`
     insert into app.notifications (profile_id, event_id, kind, created_at)
-    select ${visitorId}, id, 'review', created_at from app.activity_events
+    select ${ownerId}, id, 'review', created_at from app.activity_events
     where workspace_id = ${workspaceId}
-      and actor_profile_id is distinct from ${visitorId}
+      and actor_profile_id is distinct from ${ownerId}
       and (type = 'piece.moved' or (type = 'comment.created' and actor_kind = 'client'))
   `.execute(tx);
   return {
     workspaceId,
     projectId: ids[0],
     shareLinkId,
-    expiresAt: workspace.demo_expires_at!,
+    expiresAt: workspace.demo_expires_at,
   };
 }
