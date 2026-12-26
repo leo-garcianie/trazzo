@@ -5,6 +5,7 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.875rem;
 }
 
@@ -17,6 +18,7 @@
 }
 
 .text {
+  flex: 1;
   min-width: 0;
 }
 
@@ -39,5 +41,12 @@
   align-items: start;
   justify-content: flex-end;
   gap: var(--space-2) var(--space-4);
-  margin-left: auto;
+}
+
+/* In a phone they go below, so the name has all the width. */
+@media (width < 40rem) {
+  .actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
 }

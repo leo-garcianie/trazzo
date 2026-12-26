@@ -1,0 +1,9 @@
+{
+  "name": "trazzo",
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    // Both work from any folder of the repository.
+    "build": "pnpm -w run build:contracts && pnpm --filter web exec npx --yes @aws-amplifygen3/adapter-nextjs@1.1.1",
+    "output_directory": ".amplify",
+  },
+}

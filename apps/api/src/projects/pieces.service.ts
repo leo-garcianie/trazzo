@@ -89,15 +89,19 @@ export class PiecesService {
         { ...request, projectId, pieces, aiMessageId },
         async () => {
           if (aiMessageId) await requireProposal(tx, projectId, aiMessageId);
-          for (const piece of pieces) {
-            requireOrder(piece.startsOn, piece.dueOn);
-            await requireMember(tx, workspaceId, piece.assigneeId);
-          }
+          for (const piece of pieces) requireOrder(piece.startsOn, piece.dueOn);
+          for (const person of new Set(pieces.map((piece) => piece.assigneeId)))
+            await requireMember(tx, workspaceId, person);
           const project = { id: projectId, workspaceId };
           const ids = await addPieces(tx, project, profileId, pieces, {
             byAi: aiMessageId !== undefined,
           });
-          return Promise.all(ids.map((id) => readPiece(tx, session, id)));
+          const role = await requireRole(tx, workspaceId, profileId, 'editor');
+          const rows = await pieceRows(tx)
+            .where('p.id', 'in', ids)
+            .orderBy('p.position')
+            .execute();
+          return rows.map((row) => toPiece(row, role));
         },
       );
     });

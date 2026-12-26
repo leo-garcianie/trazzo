@@ -1,10 +1,14 @@
+import { randomUUID } from 'node:crypto';
 import type { CreatePieces } from '@trazzo/contracts';
 import { sql } from 'kysely';
-import { notify } from '../activity/notify.js';
-import { recordActivity } from '../activity/record.js';
+import { notifyEach } from '../activity/notify.js';
+import { recordActivities } from '../activity/record.js';
 import type { Tx } from '../database/schema.js';
 
-/** Adds them at the end of the drafts, in the same order. */
+/**
+ * Adds them at the end of the drafts, in the same order. One query per table:
+ * there can be many, and someone is waiting.
+ */
 export async function addPieces(
   tx: Tx,
   project: { id: string; workspaceId: string },
@@ -12,6 +16,8 @@ export async function addPieces(
   pieces: CreatePieces['pieces'],
   { byAi = false } = {},
 ) {
+  // A project can start empty.
+  if (pieces.length === 0) return [];
   const { last } = await tx
     .selectFrom('app.pieces')
     .where('project_id', '=', project.id)
@@ -19,11 +25,12 @@ export async function addPieces(
     .select(sql<number>`coalesce(max(position), 0)`.as('last'))
     .executeTakeFirstOrThrow();
 
-  const ids: string[] = [];
-  for (const [index, piece] of pieces.entries()) {
-    const { id } = await tx
-      .insertInto('app.pieces')
-      .values({
+  const added = pieces.map((piece) => ({ ...piece, id: randomUUID() }));
+  await tx
+    .insertInto('app.pieces')
+    .values(
+      added.map((piece, index) => ({
+        id: piece.id,
         project_id: project.id,
         kind: piece.kind,
         title: piece.title,
@@ -34,36 +41,61 @@ export async function addPieces(
         position: last + index + 1,
         made_with_ai: byAi,
         created_by: profileId,
-      })
-      .returning('id')
-      .executeTakeFirstOrThrow();
-    ids.push(id);
-    if (piece.kind === 'copy' || piece.kind === 'brief') {
-      await tx
-        .insertInto('app.documents')
-        .values({
+      })),
+    )
+    .execute();
+
+  const written = added.filter(
+    ({ kind }) => kind === 'copy' || kind === 'brief',
+  );
+  if (written.length > 0) {
+    await tx
+      .insertInto('app.documents')
+      .values(
+        written.map(({ id }) => ({
           piece_id: id,
           content: { type: 'doc', content: [] },
           updated_by: profileId,
-        })
-        .execute();
-    }
-    await saveCost(tx, id, project.workspaceId, piece.costMinor);
-    const event = await recordActivity(
-      tx,
-      {
-        workspaceId: project.workspaceId,
-        profileId,
-        projectId: project.id,
-        pieceId: id,
-        byAi,
-      },
-      'piece.created',
-      {},
-    );
-    await notify(tx, event, 'assignment', [piece.assigneeId ?? null]);
+        })),
+      )
+      .execute();
   }
-  return ids;
+
+  const costs = added.flatMap(({ id, costMinor }) =>
+    costMinor == null ? [] : [{ piece_id: id, amount_minor: costMinor }],
+  );
+  if (costs.length > 0) {
+    const currency = await currencyOf(tx, project.workspaceId);
+    await tx
+      .insertInto('app.piece_costs')
+      .values(costs.map((cost) => ({ ...cost, currency })))
+      .execute();
+  }
+
+  const events = await recordActivities(
+    tx,
+    added.map(({ id }) => ({
+      workspaceId: project.workspaceId,
+      profileId,
+      projectId: project.id,
+      pieceId: id,
+      byAi,
+    })),
+    'piece.created',
+    {},
+  );
+  const people = new Map<string, string | null | undefined>(
+    added.map(({ id, assigneeId }) => [id, assigneeId]),
+  );
+  await notifyEach(
+    tx,
+    events.flatMap(({ id, pieceId }) => {
+      const person = people.get(pieceId!);
+      return person ? [{ eventId: id, person }] : [];
+    }),
+    'assignment',
+  );
+  return added.map(({ id }) => id);
 }
 
 /** Undefined leaves it as it is; null takes it away. */

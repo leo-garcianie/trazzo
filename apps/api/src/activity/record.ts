@@ -54,6 +54,29 @@ export async function recordActivity<T extends keyof Events>(
   type: T,
   data: Events[T],
 ) {
+  const { id } = await tx
+    .insertInto('app.activity_events')
+    .values(entry(where, type, data))
+    .returning('id')
+    .executeTakeFirstOrThrow();
+  return id;
+}
+
+/** The same thing in several places, with one query. */
+export function recordActivities<T extends keyof Events>(
+  tx: Tx,
+  places: Where[],
+  type: T,
+  data: Events[T],
+) {
+  return tx
+    .insertInto('app.activity_events')
+    .values(places.map((where) => entry(where, type, data)))
+    .returning(['id', 'piece_id as pieceId'])
+    .execute();
+}
+
+function entry<T extends keyof Events>(where: Where, type: T, data: Events[T]) {
   const actor =
     'clientId' in where
       ? ({ actor_kind: 'client', actor_client_id: where.clientId } as const)
@@ -61,17 +84,12 @@ export async function recordActivity<T extends keyof Events>(
           actor_kind: where.byAi ? 'ai' : 'person',
           actor_profile_id: where.profileId,
         } as const);
-  const { id } = await tx
-    .insertInto('app.activity_events')
-    .values({
-      workspace_id: where.workspaceId,
-      project_id: where.projectId,
-      piece_id: where.pieceId,
-      type,
-      ...actor,
-      data,
-    })
-    .returning('id')
-    .executeTakeFirstOrThrow();
-  return id;
+  return {
+    workspace_id: where.workspaceId,
+    project_id: where.projectId,
+    piece_id: where.pieceId,
+    type,
+    ...actor,
+    data,
+  };
 }
