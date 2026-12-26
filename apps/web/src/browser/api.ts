@@ -33,11 +33,11 @@ export async function send(
   method: Method,
   path: string,
   body?: object,
-  /** The link of a client, instead of a session. */
-  share?: string,
+  /** For what is not usual. */
+  headers?: Record<string, string>,
 ): Promise<string | null> {
   try {
-    const response = await request(method, path, body, share);
+    const response = await request(method, path, body, headers);
     if (response.ok) return null;
     return errorSchema.parse(await response.json()).code;
   } catch {
@@ -45,12 +45,17 @@ export async function send(
   }
 }
 
-const request = (method: Method, path: string, body?: object, share?: string) =>
+const request = (
+  method: Method,
+  path: string,
+  body?: object,
+  headers?: Record<string, string>,
+) =>
   fetch(`/api/v1${path}`, {
     method,
     headers: {
       ...(body && { 'content-type': 'application/json' }),
-      ...(share && { authorization: `Share ${share}` }),
+      ...headers,
     },
     body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),

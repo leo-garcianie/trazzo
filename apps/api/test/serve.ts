@@ -2,6 +2,7 @@ import { API_PORT, AUTH_PORT, AUTH_URL } from './serve-env.js';
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { buffer, json } from 'node:stream/consumers';
+import { setTimeout as setTimeoutAsync } from 'node:timers/promises';
 import { SIGNING_KEYS } from './../src/access/session.js';
 import { createTestApp, signSession } from './app.js';
 import { migrate } from './database.js';
@@ -20,7 +21,7 @@ type Person = {
   created_at: string;
 };
 
-const { app, privateKey, storage, payments } = await createTestApp(
+const { app, privateKey, storage, payments, textModel } = await createTestApp(
   [],
   migrate(),
 );
@@ -28,6 +29,27 @@ await app.listen(API_PORT);
 storage.uploadUrl = (path) => Promise.resolve(`${AUTH_URL}/storage/${path}`);
 storage.viewUrl = storage.uploadUrl;
 const types = new Map<string, string>();
+
+/** Trazzo IA, that writes word by word and does what the question says. */
+textModel.chat = async function* ({ turns, signal }) {
+  const question = turns.at(-1)!.text;
+  const words = 'Faltan **dos piezas** para la entrega.'.split(/(?<= )/);
+  for (const text of words) {
+    yield { type: 'text', text };
+    await setTimeoutAsync(40);
+  }
+  if (question.includes('despacio')) {
+    await new Promise((resolve) => signal.addEventListener('abort', resolve));
+    return yield { type: 'end', reason: 'cut', costUsd: 0.01 };
+  }
+  const proposal = question.includes('Planea')
+    ? [
+        { kind: 'copy', title: 'Correo de intriga', summary: 'Una fecha.' },
+        { kind: 'creative', title: 'Set para Story', summary: '' },
+      ]
+    : undefined;
+  yield { type: 'end', reason: 'done', costUsd: 0.01, proposal };
+};
 
 /** Stripe, where every card works. It notifies after the person is back. */
 payments.checkout = ({ workspaceId, seats, successUrl }) => {
