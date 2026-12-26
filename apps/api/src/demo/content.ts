@@ -62,7 +62,7 @@ export type Content = {
   /** Without it, the one of every new workspace. */
   currency?: string;
   owner: { name: string; job: Text };
-  team: Record<string, { id: string; name: string }>;
+  team: Record<string, { id: string; name: string; job?: Text }>;
   client: { name: string; email: string };
   kits: Record<string, Kit>;
   /** The first one is the one the client sees. */
@@ -119,6 +119,8 @@ type ProjectContent = {
   name: Text;
   template: ProjectTemplate;
   cover: Illustration;
+  /** An image that takes the place of the cover, once there is one. */
+  photo?: string;
   lead: Member;
   kit?: string;
   /** Days since it was created. */

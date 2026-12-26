@@ -6,6 +6,7 @@ import { connectionOptions, createPool } from '../database/connection.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Database } from '../database/schema.js';
 import { SupabaseStorage } from '../files/file-storage.js';
+import { newPhotoPath } from '../workspaces/photo.js';
 import { fillWorkspace, type StoredImage } from './fill-workspace.js';
 import { PORTFOLIO } from './portfolio-content.js';
 
@@ -46,6 +47,20 @@ for (const name of new Set(names)) {
   images.set(name, { path, width, height, sizeBytes: data.length });
 }
 
+// Their photos, which are of each person and not of the workspace.
+const photos = new Map<string, string>();
+const people = { maya: { id: OWNER_ID }, ...PORTFOLIO.team };
+for (const [key, { id }] of Object.entries(people)) {
+  const file = `portfolio/person-${key}.png`;
+  if (!existsSync(file)) {
+    missing.push(`person-${key}`);
+    continue;
+  }
+  const path = newPhotoPath(id);
+  await storage.put(path, readFileSync(file), 'image/png');
+  photos.set(id, path);
+}
+
 try {
   const { workspaceId } = await database.actAs(
     { role: 'app_service' },
@@ -68,13 +83,21 @@ try {
           )
           .execute();
       }
-      return fillWorkspace(tx, {
+      const filled = await fillWorkspace(tx, {
         ownerId: OWNER_ID,
         locale: 'en',
         content: PORTFOLIO,
         image: (name) => images.get(name) ?? null,
         expires: false,
       });
+      for (const [id, path] of photos) {
+        await tx
+          .updateTable('app.profiles')
+          .set({ avatar_path: path })
+          .where('id', '=', id)
+          .execute();
+      }
+      return filled;
     },
   );
   console.log(`Workspace ${workspaceId}, with ${images.size} images`);

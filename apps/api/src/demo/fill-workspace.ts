@@ -72,7 +72,11 @@ export async function fillWorkspace(
         job_title: say(owner.job),
         locale,
       },
-      ...Object.values(team).map(({ id, name }) => ({ id, full_name: name })),
+      ...Object.values(team).map(({ id, name, job }) => ({
+        id,
+        full_name: name,
+        job_title: job && say(job),
+      })),
     ])
     .onConflict((conflict) => conflict.doNothing())
     .execute();
@@ -160,13 +164,15 @@ export async function fillWorkspace(
 
   for (const [index, project] of projects.entries()) {
     const projectId = ids[index];
+    const photo = project.photo && addFile(project.photo, null, ownerId);
     add('app.projects', {
       id: projectId,
       workspace_id: workspaceId,
       name: say(project.name),
       template: project.template,
-      cover_key: project.cover.key,
-      background_key: project.cover.background,
+      cover_file_id: photo || null,
+      cover_key: photo ? null : project.cover.key,
+      background_key: photo ? null : project.cover.background,
       lead_id: who(project.lead),
       due_on: day(project.dueIn),
       content_locale: locale,
