@@ -309,7 +309,10 @@
       "changes_requested": "requested changes to “{name}”"
     },
     "old": "It no longer counts: there were changes later.",
-    "versions": "Versions"
+    "versions": "Versions",
+    "oldVersions": "Previous versions ({count})",
+    "openVersion": "Open version {number} of {name}",
+    "versionBy": "{name}, {date}"
   },
   "comments": {
     "title": "Comments",
@@ -420,5 +423,37 @@
     "restoring": "Restoring…",
     "cancel": "Cancel",
     "failed": "We could not restore it. Someone may be writing: try again in a moment."
+  },
+  "uploads": {
+    "upload": "Upload files",
+    "hint": "Or drag them here. Up to 50 MB each.",
+    "list": "Files on their way",
+    "progress": "Uploading {name}",
+    "sent": "{name} was uploaded.",
+    "retry": "Try again",
+    "retryName": "Try {name} again",
+    "dismiss": "Remove",
+    "dismissName": "Remove {name} from the list",
+    "problems": {
+      "tooLarge": "It is over 50 MB.",
+      "unsupported": "Trazzo does not take this type of file.",
+      "empty": "The file is empty.",
+      "rejected": "What is inside does not match the type of file.",
+      "full": "The workspace has no room left. Delete files you do not use and try again.",
+      "unavailable": "Files are not available for now.",
+      "delivered": "The piece was already delivered. Reopen it to change its files.",
+      "failed": "It could not be uploaded. Try again."
+    },
+    "options": "Options for {name}",
+    "newVersion": "Upload new version",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "cancel": "Cancel",
+    "deleteTitle": "Delete “{name}”?",
+    "deleteText": "Its versions are deleted too. This cannot be undone.",
+    "deleteApproved": "Its versions are deleted too, and this cannot be undone. The piece loses its approval and goes back to Draft.",
+    "deleteFailed": "We could not delete it. Try again.",
+    "approvedTitle": "Upload files to an approved piece?",
+    "approvedText": "The piece loses its approval and goes back to Draft."
   }
 }

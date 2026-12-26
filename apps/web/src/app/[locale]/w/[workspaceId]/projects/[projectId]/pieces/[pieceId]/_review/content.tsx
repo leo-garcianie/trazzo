@@ -2,6 +2,7 @@ import {
   plainText,
   type Asset,
   type Document,
+  type Piece,
   type PieceStatus,
   type Project,
   type Thread,
@@ -12,8 +13,11 @@ import { Chip } from '@/components/chip/chip';
 import { DocumentView } from '@/components/document-view/document-view';
 import { FilePreview } from '@/components/file-preview/file-preview';
 import { ASSET_TONES } from '@/projects/piece-status';
+import { useMoment } from '@/projects/use-moment';
 import { CommentableText } from '../_comments/commentable-text';
 import { TextSection } from '../_editor/text-section';
+import { ManageAsset } from '../_uploads/manage-asset';
+import { Uploads } from '../_uploads/uploads';
 import { ReviewActions } from './review-actions';
 import styles from './review.module.css';
 
@@ -96,43 +100,112 @@ const commentNotes = (threads: Thread[]) =>
 /** The files of a piece: each one is decided on its own. */
 export function FilesContent({
   assets,
+  piece,
+  workspaceId,
+  canWrite,
+  timezone,
   canReview,
   ...review
-}: Props & { assets: Asset[] }) {
+}: Props & {
+  assets: Asset[];
+  piece: Piece;
+  workspaceId: string;
+  canWrite: boolean;
+  timezone: string;
+}) {
   const t = useTranslations('review');
+  const files =
+    assets.length === 0 ? (
+      <p className={styles.none}>{t('noFiles')}</p>
+    ) : (
+      <ul className={styles.files}>
+        {assets.map(({ id, name, format, status, versions }) => {
+          const [version, ...before] = versions;
+          return (
+            <li key={id} className={styles.file}>
+              <a
+                href={`/files/${version.file.id}`}
+                target="_blank"
+                aria-label={t('open', { name })}
+              >
+                <FilePreview file={version.file} whole />
+              </a>
+              <div className={styles.about}>
+                <h3 className={styles.name}>{name}</h3>
+                <Chip tone={ASSET_TONES[status]}>{t(`status.${status}`)}</Chip>
+                {canWrite && (
+                  <ManageAsset id={id} name={name} status={piece.status} />
+                )}
+              </div>
+              <p className={styles.facts}>
+                {format && <span>{format}</span>}
+                <span>{t('version', { number: version.number })}</span>
+              </p>
+              {before.length > 0 && (
+                <OldVersions
+                  name={name}
+                  versions={before}
+                  timezone={timezone}
+                />
+              )}
+              <ReviewActions
+                {...review}
+                name={name}
+                subject={{ assetVersionId: version.id }}
+                canReview={canReview && status === 'pending'}
+              />
+            </li>
+          );
+        })}
+      </ul>
+    );
   return (
     <section aria-labelledby="piece-content" className={styles.section}>
       <h2 id="piece-content" className={styles.heading}>
         {t('files')}
       </h2>
-      {assets.length === 0 && <p className={styles.none}>{t('noFiles')}</p>}
-      <ul className={styles.files}>
-        {assets.map(({ id, name, format, status, versions: [version] }) => (
-          <li key={id} className={styles.file}>
+      {canWrite ? (
+        <Uploads piece={piece} workspaceId={workspaceId}>
+          {files}
+        </Uploads>
+      ) : (
+        files
+      )}
+    </section>
+  );
+}
+
+function OldVersions({
+  name,
+  versions,
+  timezone,
+}: {
+  name: string;
+  versions: Asset['versions'];
+  timezone: string;
+}) {
+  const t = useTranslations('review');
+  const moment = useMoment(timezone);
+  return (
+    <details className={styles.old}>
+      <summary>{t('oldVersions', { count: versions.length })}</summary>
+      <ul>
+        {versions.map(({ id, number, file, createdBy, createdAt }) => (
+          <li key={id}>
             <a
-              href={`/files/${version.file.id}`}
+              href={`/files/${file.id}`}
               target="_blank"
-              aria-label={t('open', { name })}
+              aria-label={t('openVersion', { name, number })}
             >
-              <FilePreview file={version.file} whole />
-            </a>
-            <div className={styles.about}>
-              <h3 className={styles.name}>{name}</h3>
-              <Chip tone={ASSET_TONES[status]}>{t(`status.${status}`)}</Chip>
-            </div>
-            <p className={styles.facts}>
-              {format && <span>{format}</span>}
-              <span>{t('version', { number: version.number })}</span>
-            </p>
-            <ReviewActions
-              {...review}
-              name={name}
-              subject={{ assetVersionId: version.id }}
-              canReview={canReview && status === 'pending'}
-            />
+              {t('version', { number })}
+            </a>{' '}
+            {t('versionBy', {
+              name: createdBy.fullName,
+              date: moment(createdAt),
+            })}
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   );
 }

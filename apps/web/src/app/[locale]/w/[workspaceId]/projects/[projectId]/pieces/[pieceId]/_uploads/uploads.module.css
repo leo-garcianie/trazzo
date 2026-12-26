@@ -1,0 +1,62 @@
+.uploads,
+.over {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  border-radius: var(--radius);
+}
+
+.over {
+  outline: 2px dashed var(--green);
+  outline-offset: var(--space-2);
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.hint {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.items {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+}
+
+.name {
+  flex: 1 1 10rem;
+  overflow-wrap: anywhere;
+}
+
+.progress {
+  flex: 1 1 8rem;
+  accent-color: var(--green);
+}
+
+.error {
+  flex: 1 1 14rem;
+  color: var(--clay-dark);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}

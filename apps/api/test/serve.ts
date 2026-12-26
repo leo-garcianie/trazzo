@@ -1,7 +1,7 @@
 import { API_PORT, AUTH_PORT, AUTH_URL } from './serve-env.js';
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
-import { json } from 'node:stream/consumers';
+import { buffer, json } from 'node:stream/consumers';
 import { SIGNING_KEYS } from './../src/access/session.js';
 import { createTestApp, signSession } from './app.js';
 import { migrate } from './database.js';
@@ -20,8 +20,11 @@ type Person = {
   created_at: string;
 };
 
-const { app, privateKey } = await createTestApp([], migrate());
+const { app, privateKey, storage } = await createTestApp([], migrate());
 await app.listen(API_PORT);
+storage.uploadUrl = (path) => Promise.resolve(`${AUTH_URL}/storage/${path}`);
+storage.viewUrl = storage.uploadUrl;
+const types = new Map<string, string>();
 
 const { jwks } = app.get<{ jwks: () => object }>(SIGNING_KEYS);
 /** Whose is each token, and each code of Google. */
@@ -94,6 +97,21 @@ async function answer(
 
 createServer((request, response) => {
   void (async () => {
+    if (request.url!.startsWith('/storage/')) {
+      const path = request.url!.slice('/storage/'.length);
+      // The browser sends the files here from the web.
+      response.setHeader('access-control-allow-origin', '*');
+      response.setHeader('access-control-allow-headers', '*');
+      response.setHeader('access-control-allow-methods', 'PUT');
+      if (request.method === 'PUT') {
+        types.set(path, request.headers['content-type'] ?? '');
+        await storage.put(path, await buffer(request));
+      }
+      const file = storage.files.get(path);
+      if (request.method !== 'GET') return response.end();
+      if (file) response.setHeader('content-type', types.get(path) ?? '');
+      return response.writeHead(file ? 200 : 404).end(file);
+    }
     const body = request.method === 'POST' ? await json(request) : {};
     const result = await answer(
       new URL(request.url!, AUTH_URL),

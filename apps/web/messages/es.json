@@ -309,7 +309,10 @@
       "changes_requested": "pidió cambios en «{name}»"
     },
     "old": "Ya no cuenta: hubo cambios después.",
-    "versions": "Versiones"
+    "versions": "Versiones",
+    "oldVersions": "Versiones anteriores ({count})",
+    "openVersion": "Abrir la versión {number} de {name}",
+    "versionBy": "{name}, {date}"
   },
   "comments": {
     "title": "Comentarios",
@@ -420,5 +423,37 @@
     "restoring": "Recuperando…",
     "cancel": "Cancelar",
     "failed": "No pudimos recuperarla. Quizá alguien está escribiendo: inténtalo en un momento."
+  },
+  "uploads": {
+    "upload": "Subir archivos",
+    "hint": "O arrástralos aquí. Hasta 50 MB cada uno.",
+    "list": "Archivos en camino",
+    "progress": "Subiendo {name}",
+    "sent": "Se subió {name}.",
+    "retry": "Reintentar",
+    "retryName": "Reintentar {name}",
+    "dismiss": "Quitar",
+    "dismissName": "Quitar {name} de la lista",
+    "problems": {
+      "tooLarge": "Pesa más de 50 MB.",
+      "unsupported": "Trazzo no acepta este tipo de archivo.",
+      "empty": "El archivo está vacío.",
+      "rejected": "El contenido no corresponde al tipo de archivo.",
+      "full": "El espacio ya no tiene lugar. Elimina archivos que no uses e inténtalo otra vez.",
+      "unavailable": "Los archivos no están disponibles por ahora.",
+      "delivered": "La pieza ya se entregó. Reábrela para cambiar sus archivos.",
+      "failed": "No se pudo subir. Inténtalo otra vez."
+    },
+    "options": "Opciones de {name}",
+    "newVersion": "Subir versión nueva",
+    "delete": "Eliminar",
+    "deleting": "Eliminando…",
+    "cancel": "Cancelar",
+    "deleteTitle": "¿Eliminar «{name}»?",
+    "deleteText": "Se eliminan también sus versiones. No se puede deshacer.",
+    "deleteApproved": "Se eliminan también sus versiones y no se puede deshacer. La pieza pierde su aprobación y vuelve a Borrador.",
+    "deleteFailed": "No pudimos eliminarlo. Inténtalo otra vez.",
+    "approvedTitle": "¿Subir archivos a una pieza aprobada?",
+    "approvedText": "La pieza pierde su aprobación y vuelve a Borrador."
   }
 }

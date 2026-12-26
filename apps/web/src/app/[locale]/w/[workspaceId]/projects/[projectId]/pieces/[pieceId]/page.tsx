@@ -46,6 +46,7 @@ export default async function PiecePage({ params }: Props) {
     notFound();
   const isActive = project.state === 'active';
   const canEdit = workspace.role !== 'viewer' && isActive;
+  const canWrite = canEdit && piece.status !== 'delivered';
   const review = {
     pieceId,
     canReview: canEdit && piece.status === 'in_review',
@@ -67,6 +68,7 @@ export default async function PiecePage({ params }: Props) {
     review: reviewTexts,
     comments,
     editor,
+    uploads,
   } = await getMessages();
   return (
     <div className={styles.page}>
@@ -85,6 +87,7 @@ export default async function PiecePage({ params }: Props) {
           review: reviewTexts,
           comments,
           editor,
+          uploads,
         }}
       >
         <PieceDetail
@@ -101,7 +104,7 @@ export default async function PiecePage({ params }: Props) {
                     {...review}
                     document={document}
                     status={piece.status}
-                    canWrite={canEdit && piece.status !== 'delivered'}
+                    canWrite={canWrite}
                     me={profile.id}
                     timezone={profile.timezone}
                     threads={threads}
@@ -109,7 +112,14 @@ export default async function PiecePage({ params }: Props) {
                     versionsHref={`${pieceHref(workspaceId, projectId, pieceId)}/versions`}
                   />
                 ) : (
-                  <FilesContent {...review} assets={assets} />
+                  <FilesContent
+                    {...review}
+                    assets={assets}
+                    piece={piece}
+                    workspaceId={workspaceId}
+                    canWrite={canWrite}
+                    timezone={profile.timezone}
+                  />
                 )}
                 <Decisions
                   reviews={reviews}

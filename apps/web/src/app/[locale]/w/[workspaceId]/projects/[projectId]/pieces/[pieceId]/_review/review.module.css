@@ -54,6 +54,8 @@
 }
 
 .name {
+  flex: 1;
+  min-width: 6rem;
   font-size: var(--text-base);
   font-weight: var(--medium);
   overflow-wrap: anywhere;
@@ -96,5 +98,32 @@
 }
 
 .decision strong {
+  font-weight: var(--medium);
+}
+
+.old {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.old summary {
+  min-height: 1.5rem;
+  cursor: pointer;
+}
+
+.old ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.old li {
+  min-height: 1.5rem;
+}
+
+.old a {
+  color: var(--green);
   font-weight: var(--medium);
 }
