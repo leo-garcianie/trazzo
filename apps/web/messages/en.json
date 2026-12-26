@@ -17,7 +17,10 @@
       "busy": "Too many demos were opened from your network. Try again in an hour.",
       "failed": "We could not let you in. Try again."
     },
-    "another": "Use another Google account"
+    "another": "Use another Google account",
+    "demoTitle": "Try Trazzo",
+    "demoText": "Open a workspace full of projects, without signing up. It is only yours: change anything, it is deleted in 24 hours.",
+    "openDemo": "Open the demo"
   },
   "workspace": {
     "hello": "Hello, {name}",
@@ -359,7 +362,8 @@
     "textChanged": "The text changed, and that part is not the same. Select it again.",
     "onPoint": "About the point you chose in the image.",
     "toPoint": "See point {number} in the image",
-    "nameless": "To comment, tell us your name and email."
+    "nameless": "To comment, tell us your name and email.",
+    "mention": "Mention someone"
   },
   "editor": {
     "edit": "Edit text",
@@ -386,7 +390,8 @@
       "taskList": "Task list",
       "blockquote": "Quote",
       "link": "Link",
-      "table": "Insert table"
+      "table": "Insert table",
+      "image": "Image"
     },
     "tableOptions": "Table options",
     "table": {
@@ -410,7 +415,13 @@
     "finish": "Finish",
     "close": "Close",
     "rewrite": "Rewrite with AI",
-    "rewriteHelp": "First select a fragment of the text."
+    "rewriteHelp": "First select a fragment of the text.",
+    "chooseImage": "Choose image",
+    "imageAlt": "Description, for those who cannot see it",
+    "badImage": "Choose an image of up to 50 MB.",
+    "imageFailed": "We could not upload it. Try again.",
+    "insertImage": "Insert image",
+    "sendingImage": "Uploading…"
   },
   "versions": {
     "pageTitle": "Versions of {title}",

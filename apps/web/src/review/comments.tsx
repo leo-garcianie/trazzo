@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { CommentForm } from './comment-form';
 import { Conversation } from './conversation';
+import { readMentions, type Person } from './mentions';
 import { useReviewApi } from './review-api';
 import { useTarget } from './target';
 import { isAlive } from './threads';
@@ -17,6 +18,7 @@ export type Said = 'saidResolved' | 'saidReopened' | 'saidDeleted';
 export function Comments({
   pieceId,
   threads,
+  people = [],
   files,
   pins,
   me,
@@ -26,6 +28,8 @@ export function Comments({
 }: {
   pieceId: string;
   threads: Thread[];
+  /** Who can be mentioned. A client does not know who there is. */
+  people?: Person[];
   /** The file of each version, to go to it. */
   files?: Record<string, { name: string; href: string }>;
   /** The number of each conversation, if this is only about one image. */
@@ -51,9 +55,15 @@ export function Comments({
     if (target?.ready) form.current?.querySelector('textarea')?.focus();
   }, [target]);
 
+  const others = people.filter(({ profileId }) => profileId !== me);
   async function start(body: string, form: FormData) {
     const visibility = form.has('share') ? 'shared' : 'internal';
-    const error = await api.comment(pieceId, { body, visibility, anchor });
+    const error = await api.comment(pieceId, {
+      body,
+      visibility,
+      anchor,
+      mentions: readMentions(body, others),
+    });
     if (!error) choose(null);
     // If the text is another one now, they need to see it.
     if (!error || error === 'thread.text_changed') router.refresh();
@@ -67,6 +77,7 @@ export function Comments({
     <Conversation
       key={thread.id}
       thread={thread}
+      people={people}
       about={
         thread.anchor.type === 'point'
           ? files?.[thread.anchor.assetVersionId]
@@ -98,6 +109,7 @@ export function Comments({
         <div ref={form}>
           <CommentForm
             label={t('new')}
+            people={others}
             submit={t('comment')}
             onSend={start}
             about={

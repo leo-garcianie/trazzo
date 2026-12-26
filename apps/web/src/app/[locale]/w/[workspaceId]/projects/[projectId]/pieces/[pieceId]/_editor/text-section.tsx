@@ -19,6 +19,7 @@ import {
 import { ask } from '@/browser/api';
 import { Button } from '@/components/button/button';
 import { ConfirmDialog } from '@/components/dialog/confirm-dialog';
+import type { Place } from './image-dialog';
 import styles from './editor.module.css';
 
 // It weighs more than the rest of the page, and most people only read.
@@ -27,6 +28,7 @@ const TextEditor = dynamic(() => import('./text-editor'), { ssr: false });
 /** A text to read, until someone takes the turn to write it. */
 export function TextSection({
   pieceId,
+  place,
   status,
   writer,
   canWrite,
@@ -34,6 +36,7 @@ export function TextSection({
   children,
 }: {
   pieceId: string;
+  place: Place;
   status: PieceStatus;
   /** Who else is writing now. */
   writer: string | null;
@@ -76,6 +79,7 @@ export function TextSection({
     return (
       <TextEditor
         document={document}
+        place={place}
         timezone={timezone}
         onSaved={() => {
           // It just lost its approval, and the page has to say so.
