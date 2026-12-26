@@ -312,7 +312,8 @@
     "versions": "Versiones",
     "oldVersions": "Versiones anteriores ({count})",
     "openVersion": "Abrir la versión {number} de {name}",
-    "versionBy": "{name}, {date}"
+    "versionBy": "{name}, {date}",
+    "see": "Ver {name}"
   },
   "comments": {
     "title": "Comentarios",
@@ -348,7 +349,9 @@
     "commentFragment": "Comentar este fragmento",
     "wholePiece": "Comentar toda la pieza",
     "fragmentGone": "Este fragmento ya no está en el texto.",
-    "textChanged": "El texto cambió y ese fragmento ya no está igual. Selecciónalo otra vez."
+    "textChanged": "El texto cambió y ese fragmento ya no está igual. Selecciónalo otra vez.",
+    "onPoint": "Sobre el punto que elegiste en la imagen.",
+    "toPoint": "Ver el punto {number} en la imagen"
   },
   "editor": {
     "edit": "Editar texto",
@@ -455,5 +458,13 @@
     "deleteFailed": "No pudimos eliminarlo. Inténtalo otra vez.",
     "approvedTitle": "¿Subir archivos a una pieza aprobada?",
     "approvedText": "La pieza pierde su aprobación y vuelve a Borrador."
+  },
+  "asset": {
+    "open": "Abrir original",
+    "versions": "Versiones",
+    "version": "Versión {number}",
+    "point": "Señalar un punto de la imagen",
+    "pin": "Comentario {number}",
+    "help": "Haz clic en la imagen para comentar un punto. Con el teclado, muévelo con las flechas y pulsa Enter."
   }
 }

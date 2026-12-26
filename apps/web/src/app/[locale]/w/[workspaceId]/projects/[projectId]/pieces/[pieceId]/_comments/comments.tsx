@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from 'react';
 import { send } from '@/browser/api';
 import { CommentForm } from './comment-form';
 import { Conversation } from './conversation';
-import { useFragment } from './fragment';
+import { useTarget } from './target';
+import { isAlive } from './threads';
 import styles from './comments.module.css';
 
 export type Said = 'saidResolved' | 'saidReopened' | 'saidDeleted';
@@ -15,7 +16,8 @@ export type Said = 'saidResolved' | 'saidReopened' | 'saidDeleted';
 export function Comments({
   pieceId,
   threads,
-  names,
+  files,
+  pins,
   me,
   timezone,
   canComment,
@@ -23,8 +25,10 @@ export function Comments({
 }: {
   pieceId: string;
   threads: Thread[];
-  /** The file of each version. */
-  names: Record<string, string>;
+  /** The file of each version, to go to it. */
+  files?: Record<string, { name: string; href: string }>;
+  /** The number of each conversation, if this is only about one image. */
+  pins?: Record<string, number>;
   /** Who is looking: only they change what they wrote. */
   me: string;
   timezone: string;
@@ -35,13 +39,14 @@ export function Comments({
   const router = useRouter();
   const title = useRef<HTMLHeadingElement>(null);
   const form = useRef<HTMLDivElement>(null);
-  const { fragment, choose } = useFragment();
+  const { target, choose } = useTarget();
+  const anchor = target?.anchor;
   const [said, setSaid] = useState<Said | null>(null);
 
   // It may be far from the text, below it in a phone.
   useEffect(() => {
-    if (fragment) form.current?.querySelector('textarea')?.focus();
-  }, [fragment]);
+    if (target?.ready) form.current?.querySelector('textarea')?.focus();
+  }, [target]);
 
   async function start(body: string, form: FormData) {
     const visibility = form.has('share') ? 'shared' : 'internal';
@@ -49,7 +54,7 @@ export function Comments({
     const error = await send('POST', path, {
       body,
       visibility,
-      ...(fragment && { anchor: { type: 'text', ...fragment } }),
+      anchor,
     });
     if (!error) choose(null);
     // If the text is another one now, they need to see it.
@@ -57,10 +62,7 @@ export function Comments({
     return error;
   }
 
-  // What is left of a conversation when everyone deletes what they said.
-  const alive = threads.filter(({ comments }) =>
-    comments.some(({ body }) => body !== null),
-  );
+  const alive = threads.filter(isAlive);
   const open = alive.filter(({ resolvedAt }) => !resolvedAt);
   const resolved = alive.filter(({ resolvedAt }) => resolvedAt);
   const show = (thread: Thread) => (
@@ -69,9 +71,10 @@ export function Comments({
       thread={thread}
       about={
         thread.anchor.type === 'point'
-          ? names[thread.anchor.assetVersionId]
+          ? files?.[thread.anchor.assetVersionId]
           : undefined
       }
+      number={pins?.[thread.id]}
       me={me}
       timezone={timezone}
       canComment={canComment}
@@ -93,17 +96,17 @@ export function Comments({
       </p>
       {alive.length === 0 && <p className={styles.none}>{t('none')}</p>}
       {open.map(show)}
-      {canComment && (
+      {canComment && (!pins || anchor) && (
         <div ref={form}>
           <CommentForm
             label={t('new')}
             submit={t('comment')}
             onSend={start}
             about={
-              fragment && (
+              anchor?.type === 'text' ? (
                 <div className={styles.fragment}>
                   <blockquote className={styles.quote}>
-                    {fragment.quote}
+                    {anchor.quote}
                   </blockquote>
                   <button
                     type="button"
@@ -116,6 +119,8 @@ export function Comments({
                     {t('wholePiece')}
                   </button>
                 </div>
+              ) : (
+                anchor && <p className={styles.none}>{t('onPoint')}</p>
               )
             }
           >
