@@ -1,19 +1,17 @@
-import type { Locale, Project } from '@trazzo/contracts';
+import type { Project } from '@trazzo/contracts';
 import { useLocale } from 'next-intl';
+import { formatNumber } from '@/i18n/numbers';
 
 type Money = NonNullable<Project['budget']>;
 
-/** Each language with the country whose format it uses. */
-const REGIONS: Record<Locale, string> = { es: 'es-MX', en: 'en-US' };
-
 /** "$24,000", with cents only when there are some. */
 export function useMoney() {
-  const region = REGIONS[useLocale()];
+  const locale = useLocale();
   return ({ amountMinor, currency }: Money) =>
-    new Intl.NumberFormat(region, {
+    formatNumber(locale, amountMinor / 100, {
       style: 'currency',
       currency,
       currencyDisplay: 'narrowSymbol',
       trailingZeroDisplay: 'stripIfInteger',
-    }).format(amountMinor / 100);
+    });
 }

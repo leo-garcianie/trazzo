@@ -168,3 +168,36 @@ test('an invitation waits for whoever has not entered', async ({ page }) => {
     page.getByRole('button', { name: 'Usar otra cuenta de Google' }),
   ).toBeVisible();
 });
+
+test('changes to Team, and goes back to Free', async ({ page }) => {
+  await enterWithGoogle(page);
+  await openSettings(page, 'Plan y uso');
+  const main = page.getByRole('main');
+  await expect(main.getByText('Quedan 100 de 100')).toBeVisible();
+  await checkPage(page);
+
+  // Stripe notifies a second after the person is back.
+  await main.getByRole('button', { name: 'Pasar a Equipo' }).click();
+  await expect(main.getByText('Estamos activando Equipo')).toBeVisible();
+  await expect(
+    main.getByRole('heading', { name: 'Plan Equipo' }),
+  ).toBeVisible();
+  await expect(main.getByText('Quedan 2,500 de 2,500')).toBeVisible();
+  await checkPage(page);
+
+  await main.getByRole('button', { name: 'Volver a Gratis' }).click();
+  const dialog = page.getByRole('dialog', { name: '¿Volver a Gratis?' });
+  await dialog.getByRole('button', { name: 'Volver a Gratis' }).click();
+  await expect(main.getByText(/Vuelve a Gratis el/)).toBeVisible();
+  await main.getByRole('button', { name: 'Quedarse en Equipo' }).click();
+  await expect(main.getByText(/El próximo cobro es el/)).toBeVisible();
+});
+
+test('the demo shows its usage, without payments', async ({ page }) => {
+  await openDemo(page);
+  await openSettings(page, 'Plan y uso');
+  const main = page.getByRole('main');
+  await expect(main.getByText('En la demo no se paga nada.')).toBeVisible();
+  await expect(main.getByText('Créditos del plan')).toBeVisible();
+  await expect(main.getByRole('button')).toHaveCount(0);
+});

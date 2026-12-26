@@ -20,11 +20,48 @@ type Person = {
   created_at: string;
 };
 
-const { app, privateKey, storage } = await createTestApp([], migrate());
+const { app, privateKey, storage, payments } = await createTestApp(
+  [],
+  migrate(),
+);
 await app.listen(API_PORT);
 storage.uploadUrl = (path) => Promise.resolve(`${AUTH_URL}/storage/${path}`);
 storage.viewUrl = storage.uploadUrl;
 const types = new Map<string, string>();
+
+/** Stripe, where every card works. It notifies after the person is back. */
+payments.checkout = ({ workspaceId, seats, successUrl }) => {
+  const day = (days: number) =>
+    new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+  payments.plans.set(workspaceId, {
+    id: workspaceId,
+    customerId: workspaceId,
+    workspaceId,
+    status: 'active',
+    paid: true,
+    ending: false,
+    seats,
+    startsOn: day(0),
+    endsOn: day(30),
+  });
+  const page = new URL('/stripe', AUTH_URL);
+  page.searchParams.set('workspace', workspaceId);
+  page.searchParams.set('back', successUrl);
+  return Promise.resolve(page.href);
+};
+const notifyPayment = (subscriptionId: string) =>
+  fetch(`http://localhost:${API_PORT}/api/v1/webhooks/stripe`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'stripe-signature': 'valid',
+    },
+    body: JSON.stringify({
+      id: randomUUID(),
+      type: 'customer.subscription.updated',
+      subscriptionId,
+    }),
+  });
 
 const { jwks } = app.get<{ jwks: () => object }>(SIGNING_KEYS);
 /** Whose is each token, and each code of Google. */
@@ -74,6 +111,11 @@ async function answer(
   if (path === '/signup') {
     const person = newPerson(true, body.data as object);
     return { status: 200, body: await newSession(person) };
+  }
+  if (path === '/stripe') {
+    const id = url.searchParams.get('workspace')!;
+    setTimeout(() => void notifyPayment(id), 1000);
+    return { status: 302, location: url.searchParams.get('back')! };
   }
   // Google, where everyone accepts at once.
   if (path === '/authorize') {
