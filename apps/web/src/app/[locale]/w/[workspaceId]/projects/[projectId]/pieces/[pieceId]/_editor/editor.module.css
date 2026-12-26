@@ -72,6 +72,7 @@
 }
 
 .input {
+  align-content: start;
   min-height: 14rem;
   padding: var(--space-5);
   border: 1px solid var(--line-strong);
@@ -115,4 +116,24 @@
   height: 1.5rem;
   margin: 0;
   accent-color: var(--green);
+}
+
+.rewrite {
+  min-height: 2rem;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--green);
+  font-weight: var(--medium);
+  cursor: pointer;
+}
+
+.rewrite:hover:enabled {
+  background: var(--oat);
+}
+
+.rewrite:disabled {
+  color: var(--ink-muted);
+  cursor: not-allowed;
 }

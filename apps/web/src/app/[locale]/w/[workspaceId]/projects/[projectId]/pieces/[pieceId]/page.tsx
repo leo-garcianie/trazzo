@@ -80,6 +80,9 @@ export default async function PiecePage({ params }: Props) {
     comments,
     editor,
     uploads,
+    rewrite,
+    images,
+    ai,
   } = await getMessages();
   return (
     <div className={styles.page}>
@@ -99,6 +102,9 @@ export default async function PiecePage({ params }: Props) {
           comments,
           editor,
           uploads,
+          rewrite,
+          images,
+          ai: { errors: ai.errors },
         }}
       >
         <PieceDetail
