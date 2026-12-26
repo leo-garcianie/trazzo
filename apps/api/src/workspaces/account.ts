@@ -3,6 +3,7 @@ import { sql } from 'kysely';
 import { sessionRequired, type Session } from '../access/session.js';
 import { recordActivity } from '../activity/record.js';
 import type { Tx } from '../database/schema.js';
+import { photoOf } from './photo.js';
 
 const MAX_WORKSPACE_NAME = 80;
 const MAX_PERSON_NAME = 120;
@@ -25,6 +26,7 @@ export async function openAccount(tx: Tx, session: Session) {
       'job_title as jobTitle',
       'locale',
       'timezone',
+      photoOf('avatar_path').as('photo'),
     ])
     .executeTakeFirst();
   if (!profile) throw sessionRequired();

@@ -7,6 +7,7 @@ import { Button } from '@/components/button/button';
 import { Dialog } from '@/components/dialog/dialog';
 import styles from '@/components/dialog/dialog.module.css';
 import { Select } from '@/components/select/select';
+import { uploadCover, type ChosenCover } from '@/projects/own-cover';
 import { CoverPicker } from '@/projects/cover-picker';
 import { readChanges } from './changes';
 
@@ -26,17 +27,25 @@ export function EditProject({
   const dialog = useRef<HTMLDialogElement>(null);
   // As it was when they opened it, even if someone changes it meanwhile.
   const [project] = useState(current);
-  const [cover, setCover] = useState(project.cover);
+  const [cover, setCover] = useState<ChosenCover>(project.cover);
   const [failed, setFailed] = useState(false);
   const [pending, startSaving] = useTransition();
 
   function save(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const changes = readChanges(project, form, cover);
+    const isNew = 'photo' in cover;
+    const changes = readChanges(project, form, isNew ? project.cover : cover);
     setFailed(!changes);
     if (!changes) return;
     startSaving(async () => {
+      if (isNew) {
+        const kept = await uploadCover(cover, project.workspaceId);
+        if (!kept) return setFailed(true);
+        // If saving fails, the photo is not sent again.
+        setCover(kept);
+        changes.cover = kept;
+      }
       if (Object.keys(changes).length > 0) {
         const error = await send('PATCH', `/projects/${project.id}`, changes);
         setFailed(error !== null);

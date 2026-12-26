@@ -32,7 +32,7 @@ export function Decisions({
           const name = assetVersionId && names[assetVersionId];
           return (
             <li key={id} className={styles.decision}>
-              <Avatar name={author.fullName} size="small" />
+              <Avatar id={author.id} name={author.fullName} size="small" />
               <div>
                 <p>
                   <strong>{author.fullName}</strong>{' '}

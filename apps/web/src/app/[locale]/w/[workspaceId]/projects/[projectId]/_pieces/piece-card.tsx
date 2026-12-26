@@ -59,7 +59,7 @@ export function PieceCard({
       )}
       {assignee && (
         <p className={styles.assignee}>
-          <Avatar name={assignee.fullName} size="small" />
+          <Avatar id={assignee.id} name={assignee.fullName} size="small" />
           {assignee.fullName}
         </p>
       )}

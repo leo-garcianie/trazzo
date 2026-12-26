@@ -76,7 +76,12 @@ export function Summary({
         <h2 className={styles.label}>{t('team')}</h2>
         <p className={styles.team}>
           {members.map(({ profileId, fullName }) => (
-            <Avatar key={profileId} name={fullName} label={fullName} />
+            <Avatar
+              key={profileId}
+              id={profileId}
+              name={fullName}
+              label={fullName}
+            />
           ))}
         </p>
         {lead && <p>{t('lead', { name: lead.fullName })}</p>}

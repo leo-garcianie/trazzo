@@ -1,6 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import type {
   CreatePieces,
+  DeletedPiece,
   MovePiece,
   Piece,
   PieceStatus,
@@ -47,6 +48,25 @@ export class PiecesService {
         .orderBy('p.id')
         .execute();
       return rows.map((row) => toPiece(row, role));
+    });
+  }
+
+  /** The ones that can still be recovered, last deleted first. */
+  listDeleted(session: Session, projectId: string): Promise<DeletedPiece[]> {
+    return this.as(session, async (tx) => {
+      await editableProject(tx, projectId, session.profileId);
+      const rows = await tx
+        .selectFrom('app.pieces')
+        .where('project_id', '=', projectId)
+        .where('deleted_at', 'is not', null)
+        .orderBy('deleted_at', 'desc')
+        .orderBy('id')
+        .select(['id', 'kind', 'title', 'deleted_at'])
+        .execute();
+      return rows.map(({ deleted_at, ...piece }) => ({
+        ...piece,
+        deletedAt: deleted_at!.toISOString(),
+      }));
     });
   }
 

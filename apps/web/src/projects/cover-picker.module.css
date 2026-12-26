@@ -92,3 +92,18 @@
 .ink {
   background: var(--charcoal);
 }
+
+.photo {
+  width: 3.375rem;
+  height: 3.375rem;
+  border-radius: var(--radius-small);
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+  background-position: center;
+  background-size: cover;
+}
+
+.wrong {
+  margin: var(--space-2) 0 0;
+  color: var(--clay-dark);
+}
