@@ -16,7 +16,8 @@
     "errors": {
       "busy": "Too many demos were opened from your network. Try again in an hour.",
       "failed": "We could not let you in. Try again."
-    }
+    },
+    "another": "Use another Google account"
   },
   "workspace": {
     "hello": "Hello, {name}",
@@ -577,5 +578,109 @@
     "failed": "We could not save it. Try again.",
     "empty": "We will tell you when someone mentions you, assigns you a piece or replies.",
     "older": "See older ones"
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": "Profile",
+    "workspace": "Workspace",
+    "members": "Members"
+  },
+  "profile": {
+    "name": "Name",
+    "job": "Job title",
+    "timezone": "Time zone",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Changes saved.",
+    "failed": "We could not save it. Try again.",
+    "data": "Your data",
+    "dataText": "Your profile, comments, reviews and conversations with Trazzo AI, in one file.",
+    "download": "Download my data",
+    "delete": "Delete my account",
+    "deleteText": "Your name and email are deleted. What you did in shared workspaces is kept, without your name.",
+    "deleteTitle": "Delete your account?",
+    "deleteWarning": "It cannot be undone. If you are the only owner of a workspace, we will tell you which ones first.",
+    "orphans": "You are the only owner of these workspaces. They will be deleted with everything inside:",
+    "orphan": "{name} ({people, plural, one {only you} other {# people}})",
+    "handOver": "To keep one, cancel and make someone else an owner in Members.",
+    "cancel": "Cancel",
+    "confirm": "Delete my account",
+    "confirmAll": "Delete account and workspaces",
+    "deleteFailed": "We could not delete it. Try again."
+  },
+  "workspaceSettings": {
+    "name": "Workspace name",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Changes saved.",
+    "failed": "We could not save it. Try again.",
+    "onlyOwners": "This workspace is {name}. Only its owners can rename it.",
+    "another": "Another workspace",
+    "anotherText": "To keep a team or a business apart. Each workspace has its own plan, projects and members.",
+    "leave": "Leave the workspace",
+    "leaveText": "You stop seeing it, and what you did is kept.",
+    "leaveTitle": "Leave {name}?",
+    "leaveWarning": "To come back, someone will have to invite you again.",
+    "leaveConfirm": "Leave",
+    "leaving": "Leaving…",
+    "lastOwner": "You are the only owner. Before leaving, make someone else an owner in Members.",
+    "cancel": "Cancel"
+  },
+  "createWorkspace": {
+    "title": "You have no workspaces",
+    "text": "Create one to start, or open the link of an invitation.",
+    "name": "Name of the new workspace",
+    "create": "Create workspace",
+    "creating": "Creating…",
+    "failed": "We could not create it. Try again."
+  },
+  "members": {
+    "people": "{count, plural, one {# person} other {# people}}",
+    "me": "(you)",
+    "roleOf": "Role of {name}",
+    "remove": "Remove",
+    "removeName": "Remove {name}",
+    "removeTitle": "Remove {name}?",
+    "removeText": "They lose access right away. What they did is kept.",
+    "removing": "Removing…",
+    "cancel": "Cancel",
+    "failed": "We could not do it. Try again.",
+    "invite": "Invite",
+    "inviteText": "Create a link and send it yourself. It only works for that email, for 7 days.",
+    "email": "Email",
+    "role": "Role",
+    "createLink": "Create link",
+    "noRoom": "Your plan has no room for more people. Pending invitations count too.",
+    "alreadyPending": "That email already has a pending invitation. You can create a new link below.",
+    "wrongEmail": "Check the email.",
+    "linkFor": "Link for {email}",
+    "linkText": "Copy it now: later you will have to create another one.",
+    "copy": "Copy",
+    "copied": "Link copied.",
+    "pending": "Pending invitations",
+    "expires": "Expires on {date}",
+    "expired": "Expired on {date}",
+    "newLink": "Create another link",
+    "newLinkFor": "Create another link for {email}",
+    "revoke": "Revoke",
+    "revokeFor": "Revoke the invitation of {email}",
+    "roles": "What each role can do",
+    "can": {
+      "owner": "Everything, including payments, people and deleting projects.",
+      "editor": "Creates, edits, approves and shares. Does not see payments.",
+      "viewer": "Sees the projects and comments. Does not see the budget."
+    }
+  },
+  "invitation": {
+    "title": "You were invited to Trazzo",
+    "enter": "Enter with the Google account of the email the invitation is for.",
+    "accept": "You entered as {name}. Accept to join the workspace.",
+    "join": "Accept invitation",
+    "failed": "We could not accept it. Try again.",
+    "gone": "This link does not work any more. Ask whoever invited you for a new one.",
+    "wrongEmail": "The invitation to {workspaceName} is for another email. Use that account or ask {invitedBy} for another invitation.",
+    "expired": "The invitation to {workspaceName} expired. Ask {invitedBy} for another one.",
+    "revoked": "The invitation to {workspaceName} was revoked. Ask {invitedBy} for another one.",
+    "used": "The invitation to {workspaceName} was already used. Ask {invitedBy} for another one."
   }
 }

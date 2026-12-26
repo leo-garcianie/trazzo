@@ -13,8 +13,7 @@ export async function checkPage(page: Page) {
     .analyze();
   await page.setViewportSize({ width, height });
   expect(violations).toEqual([]);
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth,
-  );
-  expect(overflow, 'it scrolls sideways').toBeLessThanOrEqual(0);
+  // Not `innerWidth`: a phone makes it wider when something does not fit.
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(wide, 'it scrolls sideways').toBeLessThanOrEqual(width);
 }

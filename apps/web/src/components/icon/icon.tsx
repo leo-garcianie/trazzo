@@ -22,6 +22,7 @@ const ICONS = {
   plus: 'M12 4v16M4 12h16',
   quote: 'M5 5v14M10 7h10M10 12h10M10 17h6',
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 1 0 0-14M20.5 20.5 16 16',
+  settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   table: 'M4 5h16v14H4zM4 10h16M10 5v14',
   tasks: 'M4 5h5v5H4zM13 7h8M4 16l2 2 3.5-4M13 17h8',
   timeline: 'M4 6h9M8 12h9M12 18h8',
