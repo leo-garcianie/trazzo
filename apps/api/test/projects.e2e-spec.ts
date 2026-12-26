@@ -4,6 +4,7 @@ import type { INestApplication } from '@nestjs/common';
 import {
   deletedPieceSchema,
   errorSchema,
+  notificationsPageSchema,
   pieceSchema,
   projectSchema,
   type MovePiece,
@@ -291,6 +292,41 @@ describe('Projects (e2e)', () => {
       });
       const pieces = await listPieces(team.owner, id);
       expect(pieces.at(-1)?.id).toBe(piece.id);
+    });
+
+    it('comes with many others, each with what is its own', async () => {
+      const team = await people.newTeam();
+      const editor = await team.join('editor');
+      const { id } = await newProject(team, { template: 'blank' });
+      const wanted = Array.from({ length: 50 }, (_, index) => ({
+        kind: index % 2 ? 'creative' : 'copy',
+        title: `Pieza ${index}`,
+        // One of every five.
+        ...(index % 5 === 0 && { assigneeId: editor.id, costMinor: index }),
+      }));
+      const res = await team.owner
+        .post(`/projects/${id}/pieces`, { pieces: wanted })
+        .expect(201);
+      const created = pieceSchema.array().parse(res.body);
+      expect(
+        created.map(({ kind, title, assignee, cost }) => ({
+          kind,
+          title,
+          ...(assignee && { assigneeId: assignee.id }),
+          ...(cost && { costMinor: cost.amountMinor }),
+        })),
+      ).toEqual(wanted);
+      expect(await listPieces(team.owner, id)).toEqual(created);
+      await team.owner.get(`/pieces/${created[0].id}/document`).expect(200);
+
+      const told = await editor.get('/me/notifications?limit=50').expect(200);
+      const { items } = notificationsPageSchema.parse(told.body);
+      expect(items.map(({ entry }) => entry.piece?.id).sort()).toEqual(
+        created
+          .filter(({ assignee }) => assignee)
+          .map((piece) => piece.id)
+          .sort(),
+      );
     });
 
     it('does not overwrite a change by someone else', async () => {

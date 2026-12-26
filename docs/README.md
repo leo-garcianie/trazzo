@@ -18,6 +18,7 @@ Es un proyecto de portafolio. Funciona de verdad, pero los pagos usan el modo de
 | [API](api.md) | Rutas, permisos y errores |
 | [Plan de construcción](build-plan.md) | En qué orden se hace y cómo se cubre cada requerimiento |
 | [Guía de desarrollo](engineering-guidelines.md) | Cómo se escribe, se prueba y se revisa el código |
+| [Publicación](deployment.md) | Cómo se publica cada parte y qué se revisa |
 
 Los diagramas están en Mermaid. GitHub los dibuja al abrir cada archivo; en VS Code hace falta una extensión de Mermaid.
 
