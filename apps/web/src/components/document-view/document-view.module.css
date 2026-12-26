@@ -99,3 +99,10 @@
 .document :is(ins, del) {
   white-space: pre-line;
 }
+
+.document img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}

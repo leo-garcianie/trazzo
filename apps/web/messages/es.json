@@ -17,7 +17,10 @@
       "busy": "Ya se abrieron muchas demos desde tu red. Inténtalo de nuevo en una hora.",
       "failed": "No pudimos darte acceso. Inténtalo otra vez."
     },
-    "another": "Usar otra cuenta de Google"
+    "another": "Usar otra cuenta de Google",
+    "demoTitle": "Prueba Trazzo",
+    "demoText": "Abre un espacio lleno de proyectos, sin registrarte. Es solo tuyo: cambia lo que quieras, se borra en 24 horas.",
+    "openDemo": "Abrir la demo"
   },
   "workspace": {
     "hello": "Hola, {name}",
@@ -359,7 +362,8 @@
     "textChanged": "El texto cambió y ese fragmento ya no está igual. Selecciónalo otra vez.",
     "onPoint": "Sobre el punto que elegiste en la imagen.",
     "toPoint": "Ver el punto {number} en la imagen",
-    "nameless": "Para comentar, dinos tu nombre y correo."
+    "nameless": "Para comentar, dinos tu nombre y correo.",
+    "mention": "Mencionar a alguien"
   },
   "editor": {
     "edit": "Editar texto",
@@ -386,7 +390,8 @@
       "taskList": "Lista de tareas",
       "blockquote": "Cita",
       "link": "Enlace",
-      "table": "Insertar tabla"
+      "table": "Insertar tabla",
+      "image": "Imagen"
     },
     "tableOptions": "Opciones de la tabla",
     "table": {
@@ -410,7 +415,13 @@
     "finish": "Terminar",
     "close": "Cerrar",
     "rewrite": "Reescribir con IA",
-    "rewriteHelp": "Selecciona antes un fragmento del texto."
+    "rewriteHelp": "Selecciona antes un fragmento del texto.",
+    "chooseImage": "Elegir imagen",
+    "imageAlt": "Descripción, para quien no puede verla",
+    "badImage": "Elige una imagen de hasta 50 MB.",
+    "imageFailed": "No pudimos subirla. Inténtalo otra vez.",
+    "insertImage": "Insertar imagen",
+    "sendingImage": "Subiendo…"
   },
   "versions": {
     "pageTitle": "Versiones de {title}",

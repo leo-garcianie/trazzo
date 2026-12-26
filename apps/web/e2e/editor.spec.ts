@@ -47,6 +47,8 @@ test('writes a text with everything it can have', async ({ page }) => {
   await editor(page)
     .getByRole('checkbox', { name: 'Pendiente: Revisar precios' })
     .check();
+  // The focus comes back a moment later.
+  await expect(editor(page)).toBeFocused();
   await page.keyboard.press('ControlOrMeta+End');
   await page.keyboard.press('Enter');
   await page.keyboard.press('Enter');

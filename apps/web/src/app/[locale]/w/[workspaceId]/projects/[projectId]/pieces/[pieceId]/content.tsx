@@ -1,4 +1,5 @@
 import {
+  isBlank,
   plainText,
   type Asset,
   type Document,
@@ -16,6 +17,7 @@ import { pieceHref } from '@/projects/piece-href';
 import { ASSET_TONES } from '@/projects/piece-status';
 import { useMoment } from '@/projects/use-moment';
 import { CommentableText } from '@/review/commentable-text';
+import type { Place } from './_editor/image-dialog';
 import { TextSection } from './_editor/text-section';
 import { ManageAsset } from './_uploads/manage-asset';
 import { Uploads } from './_uploads/uploads';
@@ -40,8 +42,10 @@ export function TextContent({
   threads,
   canComment,
   versionsHref,
+  place,
   ...review
 }: Props & {
+  place: Place;
   document: Document;
   threads: Thread[];
   canComment: boolean;
@@ -67,12 +71,13 @@ export function TextContent({
       </div>
       <TextSection
         pieceId={document.pieceId}
+        place={place}
         status={status}
         writer={editing && editing.id !== me ? editing.fullName : null}
         canWrite={canWrite}
         timezone={timezone}
       >
-        {plain.trim() ? (
+        {!isBlank(content) ? (
           <div className={styles.text}>
             {canComment ? (
               <CommentableText plain={plain}>{view}</CommentableText>

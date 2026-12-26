@@ -76,7 +76,11 @@ async function sendToReview(tx: Tx, { id, kind }: Move['piece']) {
   const document = await tx
     .selectFrom('app.documents')
     .where('piece_id', '=', id)
-    .where('search_text', '<>', '')
+    // An image without words is something to review too.
+    .where(
+      sql<boolean>`(search_text <> ''
+        or jsonb_path_exists(content, 'strict $.**.attrs.fileId'))`,
+    )
     .select('piece_id')
     .executeTakeFirst();
   if (!document) throw empty();

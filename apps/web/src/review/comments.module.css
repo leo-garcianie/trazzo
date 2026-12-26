@@ -193,3 +193,15 @@
 .number:hover {
   color: var(--white);
 }
+
+.mention {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--ink-soft);
+}
+
+.body strong {
+  color: var(--green-dark);
+  font-weight: var(--medium);
+}

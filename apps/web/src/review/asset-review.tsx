@@ -2,6 +2,7 @@ import type { Asset, Thread } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Comments } from './comments';
+import type { Person } from './mentions';
 import { PointableImage } from './pointable-image';
 import { ReviewActions } from './review-actions';
 import { TargetProvider } from './target';
@@ -16,6 +17,7 @@ export function AssetReview({
   src,
   preview,
   threads,
+  people,
   me,
   timezone,
   canComment,
@@ -32,6 +34,7 @@ export function AssetReview({
   preview: ReactNode;
   /** The ones of the piece. */
   threads: Thread[];
+  people?: Person[];
   me: string | null;
   timezone?: string;
   canComment: boolean;
@@ -86,6 +89,7 @@ export function AssetReview({
         <Comments
           pieceId={pieceId}
           threads={about}
+          people={people}
           pins={Object.fromEntries(pins.map(({ id, number }) => [id, number]))}
           me={me}
           timezone={timezone}

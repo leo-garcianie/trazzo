@@ -8,15 +8,18 @@ import { ConfirmDialog } from '@/components/dialog/confirm-dialog';
 import { Menu } from '@/components/menu/menu';
 import { useMoment } from '@/projects/use-moment';
 import { CommentForm } from './comment-form';
+import { cutMentions, type Person } from './mentions';
 import styles from './comments.module.css';
 
 export function CommentItem({
-  comment: { id, author, body, createdAt, editedAt },
+  comment: { id, author, body, mentions, createdAt, editedAt },
+  people,
   timezone,
   canChange,
   onDeleted,
 }: {
   comment: Comment;
+  people: Person[];
   timezone?: string;
   canChange: boolean;
   onDeleted: () => void;
@@ -62,7 +65,14 @@ export function CommentItem({
             onCancel={close}
           />
         ) : (
-          <p className={styles.body}>{body}</p>
+          <p className={styles.body}>
+            {cutMentions(
+              body,
+              people.filter(({ profileId }) => mentions.includes(profileId)),
+            ).map(({ text, person }, index) =>
+              person ? <strong key={index}>{text}</strong> : text,
+            )}
+          </p>
         )}
       </div>
       {canChange && (

@@ -10,6 +10,7 @@ import { pieceHref } from '@/projects/piece-href';
 import { ASSET_TONES } from '@/projects/piece-status';
 import {
   getAssets,
+  getMembers,
   getPiece,
   getProject,
   getThreads,
@@ -36,13 +37,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AssetPage({ params, searchParams }: Props) {
   const { workspaceId, projectId, pieceId, assetId } = await params;
   const { version: wanted } = await searchParams;
-  const [{ profile, workspace }, project, piece, asset, threads] =
+  const [{ profile, workspace }, project, piece, asset, threads, members] =
     await Promise.all([
       getWorkspace(workspaceId),
       getProject(projectId),
       getPiece(pieceId),
       getAsset(params),
       getThreads(pieceId),
+      getMembers(workspaceId),
     ]);
   if (project.workspaceId !== workspaceId || piece.projectId !== projectId)
     notFound();
@@ -101,6 +103,7 @@ export default async function AssetPage({ params, searchParams }: Props) {
           src={`/files/${file.id}`}
           preview={<FilePreview file={file} whole />}
           threads={threads}
+          people={members}
           me={profile.id}
           timezone={profile.timezone}
           canComment={isActive}

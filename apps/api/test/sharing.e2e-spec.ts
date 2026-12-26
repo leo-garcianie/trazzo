@@ -17,12 +17,13 @@ describe('Client link (e2e)', () => {
   let app: INestApplication<Server>;
   let people: People;
   let newPiece: Pieces['newPiece'];
+  let readyFile: Pieces['readyFile'];
 
   beforeAll(async () => {
     const test = await createTestApp();
     app = test.app;
     people = createPeople(test);
-    ({ newPiece } = createPieces(test.storage));
+    ({ newPiece, readyFile } = createPieces(test.storage));
   });
   afterAll(() => app.close());
 
@@ -161,6 +162,37 @@ describe('Client link (e2e)', () => {
       ]);
       const fileId = assets[0].versions[0].file.id;
       await client.get(`/files/${fileId}/url`).expect(200);
+    });
+
+    it('sees the images inside a text, only of its own project', async () => {
+      const team = await people.newTeam();
+      const brief = await newPiece(team, 'brief');
+      const other = await newPiece(team);
+      const { projectId } = brief;
+      const inside = await readyFile(team, { projectId });
+      const unused = await readyFile(team, { projectId });
+      const foreign = await readyFile(team, { projectId: other.projectId });
+      const image = (fileId: string) => ({ type: 'image', attrs: { fileId } });
+      const content = {
+        type: 'doc',
+        content: [
+          { type: 'blockquote', content: [image(inside)] },
+          image(foreign),
+          image('nothing'),
+        ],
+      };
+      await team.owner
+        .put(`${brief.path}/document`, { revision: 1, content })
+        .expect(200);
+      const client = openLink((await share(team, projectId)).token);
+      const see = async (id: string) =>
+        (await client.get(`/files/${id}/url`)).status;
+      // Still a draft.
+      expect(await see(inside)).toBe(404);
+      await brief.move('in_review');
+      expect(await see(inside)).toBe(200);
+      expect(await see(unused)).toBe(404);
+      expect(await see(foreign)).toBe(404);
     });
 
     it('cannot reach drafts or other projects', async () => {
