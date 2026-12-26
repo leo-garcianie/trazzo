@@ -12,20 +12,28 @@ export const PORTFOLIO: Content = {
     owen: {
       id: 'f0110000-0000-4000-8000-000000000001',
       name: 'Owen Hartley',
+      job: 'Strategist',
     },
     priya: {
       id: 'f0110000-0000-4000-8000-000000000002',
       name: 'Priya Nair',
+      job: 'Copywriter',
     },
     lucas: {
       id: 'f0110000-0000-4000-8000-000000000003',
       name: 'Lucas Brandt',
+      job: 'Graphic designer',
     },
     amara: {
       id: 'f0110000-0000-4000-8000-000000000004',
       name: 'Amara Osei',
+      job: 'Campaign manager',
     },
-    hana: { id: 'f0110000-0000-4000-8000-000000000005', name: 'Hana Mori' },
+    hana: {
+      id: 'f0110000-0000-4000-8000-000000000005',
+      name: 'Hana Mori',
+      job: 'Photographer and art director',
+    },
   },
   client: { name: 'Claire Donovan', email: 'claire@example.com' },
   kits: {
@@ -68,6 +76,7 @@ export const PORTFOLIO: Content = {
       name: 'Harlow & Pine, candle launch',
       template: 'launch',
       cover: { key: 'box', background: 'sage' },
+      photo: 'harlow-set',
       kit: 'harlow',
       lead: 'owner',
       age: 36,
@@ -180,6 +189,7 @@ export const PORTFOLIO: Content = {
       name: 'Velmora rebrand',
       template: 'identity',
       cover: { key: 'swatches', background: 'rose' },
+      photo: 'velmora-line',
       kit: 'velmora',
       lead: 'lucas',
       age: 48,
@@ -374,6 +384,7 @@ export const PORTFOLIO: Content = {
       name: 'Osa Tea, new cans',
       template: 'blank',
       cover: { key: 'cup', background: 'oat' },
+      photo: 'osa-cans',
       lead: 'hana',
       age: 9,
       dueIn: 70,
