@@ -1,6 +1,5 @@
 'use client';
 
-import { unstable_rethrow } from 'next/navigation';
 import {
   startTransition,
   useActionState,
@@ -8,8 +7,9 @@ import {
   useRef,
   type ReactNode,
 } from 'react';
+import { useAnswer } from '@/browser/use-answer';
 import { Button } from '@/components/button/button';
-import type { EnterError } from '@/server/actions';
+import type { EnterError, Going } from '@/server/actions';
 import styles from './enter-demo.module.css';
 
 /**
@@ -22,24 +22,27 @@ export function EnterDemo({
   texts,
   children,
 }: {
-  enter: (last: EnterError | null, form: FormData) => Promise<EnterError>;
+  enter: (
+    last: EnterError | Going | null,
+    form: FormData,
+  ) => Promise<EnterError | Going>;
   locale: string;
   texts: Record<'title' | 'retry' | EnterError, string>;
   /** While it enters. */
   children: ReactNode;
 }) {
-  const [error, action, pending] = useActionState(
-    async (last: EnterError | null, form: FormData) => {
+  const [answer, action, pending] = useActionState(
+    async (last: EnterError | Going | null, form: FormData) => {
       try {
         return await enter(last, form);
-      } catch (error) {
-        // Going to the demo also comes this way. The rest is the network.
-        unstable_rethrow(error);
+      } catch {
+        // The network.
         return 'failed';
       }
     },
     null,
   );
+  const { error } = useAnswer(answer);
   const started = useRef(false);
   const start = () => {
     const form = new FormData();

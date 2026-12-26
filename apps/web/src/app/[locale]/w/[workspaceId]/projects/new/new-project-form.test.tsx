@@ -5,6 +5,9 @@ import { NextIntlClientProvider } from 'next-intl';
 import messages from '../../../../../../../messages/en.json';
 import { NewProjectForm } from './new-project-form';
 
+vi.mock('next/navigation', () => ({ useRouter: () => router }));
+const router = { push: vi.fn() };
+
 const sent: NewProject[] = [];
 beforeEach(() => {
   sent.length = 0;
