@@ -1,1 +1,1 @@
-export { default } from '@/components/loading/loading';
+export { ChatLoading as default } from '@/components/loading/shapes';
