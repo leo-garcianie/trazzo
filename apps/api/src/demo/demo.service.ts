@@ -6,7 +6,8 @@ import { ShareTokens } from '../access/share.js';
 import { DatabaseService } from '../database/database.service.js';
 import type { Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
-import { fillDemo } from './fill-demo.js';
+import { DEMO, findImage } from './content.js';
+import { fillWorkspace } from './fill-workspace.js';
 
 @Injectable()
 export class DemoService {
@@ -34,14 +35,20 @@ export class DemoService {
         );
         return (
           (await findDemo(tx, profileId)) ??
-          (await fillDemo(tx, profileId, locale))
+          (await fillWorkspace(tx, {
+            ownerId: profileId,
+            locale,
+            content: DEMO,
+            image: (name) => findImage(name, locale),
+            expires: true,
+          }))
         );
       },
     );
     return {
       ...demo,
       clientToken: this.tokens.link(shareLinkId),
-      expiresAt: expiresAt.toISOString(),
+      expiresAt: expiresAt!.toISOString(),
     };
   }
 }

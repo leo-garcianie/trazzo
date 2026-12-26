@@ -19,6 +19,8 @@ import request from 'supertest';
 import { DatabaseService } from './../src/database/database.service.js';
 import { cleanDemos } from './../src/demo/clean-demos.js';
 import { imagePath, IMAGES, type ImageName } from './../src/demo/content.js';
+import { fillWorkspace } from './../src/demo/fill-workspace.js';
+import { PORTFOLIO } from './../src/demo/portfolio-content.js';
 import { createTestApp } from './app.js';
 import { createPeople, type People } from './people.js';
 
@@ -116,6 +118,34 @@ describe('Demo (e2e)', () => {
       storage: { limitBytes: 20 * 1024 * 1024 },
       credits: { left: 60 },
     });
+  });
+
+  it('fills the workspace of the portfolio, that stays', async () => {
+    const owner = await people.newPerson();
+    const image = { path: 'demo/x.png', width: 1, height: 1, sizeBytes: 1 };
+    const { workspaceId } = await people.service((tx) =>
+      fillWorkspace(tx, {
+        ownerId: owner.id,
+        locale: 'en',
+        content: PORTFOLIO,
+        // One that is still missing.
+        image: (name) => (name === 'osa-peach' ? null : image),
+        expires: false,
+      }),
+    );
+    await cleanDemos(test.app.get(DatabaseService));
+    const path = `/workspaces/${workspaceId}`;
+    const projects = projectSchema
+      .array()
+      .parse((await owner.get(`${path}/projects`).expect(200)).body);
+    // The newest goes first.
+    expect(projects.map(({ name }) => name)).toEqual(
+      [...PORTFOLIO.projects]
+        .sort((a, b) => a.age! - b.age!)
+        .map(({ name }) => name),
+    );
+    const kits = await owner.get(`${path}/brand-kits`).expect(200);
+    expect(kits.body).toHaveLength(3);
   });
 
   it('shows the side of the client, in the chosen language', async () => {
