@@ -1,5 +1,6 @@
 import { Editor } from '@tiptap/core';
 import { documentContentSchema, plainText } from '@trazzo/contracts';
+import { onTestFinished } from 'vitest';
 import { createExtensions } from './extensions';
 
 function write(content: string) {
@@ -7,6 +8,8 @@ function write(content: string) {
     extensions: createExtensions((text) => text),
     content,
   });
+  // It has timers, that cannot outlive the test.
+  onTestFinished(() => editor.destroy());
   return documentContentSchema.parse(editor.getJSON());
 }
 
