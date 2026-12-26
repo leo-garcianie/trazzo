@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button } from '@/components/button/button';
-import { useFragment, type Fragment } from './fragment';
+import { useTarget, type Fragment } from './target';
 import { readSelection } from './read-selection';
 import styles from './comments.module.css';
 
@@ -17,7 +17,7 @@ export function CommentableText({
   children: ReactNode;
 }) {
   const t = useTranslations('comments');
-  const { choose } = useFragment();
+  const { choose } = useTarget();
   const root = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<
     (Fragment & { top: number; left: number }) | null
@@ -55,7 +55,8 @@ export function CommentableText({
         >
           <Button
             onClick={() => {
-              choose({ start: selected.start, quote: selected.quote });
+              const { start, quote } = selected;
+              choose({ anchor: { type: 'text', start, quote }, ready: true });
               document.getSelection()?.removeAllRanges();
             }}
           >

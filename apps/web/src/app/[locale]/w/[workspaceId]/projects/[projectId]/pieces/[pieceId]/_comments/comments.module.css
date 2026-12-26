@@ -170,3 +170,26 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 4;
 }
+
+.thread {
+  scroll-margin-top: var(--space-4);
+}
+
+.thread:target {
+  border-bottom-color: var(--review);
+}
+
+.number {
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--white);
+  font-weight: var(--bold);
+}
+
+.number:hover {
+  color: var(--white);
+}
