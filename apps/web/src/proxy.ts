@@ -95,7 +95,7 @@ const isShared = (pathname: string) => pathname.startsWith('/api/v1/shared/');
 
 /** The session goes in its header, and its cookies stay here. */
 function toApi(request: NextRequest, token: string | null) {
-  const { pathname, search } = request.nextUrl;
+  const { pathname } = request.nextUrl;
   const headers = new Headers(request.headers);
   // With the link of a client, it stays as the page sent it.
   if (!isShared(pathname)) {
@@ -107,7 +107,6 @@ function toApi(request: NextRequest, token: string | null) {
     .filter(({ name }) => !isSessionCookie(name))
     .map(({ name, value }) => `${name}=${encodeURIComponent(value)}`);
   headers.set('cookie', cookies.join('; '));
-  return NextResponse.rewrite(new URL(pathname + search, apiUrl()), {
-    request: { headers },
-  });
+  // The route of /api sends it.
+  return NextResponse.next({ request: { headers } });
 }
