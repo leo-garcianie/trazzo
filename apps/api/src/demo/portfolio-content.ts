@@ -53,7 +53,7 @@ export const PORTFOLIO: Content = {
       name: 'Velmora',
       logo: 'velmora-logo',
       colors: [
-        { name: 'Plum', hex: '#4B2A3F' },
+        { name: 'Plum', hex: '#6A3A52' },
         { name: 'Petal', hex: '#E8C4C0' },
         { name: 'Milk', hex: '#FAF6F2' },
       ],
@@ -64,7 +64,7 @@ export const PORTFOLIO: Content = {
       name: 'Pedalia',
       logo: 'pedalia-logo',
       colors: [
-        { name: 'Signal blue', hex: '#1F4FD8' },
+        { name: 'Signal blue', hex: '#1A46EE' },
         { name: 'Asphalt', hex: '#23262B' },
         { name: 'Lime', hex: '#D4F04C' },
       ],
