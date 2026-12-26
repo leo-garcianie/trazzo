@@ -4,6 +4,7 @@ import { getMessages } from 'next-intl/server';
 import type { Project } from '@trazzo/contracts';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { ButtonLink } from '@/components/button/button';
 import { Cover } from '@/components/cover/cover';
 import { goneOn } from '@/projects/days';
 import { countPieces, dayIn, todayIn } from '@/projects/project-status';
@@ -62,6 +63,12 @@ export default async function ProjectPage({ params }: Props) {
         <ProjectHeader project={project}>
           {canEdit && (
             <div className={styles.actions}>
+              <ButtonLink
+                href={`/w/${workspaceId}/projects/${projectId}/chat`}
+                variant="secondary"
+              >
+                {texts.ai}
+              </ButtonLink>
               <Share
                 project={{
                   id: projectId,

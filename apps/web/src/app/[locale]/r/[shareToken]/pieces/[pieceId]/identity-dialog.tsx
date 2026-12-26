@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from 'react';
 import { send } from '@/browser/api';
 import { Button } from '@/components/button/button';
 import { Dialog } from '@/components/dialog/dialog';
+import { byLink } from './by-link';
 import styles from '@/components/dialog/dialog.module.css';
 
 /** What they do is signed with this. It is asked once. */
@@ -33,7 +34,12 @@ export function IdentityDialog({
           start(async () => {
             const who = clientIdentitySchema.safeParse(form);
             const error = who.success
-              ? await send('POST', '/shared/identity', who.data, shareToken)
+              ? await send(
+                  'POST',
+                  '/shared/identity',
+                  who.data,
+                  byLink(shareToken),
+                )
               : 'invalid';
             setFailed(error !== null);
             if (error) return;
