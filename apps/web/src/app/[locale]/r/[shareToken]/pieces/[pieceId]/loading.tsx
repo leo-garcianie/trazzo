@@ -1,1 +1,1 @@
-export { default } from '@/components/loading/loading';
+export { PieceLoading as default } from '@/components/loading/shapes';

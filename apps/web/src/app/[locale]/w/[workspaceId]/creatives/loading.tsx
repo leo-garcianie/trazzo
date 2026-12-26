@@ -1,1 +1,1 @@
-export { default } from '@/components/loading/loading';
+export { FilesLoading as default } from '@/components/loading/shapes';

@@ -1,94 +1,160 @@
+import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
+import { Suspense, use, type ReactNode } from 'react';
 import { Cover } from '@/components/cover/cover';
 import { Icon } from '@/components/icon/icon';
+import { AccountLoading, ProjectsLoading } from '@/components/loading/shapes';
 import { SectionIcon } from '@/components/section-icon/section-icon';
 import { countPieces } from '@/projects/project-status';
-import { getProjects, getUnread, getWorkspace } from '@/server/api';
+import { getProjects, getWorkspace } from '@/server/api';
 import { AccountMenu } from './account-menu';
 import { NavLink } from './nav-link';
-import { NotificationsLink } from './notifications-link';
+import { UnreadDot, UnreadText } from './unread';
 import styles from './sidebar.module.css';
 
 type Props = Pick<LayoutProps<'/[locale]/w/[workspaceId]'>, 'params'>;
 
-/** Only in wide screens. A phone has PhoneBar. */
-export async function Sidebar({ params }: Props) {
-  const { workspaceId } = await params;
-  const t = await getTranslations();
-  const [{ workspace }, projects, unread] = await Promise.all([
-    getWorkspace(workspaceId),
-    getProjects(workspaceId),
-    getUnread(),
-  ]);
-  const home = `/w/${workspaceId}`;
+/**
+ * Only in wide screens. A phone has PhoneBar. The menu is always the same, so
+ * it is there from the start: only what is of the workspace arrives later.
+ */
+export function Sidebar({ params }: Props) {
+  return (
+    <Suspense fallback={<Menu />}>
+      <WorkspaceSidebar params={params} />
+    </Suspense>
+  );
+}
+
+function WorkspaceSidebar({ params }: Props) {
+  return <Menu workspaceId={use(params).workspaceId} />;
+}
+
+/** Without a workspace yet, its names are not links. */
+function Menu({ workspaceId }: { workspaceId?: string }) {
+  const t = useTranslations();
+  const home = workspaceId && `/w/${workspaceId}`;
   return (
     <div className={styles.sidebar}>
       <nav aria-label={t('workspace.nav')} className={styles.nav}>
-        <NavLink href={home} className={styles.link}>
+        <Item home={home} to="">
           <SectionIcon name="home" />
           {t('workspace.home')}
-        </NavLink>
-        <NavLink href={`${home}/search`} className={styles.link}>
+        </Item>
+        <Item home={home} to="/search">
           <Icon name="search" size={16} />
           {t('search.title')}
-        </NavLink>
-        <NavLink href={`${home}/briefs`} className={styles.link}>
+        </Item>
+        <Item home={home} to="/briefs">
           <SectionIcon name="brief" />
           {t('briefs.title')}
-        </NavLink>
-        <NavLink href={`${home}/creatives`} className={styles.link}>
+        </Item>
+        <Item home={home} to="/creatives">
           <SectionIcon name="creative" />
           {t('creatives.title')}
-        </NavLink>
-        <NavLink href={`${home}/activity`} className={styles.link}>
+        </Item>
+        <Item home={home} to="/activity">
           <Icon name="activity" size={16} />
           {t('activity.title')}
-        </NavLink>
-        <NotificationsLink
-          href={`${home}/notifications`}
-          unread={unread}
-          iconSize={16}
-          className={styles.link}
-        />
-        <NavLink
-          href={`${home}/settings/profile`}
-          section={`${home}/settings`}
-          className={styles.link}
-        >
+        </Item>
+        <Item home={home} to="/notifications">
+          <UnreadDot known={!!home}>
+            <Icon name="bell" size={16} />
+          </UnreadDot>
+          {t('notifications.title')}
+          {home && <UnreadText />}
+        </Item>
+        <Item home={home} to="/settings/profile" section="/settings">
           <Icon name="settings" size={16} />
           {t('settings.title')}
-        </NavLink>
+        </Item>
         <hr className={styles.line} />
         <div className={styles.heading}>
           <h2 id="sidebar-projects" className={styles.title}>
             {t('workspace.projects')}
           </h2>
-          {workspace.role !== 'viewer' && (
-            <Link
-              href={`${home}/projects/new`}
-              aria-label={t('newProject.title')}
-              className={styles.add}
-            >
-              <Icon name="plus" size={14} />
-            </Link>
+          {workspaceId && (
+            <Suspense>
+              <NewProject workspaceId={workspaceId} />
+            </Suspense>
           )}
         </div>
-        <ul aria-labelledby="sidebar-projects" className={styles.projects}>
-          {projects.map(({ id, name, cover, pieces }) => (
-            <li key={id}>
-              <NavLink href={`${home}/projects/${id}`} className={styles.link}>
-                <span className={styles.cover}>
-                  <Cover cover={cover} />
-                </span>
-                <span className={styles.name}>{name}</span>
-                <span className={styles.count}>{countPieces(pieces)}</span>
-              </NavLink>
-            </li>
-          ))}
-        </ul>
+        {workspaceId ? (
+          <Suspense fallback={<ProjectsLoading />}>
+            <Projects workspaceId={workspaceId} />
+          </Suspense>
+        ) : (
+          <ProjectsLoading />
+        )}
       </nav>
-      <AccountMenu workspaceId={workspaceId} />
+      {workspaceId ? (
+        <Suspense fallback={<AccountLoading />}>
+          <AccountMenu workspaceId={workspaceId} />
+        </Suspense>
+      ) : (
+        <AccountLoading />
+      )}
     </div>
+  );
+}
+
+function Item({
+  home,
+  to,
+  section,
+  children,
+}: {
+  home?: string;
+  to: string;
+  section?: string;
+  children: ReactNode;
+}) {
+  if (!home) return <span className={styles.link}>{children}</span>;
+  return (
+    <NavLink
+      href={`${home}${to}`}
+      section={section && `${home}${section}`}
+      className={styles.link}
+    >
+      {children}
+    </NavLink>
+  );
+}
+
+async function NewProject({ workspaceId }: { workspaceId: string }) {
+  const t = await getTranslations('newProject');
+  const { workspace } = await getWorkspace(workspaceId);
+  if (workspace.role === 'viewer') return null;
+  return (
+    <Link
+      href={`/w/${workspaceId}/projects/new`}
+      aria-label={t('title')}
+      className={styles.add}
+    >
+      <Icon name="plus" size={14} />
+    </Link>
+  );
+}
+
+async function Projects({ workspaceId }: { workspaceId: string }) {
+  const projects = await getProjects(workspaceId);
+  return (
+    <ul aria-labelledby="sidebar-projects" className={styles.projects}>
+      {projects.map(({ id, name, cover, pieces }) => (
+        <li key={id}>
+          <NavLink
+            href={`/w/${workspaceId}/projects/${id}`}
+            className={styles.link}
+          >
+            <span className={styles.cover}>
+              <Cover cover={cover} />
+            </span>
+            <span className={styles.name}>{name}</span>
+            <span className={styles.count}>{countPieces(pieces)}</span>
+          </NavLink>
+        </li>
+      ))}
+    </ul>
   );
 }
