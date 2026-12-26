@@ -10,8 +10,14 @@ import styles from './page.module.css';
 
 export function LoginOptions({
   enter,
+  invitation,
+  hasSession = false,
 }: {
   enter: (last: EnterError | null, form: FormData) => Promise<EnterError>;
+  /** To accept it once they are in. The demo cannot. */
+  invitation?: string;
+  /** Already in, but maybe with the wrong account. */
+  hasSession?: boolean;
 }) {
   const t = useTranslations('login');
   const locale: Locale = useLocale();
@@ -24,28 +30,34 @@ export function LoginOptions({
         </p>
       )}
       <input type="hidden" name="locale" value={locale} />
+      {invitation && (
+        <input type="hidden" name="invitation" value={invitation} />
+      )}
       <Button
         type="submit"
         name="method"
         value="google"
+        variant={hasSession ? 'secondary' : 'primary'}
         size="large"
         wide
         disabled={pending}
       >
         <Icon name="google" />
-        {t('google')}
+        {t(hasSession ? 'another' : 'google')}
       </Button>
-      <Button
-        type="submit"
-        name="method"
-        value="demo"
-        variant="secondary"
-        size="large"
-        wide
-        disabled={pending}
-      >
-        {t('demo')}
-      </Button>
+      {!invitation && (
+        <Button
+          type="submit"
+          name="method"
+          value="demo"
+          variant="secondary"
+          size="large"
+          wide
+          disabled={pending}
+        >
+          {t('demo')}
+        </Button>
+      )}
       {/* Filling the demo takes a couple of seconds. */}
       <p role="status" className={styles.status}>
         {pending && t('pending')}

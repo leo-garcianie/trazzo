@@ -51,6 +51,14 @@ export async function Sidebar({ params }: Props) {
           iconSize={16}
           className={styles.link}
         />
+        <NavLink
+          href={`${home}/settings/profile`}
+          section={`${home}/settings`}
+          className={styles.link}
+        >
+          <Icon name="settings" size={16} />
+          {t('settings.title')}
+        </NavLink>
         <hr className={styles.line} />
         <div className={styles.heading}>
           <h2 id="sidebar-projects" className={styles.title}>
