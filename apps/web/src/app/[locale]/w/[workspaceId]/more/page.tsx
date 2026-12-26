@@ -26,7 +26,7 @@ export default async function MorePage({
   return (
     <div className={styles.more}>
       <header className={styles.person}>
-        <Avatar name={profile.fullName} size="large" />
+        <Avatar id={profile.id} name={profile.fullName} size="large" />
         <div>
           <h1 className={styles.name}>{profile.fullName}</h1>
           <p className={styles.workspace}>{workspace.name}</p>

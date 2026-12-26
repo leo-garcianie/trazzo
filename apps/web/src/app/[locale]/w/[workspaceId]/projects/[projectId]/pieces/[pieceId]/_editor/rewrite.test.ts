@@ -1,14 +1,18 @@
 import { Editor } from '@tiptap/core';
 import type { Document } from '@trazzo/contracts';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
 import { createExtensions } from './extensions';
 import { applyVersion, readFragment } from './rewrite';
 
-const write = (content: Document['content']['content']) =>
-  new Editor({
+const write = (content: Document['content']['content']) => {
+  const editor = new Editor({
     extensions: createExtensions((text) => text),
     content: { type: 'doc', content },
   });
+  // It has timers, that cannot outlive the test.
+  onTestFinished(() => editor.destroy());
+  return editor;
+};
 const bold = { type: 'text', text: 'luz suave', marks: [{ type: 'bold' }] };
 const line = {
   type: 'paragraph',

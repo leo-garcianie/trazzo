@@ -45,7 +45,7 @@ export function CommentItem({
 
   return (
     <div className={styles.comment}>
-      <Avatar name={author.fullName} />
+      <Avatar id={author.id} name={author.fullName} />
       <div className={styles.said}>
         <p className={styles.facts}>
           <strong>{author.fullName}</strong>

@@ -1,0 +1,33 @@
+.list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.text {
+  min-width: 0;
+}
+
+.name {
+  font-weight: var(--medium);
+  overflow-wrap: anywhere;
+}
+
+.state {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.error {
+  color: var(--clay-dark);
+}

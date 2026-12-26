@@ -7,6 +7,7 @@ import type { Tx } from '../database/schema.js';
 import { AppError } from '../errors/app-error.js';
 import { once } from '../idempotency/once.js';
 import { createWorkspace, myWorkspaces, openAccount } from './account.js';
+import { photoOf } from './photo.js';
 import { notFound, requireRole } from './roles.js';
 
 @Injectable()
@@ -72,6 +73,7 @@ export class WorkspacesService {
           'p.id as profileId',
           'p.full_name as fullName',
           'p.job_title as jobTitle',
+          photoOf('p.avatar_path').as('photo'),
           'm.role',
         ])
         .execute();

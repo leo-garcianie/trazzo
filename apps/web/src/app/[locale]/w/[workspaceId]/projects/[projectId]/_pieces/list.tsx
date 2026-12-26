@@ -74,7 +74,11 @@ export function List({ pieces, today }: { pieces: Piece[]; today: string }) {
               <td>
                 {piece.assignee ? (
                   <span className={styles.person}>
-                    <Avatar name={piece.assignee.fullName} size="small" />
+                    <Avatar
+                      id={piece.assignee.id}
+                      name={piece.assignee.fullName}
+                      size="small"
+                    />
                     {piece.assignee.fullName}
                   </span>
                 ) : (

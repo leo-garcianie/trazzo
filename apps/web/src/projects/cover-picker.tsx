@@ -2,12 +2,12 @@ import {
   COVERS,
   illustrationSchema,
   TEMPLATE_COVERS,
-  type Cover,
   type Illustration as Drawing,
 } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Illustration } from '@/components/cover/illustration';
+import { OwnCover, type ChosenCover } from './own-cover';
 import styles from './cover-picker.module.css';
 
 /** The ones of the templates are here, so the chosen one is always seen. */
@@ -22,11 +22,11 @@ export function CoverPicker({
   cover,
   onChange,
 }: {
-  cover: Cover;
-  onChange: (cover: Drawing) => void;
+  cover: ChosenCover;
+  onChange: (cover: ChosenCover) => void;
 }) {
   const t = useTranslations('cover');
-  // With an own photo, none of them is the chosen one.
+  // With an own photo, none of them is the chosen one, nor its background.
   const chosen = 'key' in cover ? cover : null;
   const { key: current, background: shade } = chosen ?? BLANK;
   const [all, setAll] = useState(!FIRST.includes(current));
@@ -59,26 +59,29 @@ export function CoverPicker({
           )}
         </div>
       </fieldset>
-      <fieldset className={styles.group}>
-        <legend className={styles.label}>{t('background')}</legend>
-        <div className={styles.options}>
-          {BACKGROUNDS.map((background) => (
-            <label
-              key={background}
-              className={`${styles.background} ${styles[background]}`}
-            >
-              <input
-                type="radio"
-                name="background"
-                checked={chosen?.background === background}
-                onChange={() => onChange({ key: current, background })}
-                aria-label={t(`backgrounds.${background}`)}
-                className={styles.radio}
-              />
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <OwnCover cover={cover} onChange={onChange} />
+      {chosen && (
+        <fieldset className={styles.group}>
+          <legend className={styles.label}>{t('background')}</legend>
+          <div className={styles.options}>
+            {BACKGROUNDS.map((background) => (
+              <label
+                key={background}
+                className={`${styles.background} ${styles[background]}`}
+              >
+                <input
+                  type="radio"
+                  name="background"
+                  checked={chosen.background === background}
+                  onChange={() => onChange({ key: current, background })}
+                  aria-label={t(`backgrounds.${background}`)}
+                  className={styles.radio}
+                />
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
     </div>
   );
 }

@@ -38,7 +38,12 @@ export function ProjectCard({
         </p>
         <div className={styles.foot}>
           {lead && (
-            <Avatar name={lead.fullName} label={lead.fullName} size="small" />
+            <Avatar
+              id={lead.id}
+              name={lead.fullName}
+              label={lead.fullName}
+              size="small"
+            />
           )}
           <span className={styles.chip}>
             <ProjectChip project={project} today={today} />

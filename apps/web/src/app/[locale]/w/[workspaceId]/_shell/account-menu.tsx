@@ -15,7 +15,7 @@ export async function AccountMenu({ workspaceId }: { workspaceId: string }) {
     <div className={styles.account}>
       <button type="button" popoverTarget="account" className={styles.button}>
         <span className="visually-hidden">{t('workspace.account')}</span>
-        <Avatar name={profile.fullName} />
+        <Avatar id={profile.id} name={profile.fullName} />
         <span className={styles.text}>
           <span className={styles.person}>{profile.fullName}</span>
           <span className={styles.workspace}>{workspace.name}</span>

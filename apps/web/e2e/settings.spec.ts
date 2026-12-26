@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { checkPage } from './check-page';
-import { enterWithGoogle, openDemo } from './people';
+import { chooseFile, enterWithGoogle, openDemo } from './people';
 
 test.use({ locale: 'es-MX' });
 
@@ -200,4 +200,51 @@ test('the demo shows its usage, without payments', async ({ page }) => {
   await expect(main.getByText('En la demo no se paga nada.')).toBeVisible();
   await expect(main.getByText('Créditos del plan')).toBeVisible();
   await expect(main.getByRole('button')).toHaveCount(0);
+});
+
+test('puts a photo, that shows everywhere, and takes it away', async ({
+  page,
+}) => {
+  await openDemo(page);
+  await openSettings(page, 'Perfil');
+  const photo = page.getByRole('region', { name: 'Foto', exact: true });
+  const picture = photo.locator('[style*="/people/"]');
+  await expect(picture).toHaveCount(0);
+  await chooseFile(
+    page,
+    photo.getByRole('button', { name: 'Subir foto' }),
+    'public/examples/image-1.png',
+  );
+  await expect(picture).toBeVisible();
+  await checkPage(page);
+  const address = /"(\/people\/.+)"/.exec(
+    (await picture.getAttribute('style'))!.replaceAll('&quot;', '"'),
+  )![1];
+  const answer = await page.request.get(address);
+  // How a JPEG begins.
+  expect((await answer.body()).subarray(0, 3).toString('hex')).toBe('ffd8ff');
+
+  await photo.getByRole('button', { name: 'Quitar foto' }).click();
+  await expect(picture).toHaveCount(0);
+  await expect(photo.getByRole('button', { name: 'Subir foto' })).toBeVisible();
+});
+
+test('says when there is little room left for files', async ({ page }) => {
+  await openDemo(page);
+  const home = page.url();
+  const notice = page.getByText(/^Quedan .+ MB para archivos/);
+  await expect(page.getByRole('article').first()).toBeVisible();
+  await expect(notice).toHaveCount(0);
+  // A demo has 20 MB, and what is announced already counts.
+  const path = `/api/v1${new URL(home).pathname.replace('/w/', '/workspaces/')}`;
+  const file = { name: 'a.pdf', mimeType: 'application/pdf' };
+  const data = { ...file, sizeBytes: 17 * 1024 * 1024 };
+  const sent = await page.request.post(`${path}/files`, { data });
+  expect(sent.status()).toBe(201);
+  await page.reload();
+  await expect(notice).toBeVisible();
+  await checkPage(page);
+  await openSettings(page, 'Plan y uso');
+  await expect(page.getByText(/^Queda poco lugar/)).toBeVisible();
+  await checkPage(page);
 });

@@ -1,12 +1,11 @@
 import type { Usage } from '@trazzo/contracts';
 import { useLocale, useTranslations } from 'next-intl';
+import { isNearlyFull, megas } from '@/files/room';
 import { formatNumber } from '@/i18n/numbers';
 import { useDueDate } from '@/projects/use-due-date';
 import styles from '../settings.module.css';
 import { Meter } from './meter';
 import planStyles from './plan.module.css';
-
-const MEGA = 1024 * 1024;
 
 export function UsageMeters({
   usage: { credits, people, activeProjects, storage },
@@ -20,7 +19,7 @@ export function UsageMeters({
   const number = (value: number) =>
     formatNumber(locale, value, { maximumFractionDigits: 1 });
   const date = useDueDate(today)(credits.renewsOn);
-  const megas = (bytes: number) => number(bytes / MEGA);
+
   return (
     <section aria-labelledby="usage" className={styles.section}>
       <h2 id="usage" className={styles.heading}>
@@ -58,10 +57,11 @@ export function UsageMeters({
         <Meter
           name={t('storage')}
           value={t('megas', {
-            used: megas(storage.usedBytes),
-            limit: megas(storage.limitBytes),
+            used: number(megas(storage.usedBytes)),
+            limit: number(megas(storage.limitBytes)),
           })}
           part={storage.usedBytes / storage.limitBytes}
+          note={isNearlyFull(storage) ? t('storageText') : undefined}
         />
       </ul>
     </section>

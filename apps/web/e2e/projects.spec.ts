@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { checkPage } from './check-page';
-import { enterWithGoogle, openDemo } from './people';
+import { chooseFile, enterWithGoogle, openDemo } from './people';
 
 test.use({ locale: 'es-MX' });
 
@@ -142,4 +142,58 @@ test('going back with a window open does not block the page', async ({
   await expect(page.getByRole('dialog')).toBeHidden();
   await page.getByRole('button', { name: 'Añadir pieza' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
+});
+
+test('uses an own photo as the cover', async ({ page }) => {
+  await enterWithGoogle(page);
+  const main = page.getByRole('main');
+  await main.getByRole('link', { name: 'Nuevo proyecto' }).click();
+  await page.getByRole('textbox', { name: 'Nombre' }).fill('Con foto');
+  await chooseFile(
+    page,
+    main.getByRole('button', { name: 'Subir una foto' }),
+    'public/examples/image-1.png',
+  );
+  await expect(main.getByRole('img', { name: 'Tu foto' })).toBeVisible();
+  await checkPage(page);
+  await main.getByRole('button', { name: 'Crear proyecto' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Con foto');
+  await expect(main.locator('[style*="/storage/"]')).toBeVisible();
+
+  // Back to an illustration.
+  await choose(page, 'Editar proyecto');
+  const dialog = page.getByRole('dialog', { name: 'Editar proyecto' });
+  await expect(dialog.getByRole('img', { name: 'Tu foto' })).toBeVisible();
+  await dialog.getByRole('radio', { name: 'Regalo' }).check();
+  await expect(dialog.getByRole('img', { name: 'Tu foto' })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Guardar cambios' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(main.locator('[style*="/storage/"]')).toHaveCount(0);
+});
+
+test('finds a deleted piece again, and recovers it', async ({ page }) => {
+  await openDemo(page);
+  await openProject(page);
+  await page.getByRole('button', { name: 'Lista', exact: true }).click();
+  const piece = page.getByRole('link', { name: 'Textos de la landing' });
+  await piece.click();
+  await page.getByRole('button', { name: 'Opciones de la pieza' }).click();
+  await page.getByRole('button', { name: 'Eliminar pieza' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Eliminar pieza' })
+    .click();
+  await expect(page.getByRole('button', { name: 'Deshacer' })).toBeVisible();
+  await page.getByRole('main').getByRole('link', { name: NAME }).click();
+  await choose(page, 'Piezas eliminadas');
+  await expect(page).toHaveTitle('Piezas eliminadas | Trazzo');
+  await expect(page.getByText(/^Se borra para siempre el/)).toBeVisible();
+  await checkPage(page);
+  await page
+    .getByRole('button', { name: 'Recuperar «Textos de la landing»' })
+    .click();
+  await expect(page.getByText('No hay piezas eliminadas')).toBeVisible();
+  await page.getByRole('main').getByRole('link', { name: NAME }).click();
+  await page.getByRole('button', { name: 'Lista', exact: true }).click();
+  await expect(piece).toBeVisible();
 });

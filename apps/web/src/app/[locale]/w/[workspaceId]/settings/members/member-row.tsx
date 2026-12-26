@@ -40,7 +40,7 @@ export function MemberRow({
     });
   return (
     <li className={styles.row}>
-      <Avatar name={fullName} />
+      <Avatar id={profileId} name={fullName} />
       <div className={styles.person}>
         <p className={styles.name}>
           {fullName} {isMe && <span className={styles.me}>{t('me')}</span>}

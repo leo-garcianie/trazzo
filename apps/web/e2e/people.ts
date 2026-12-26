@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 /** Each one comes from their own address: the API has limits for each. */
 export const newAddress = () => ({
@@ -29,4 +29,11 @@ export async function openAccount(page: Page) {
     await more.click();
     await expect(page).toHaveURL(/\/more$/);
   } else await menu.click();
+}
+
+/** Chooses a file with a button that opens the window of the computer. */
+export async function chooseFile(page: Page, button: Locator, path: string) {
+  const chooser = page.waitForEvent('filechooser');
+  await button.click();
+  await (await chooser).setFiles(path);
 }

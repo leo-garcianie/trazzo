@@ -55,6 +55,9 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 |---|---|---|---|
 | `GET /me` | Perfil y espacios | Sesión | CU-3, CU-4 |
 | `PATCH /me` | Editar perfil, idioma y zona horaria | Sesión | CU-3 |
+| `PUT /me/photo` | Poner mi foto: un JPEG pequeño en base64 | Sesión | CU-3 |
+| `DELETE /me/photo` | Quitarla | Sesión | CU-3 |
+| `GET /people/:id/photo` | Enlace temporal a la foto de alguien con quien comparto espacio | Sesión | CU-3 |
 | `GET /me/export` | Descargar mis datos, de los espacios donde sigo | Sesión | GE-11 |
 | `DELETE /me` | Eliminar mi cuenta. Recibe los espacios que acepto borrar | Sesión | GE-11 |
 | `POST /workspaces` | Crear espacio | Sesión | CU-4 |
@@ -93,6 +96,7 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 | `POST /projects/:id/restore` | Recuperar. De eliminado, solo el propietario | P E | PR-5 |
 | `DELETE /projects/:id` | Eliminar, con 30 días para deshacer | P | PR-5 |
 | `GET /projects/:id/pieces` | Piezas para tablero, lista y cronograma | P E L | TA-3, VI-1, VI-2 |
+| `GET /projects/:id/deleted-pieces` | Piezas eliminadas que todavía se pueden recuperar | P E | TA-1 |
 | `POST /projects/:id/pieces` | Crear una o varias | P E | TA-1, IA-5 |
 | `GET /pieces/:id` | Detalle | P E L | TA-4 |
 | `PATCH /pieces/:id` | Editar datos y fechas, también desde el brief | P E | TA-1, VI-2, BR-2 |

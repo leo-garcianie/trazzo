@@ -40,6 +40,11 @@ export const pieceSchema = z.strictObject({
   cost: moneySchema.nullable().optional(),
 });
 
+/** Can be recovered until 30 days after `deletedAt`. */
+export const deletedPieceSchema = pieceSchema
+  .pick({ id: true, kind: true, title: true })
+  .extend({ deletedAt: z.iso.datetime() });
+
 const editable = z.strictObject({
   title: z.string().trim().min(1).max(200),
   summary: z.string().trim().max(2000),
@@ -77,6 +82,7 @@ export const movePieceSchema = z.strictObject({
 
 export type PieceKind = z.infer<typeof pieceKindSchema>;
 export type PieceStatus = z.infer<typeof pieceStatusSchema>;
+export type DeletedPiece = z.infer<typeof deletedPieceSchema>;
 export type Piece = z.infer<typeof pieceSchema>;
 export type CreatePieces = z.infer<typeof createPiecesSchema>;
 export type UpdatePiece = z.infer<typeof updatePieceSchema>;
