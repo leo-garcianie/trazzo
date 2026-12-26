@@ -6,6 +6,7 @@ import {
   type CreateFile,
   type File,
   type FileUrl,
+  type FileUrls,
   type Upload,
 } from '@trazzo/contracts';
 import { sql } from 'kysely';
@@ -111,6 +112,22 @@ export class FilesService {
   async url(session: Session, id: string, download: boolean): Promise<FileUrl> {
     const file = await this.as(session, (tx) => findFile(tx, id));
     return this.link(file, download);
+  }
+
+  async urls(session: Session, ids: string[]): Promise<FileUrls> {
+    const files = await this.as(session, (tx) =>
+      tx
+        .selectFrom('app.files')
+        .where('id', 'in', ids)
+        .where('status', '=', 'ready')
+        .select(['id', 'storage_path'])
+        .execute(),
+    );
+    const urls = files.map(async ({ id, storage_path }) => [
+      id,
+      await this.storage.viewUrl(storage_path),
+    ]);
+    return Object.fromEntries(await Promise.all(urls)) as FileUrls;
   }
 
   /** For a file that whoever asks was already allowed to see. */

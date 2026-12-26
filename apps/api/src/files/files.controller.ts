@@ -12,10 +12,13 @@ import {
 import {
   completeFileSchema,
   createFileSchema,
+  listFileUrlsSchema,
   type CompleteFile,
   type CreateFile,
   type File,
   type FileUrl,
+  type FileUrls,
+  type ListFileUrls,
   type Upload,
 } from '@trazzo/contracts';
 import { Access, CurrentSession } from '../access/access.js';
@@ -44,6 +47,15 @@ export class FilesController {
     @Body({ schema: completeFileSchema }) size: CompleteFile,
   ): Promise<File> {
     return this.files.complete(session, id, size);
+  }
+
+  /** A page with many images asks for all of them together. */
+  @Get('files/urls')
+  urls(
+    @CurrentSession() session: Session,
+    @Query({ schema: listFileUrlsSchema }) { ids }: ListFileUrls,
+  ): Promise<FileUrls> {
+    return this.files.urls(session, ids);
   }
 
   @Get('files/:id/url')

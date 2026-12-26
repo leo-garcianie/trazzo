@@ -151,6 +151,7 @@ P = propietario, E = editor, L = lector, C = cliente con enlace.
 | `POST /workspaces/:id/files` | Pedir enlace para subir | P E | CR-1 |
 | `POST /files/:id/complete` | Confirmar la subida | P E | CR-1 |
 | `GET /files/:id/url` | Enlace temporal para ver o descargar | P E L | GE-7 |
+| `GET /files/urls?ids=` | Los enlaces de hasta 100 archivos, para las imágenes de una página | P E L | GE-7 |
 | `GET /workspaces/:id/assets` | Todos los creativos, por formato | P E L | CR-6 |
 | `GET /pieces/:id/assets` | Variaciones o archivos de una pieza, con sus versiones | P E L | CR-2, CR-3 |
 | `POST /pieces/:id/assets` | Agregar variación o archivo | P E | CR-2 |

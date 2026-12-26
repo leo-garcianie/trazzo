@@ -1,6 +1,6 @@
 import type { DocumentVersion } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
+import { ListLink } from '@/components/list-link/list-link';
 import { useMoment } from '@/projects/use-moment';
 import styles from './versions.module.css';
 
@@ -30,7 +30,7 @@ export function VersionList({
       <ol className={styles.list}>
         {versions.map(({ id, number, createdBy, createdAt, restoredFrom }) => (
           <li key={id}>
-            <Link
+            <ListLink
               href={`${href}?version=${id}`}
               aria-current={id === chosen ? 'true' : undefined}
               scroll={false}
@@ -53,7 +53,7 @@ export function VersionList({
               {restoredFrom && (
                 <span>{t('restoredFrom', { number: restoredFrom })}</span>
               )}
-            </Link>
+            </ListLink>
           </li>
         ))}
       </ol>

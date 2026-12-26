@@ -1,7 +1,7 @@
 import type { FoundFile } from '@trazzo/contracts';
 import { Suspense } from 'react';
 import { SectionIcon } from '@/components/section-icon/section-icon';
-import { getFileUrl } from '@/server/api';
+import { getFileUrl, getImageUrl } from '@/server/api';
 import styles from './file-preview.module.css';
 
 /** What a file looks like. Those that are not images get an icon. */
@@ -36,7 +36,7 @@ export function FileImage({ id, share }: { id: string; share?: string }) {
 }
 
 async function LoadedImage({ id, share }: { id: string; share?: string }) {
-  const url = await getFileUrl(id, share);
+  const url = await (share ? getFileUrl(id, share) : getImageUrl(id));
   if (!url) return null;
   // As a background, a file that is missing leaves the icon in sight.
   const backgroundImage = `url(${JSON.stringify(url)})`;

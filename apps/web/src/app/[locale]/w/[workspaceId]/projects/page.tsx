@@ -2,7 +2,7 @@ import type { Project } from '@trazzo/contracts';
 import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
-import Link from 'next/link';
+import { ListLink } from '@/components/list-link/list-link';
 import { Cover } from '@/components/cover/cover';
 import { goneOn } from '@/projects/days';
 import { dayIn, todayIn } from '@/projects/project-status';
@@ -58,7 +58,10 @@ function Row({
   const date = useDueDate(todayIn(timezone));
   return (
     <li>
-      <Link href={`/w/${workspaceId}/projects/${id}`} className={styles.row}>
+      <ListLink
+        href={`/w/${workspaceId}/projects/${id}`}
+        className={styles.row}
+      >
         <span className={styles.cover}>
           <Cover cover={cover} />
         </span>
@@ -72,7 +75,7 @@ function Row({
               : t('isArchived')}
           </span>
         </span>
-      </Link>
+      </ListLink>
     </li>
   );
 }
