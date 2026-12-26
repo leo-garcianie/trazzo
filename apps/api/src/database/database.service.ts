@@ -10,7 +10,9 @@ export type Identity =
   | { role: 'app_member'; profileId: string }
   | { role: 'app_client'; linkId: string; clientId: string };
 
-const SETTINGS = {
+const SETTINGS: Record<string, string> = {
+  // The same as "set local role".
+  role: 'role',
   profileId: 'app.profile_id',
   linkId: 'app.share_link_id',
   clientId: 'app.client_id',
@@ -29,13 +31,13 @@ export class DatabaseService implements OnApplicationShutdown {
     run: (tx: Transaction<Database>) => Promise<T>,
   ): Promise<T> {
     return this.db.transaction().execute(async (tx) => {
-      // Both last until the transaction ends, so a pooled connection never
-      // carries someone's identity into the next request.
-      for (const [key, value] of Object.entries(ids)) {
-        const setting = SETTINGS[key as keyof typeof SETTINGS];
-        await sql`select set_config(${setting}, ${value}, true)`.execute(tx);
-      }
-      await sql`set local role ${sql.id(role)}`.execute(tx);
+      // All of it lasts until the transaction ends, so a pooled connection
+      // never carries someone's identity into the next request. In one query,
+      // because every request does this first.
+      const settings = Object.entries({ ...ids, role }).map(
+        ([key, value]) => sql`set_config(${SETTINGS[key]}, ${value}, true)`,
+      );
+      await sql`select ${sql.join(settings)}`.execute(tx);
       return run(tx);
     });
   }
