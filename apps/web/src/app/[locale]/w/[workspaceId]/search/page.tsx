@@ -85,10 +85,10 @@ export default async function SearchPage({
       {found && found.pieces.length > 0 && (
         <Section id="pieces" title={t('pieces')}>
           <PieceList
-            workspaceId={workspaceId}
             items={found.pieces.map(({ piece, project, excerpt }) => ({
               piece,
-              project,
+              href: pieceHref(workspaceId, project.id, piece.id),
+              project: project.name,
               title: <Found text={piece.title} words={words} />,
               excerpt: excerpt && <Found text={excerpt} words={words} />,
             }))}

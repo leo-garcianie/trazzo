@@ -15,13 +15,9 @@ import {
   getThreads,
   getWorkspace,
 } from '@/server/api';
-import { Comments } from '../../_comments/comments';
-import { TargetProvider } from '../../_comments/target';
-import { isAlive } from '../../_comments/threads';
-import { ReviewActions } from '../../_review/review-actions';
+import { AssetReview } from '@/review/asset-review';
 import { LiveAsset } from './live-asset';
-import { PointableImage } from './pointable-image';
-import styles from './asset.module.css';
+import styles from '@/review/asset.module.css';
 
 type Props =
   PageProps<'/[locale]/w/[workspaceId]/projects/[projectId]/pieces/[pieceId]/assets/[assetId]'>;
@@ -56,20 +52,8 @@ export default async function AssetPage({ params, searchParams }: Props) {
     : versions[0];
   if (!version) notFound();
   const { file } = version;
-  const isImage = file.mimeType.startsWith('image/');
   const isActive = project.state === 'active';
   const canEdit = workspace.role !== 'viewer' && isActive;
-  const about = threads.filter(
-    ({ anchor }) =>
-      anchor.type === 'point' && anchor.assetVersionId === version.id,
-  );
-  const pins = about
-    .filter((thread) => isAlive(thread) && !thread.resolvedAt)
-    .flatMap(({ id, anchor }, index) =>
-      anchor.type === 'point'
-        ? [{ id, number: index + 1, x: anchor.x, y: anchor.y }]
-        : [],
-    );
   const href = pieceHref(workspaceId, projectId, pieceId);
   const t = await getTranslations('asset');
   const texts = await getMessages();
@@ -110,54 +94,25 @@ export default async function AssetPage({ params, searchParams }: Props) {
         }}
       >
         <LiveAsset pieceId={pieceId} projectId={projectId} />
-        {/* What they were pointing at was in another version. */}
-        <TargetProvider key={version.id}>
-          <div className={styles.body}>
-            <div className={styles.work}>
-              {isImage ? (
-                <>
-                  <PointableImage
-                    name={name}
-                    file={file}
-                    versionId={version.id}
-                    pins={pins}
-                    canComment={isActive}
-                  />
-                  {isActive && (
-                    <p id="point-help" className={styles.muted}>
-                      {t('help')}
-                    </p>
-                  )}
-                </>
-              ) : (
-                <FilePreview file={file} whole />
-              )}
-              <ReviewActions
-                pieceId={pieceId}
-                name={name}
-                subject={{ assetVersionId: version.id }}
-                canReview={
-                  canEdit &&
-                  piece.status === 'in_review' &&
-                  status === 'pending' &&
-                  version.id === versions[0].id
-                }
-                clientCloses={project.requiresClientApproval}
-              />
-            </div>
-            <Comments
-              pieceId={pieceId}
-              threads={about}
-              pins={Object.fromEntries(
-                pins.map(({ id, number }) => [id, number]),
-              )}
-              me={profile.id}
-              timezone={profile.timezone}
-              canComment={isActive}
-              canResolve={canEdit}
-            />
-          </div>
-        </TargetProvider>
+        <AssetReview
+          pieceId={pieceId}
+          name={name}
+          version={version}
+          src={`/files/${file.id}`}
+          preview={<FilePreview file={file} whole />}
+          threads={threads}
+          me={profile.id}
+          timezone={profile.timezone}
+          canComment={isActive}
+          canReview={
+            canEdit &&
+            piece.status === 'in_review' &&
+            status === 'pending' &&
+            version.id === versions[0].id
+          }
+          canResolve={canEdit}
+          clientCloses={project.requiresClientApproval}
+        />
       </NextIntlClientProvider>
     </div>
   );

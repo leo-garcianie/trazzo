@@ -59,22 +59,6 @@
   flex: 1 1 14rem;
 }
 
-.link {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: var(--space-2);
-  width: 100%;
-  padding: var(--space-4);
-  border-radius: var(--radius);
-  background: var(--paper);
-}
-
-.link > p {
-  grid-column: 1 / -1;
-  color: var(--ink-soft);
-}
-
 .pending {
   margin-top: var(--space-3);
   font-size: var(--text-base);

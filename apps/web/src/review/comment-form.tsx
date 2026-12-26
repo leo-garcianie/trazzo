@@ -8,6 +8,11 @@ import {
 import { Button } from '@/components/button/button';
 import styles from './comments.module.css';
 
+const ERRORS: Record<string, 'textChanged' | 'nameless'> = {
+  'thread.text_changed': 'textChanged',
+  'share.identity_required': 'nameless',
+};
+
 /** To write a comment, a reply or a correction. */
 export function CommentForm({
   label,
@@ -67,7 +72,7 @@ export function CommentForm({
       {children}
       {failed && !pending && (
         <p role="alert" className={styles.error}>
-          {t(failed === 'thread.text_changed' ? 'textChanged' : 'failed')}
+          {t(ERRORS[failed] ?? 'failed')}
         </p>
       )}
       <div className={styles.actions}>

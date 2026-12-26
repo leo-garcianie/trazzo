@@ -11,14 +11,14 @@ export function Notice({
   title: string;
   text: string;
   detail?: string;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   return (
     <main className={styles.notice}>
       <h1 className={styles.title}>{title}</h1>
       <p>{text}</p>
       {detail && <p className={styles.detail}>{detail}</p>}
-      <div className={styles.actions}>{children}</div>
+      {children && <div className={styles.actions}>{children}</div>}
     </main>
   );
 }
