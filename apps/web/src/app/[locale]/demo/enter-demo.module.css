@@ -1,0 +1,11 @@
+.error {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  max-width: 32rem;
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: var(--medium);
+}

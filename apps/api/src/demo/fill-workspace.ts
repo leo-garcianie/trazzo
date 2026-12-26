@@ -3,7 +3,7 @@ import { extname } from 'node:path';
 import { plainText, type Locale } from '@trazzo/contracts';
 import { sql, type Insertable } from 'kysely';
 import type { Database, Tx } from '../database/schema.js';
-import { inLocale, toContent, type Content, type Text } from './content.js';
+import { inLocale, toContent, type DemoContent, type Text } from './content.js';
 
 type Rows = {
   [Table in keyof Database]?: Insertable<Database[Table]>[];
@@ -30,22 +30,7 @@ const ORDER = [
   'app.ai_messages',
 ] as const;
 
-/** An image that is already in Storage. */
-export type StoredImage = {
-  path: string;
-  width: number;
-  height: number;
-  sizeBytes: number;
-};
-type Options = {
-  ownerId: string;
-  locale: Locale;
-  content: Content;
-  /** Null while there is none: the piece has a file less. */
-  image: (name: string) => StoredImage | null;
-  /** Of a demo. The others stay. */
-  expires: boolean;
-};
+type Options = { ownerId: string; locale: Locale; demo: DemoContent };
 
 /**
  * Creates a workspace full of work. Everything is prepared first and saved
@@ -54,8 +39,9 @@ type Options = {
  */
 export async function fillWorkspace(
   tx: Tx,
-  { ownerId, locale, content, image: findImage, expires }: Options,
+  { ownerId, locale, demo }: Options,
 ) {
+  const { content } = demo;
   const { owner, team, client, kits, projects, chat } = content;
   const say = (text: Text) => inLocale(text, locale);
   const who = (member: string) =>
@@ -71,12 +57,14 @@ export async function fillWorkspace(
         id: ownerId,
         full_name: owner.name,
         job_title: say(owner.job),
+        avatar_path: owner.photo,
         locale,
       },
-      ...Object.values(team).map(({ id, name, job }) => ({
+      ...Object.values(team).map(({ id, name, job, photo }) => ({
         id,
         full_name: name,
         job_title: job && say(job),
+        avatar_path: photo,
       })),
     ])
     .onConflict((conflict) => conflict.doNothing())
@@ -87,7 +75,7 @@ export async function fillWorkspace(
       name: say(content.workspace),
       currency: content.currency,
       created_by: ownerId,
-      demo_expires_at: expires ? sql<Date>`now() + interval '24 hours'` : null,
+      demo_expires_at: sql<Date>`now() + interval '24 hours'`,
     })
     .returning(['id', 'currency', 'demo_expires_at'])
     .executeTakeFirstOrThrow();
@@ -117,8 +105,7 @@ export async function fillWorkspace(
   };
   const files: Insertable<Database['app.files']>[] = [];
   const addFile = (name: string, projectId: string | null, by: string) => {
-    const image = findImage(name);
-    if (!image) return null;
+    const image = demo.image(name, locale);
     const id = randomUUID();
     files.push({
       id,
@@ -285,7 +272,6 @@ export async function fillWorkspace(
       }
       for (const [order, asset] of (piece.assets ?? []).entries()) {
         const fileId = addFile(asset.image, projectId, author);
-        if (!fileId) continue;
         const assetId = randomUUID();
         const versionId = randomUUID();
         const approved = finished || order < (piece.approved ?? 0);
@@ -402,6 +388,6 @@ export async function fillWorkspace(
     workspaceId,
     projectId: ids[0],
     shareLinkId,
-    expiresAt: workspace.demo_expires_at,
+    expiresAt: workspace.demo_expires_at!,
   };
 }

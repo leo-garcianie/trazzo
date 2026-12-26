@@ -2,7 +2,7 @@ import { sharedProjectSchema } from '@trazzo/contracts';
 import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 import { LOCALE_COOKIE, LOCALE_SECONDS, routing } from './i18n/routing';
-import { apiUrl } from './server/env';
+import { apiUrl, env } from './server/env';
 import { createSessionClient, isSessionCookie } from './server/session';
 
 const showInLanguage = createMiddleware(routing);
@@ -15,8 +15,10 @@ export default async function proxy(request: NextRequest) {
   const { token, save } = await renewSession(request);
   const { pathname } = request.nextUrl;
   if (pathname.startsWith('/api/')) return save(toApi(request, token));
-  if (!token && (pathname === '/' || pathname.startsWith('/w/')))
-    return save(NextResponse.redirect(new URL('/login', request.url)));
+  const inside = pathname === '/' || pathname.startsWith('/w/');
+  const entry = env().DEMO_ONLY ? '/demo' : '/login';
+  if ((inside && !token) || (entry === '/demo' && isForAccounts(pathname)))
+    return save(NextResponse.redirect(new URL(entry, request.url)));
   const locale = await languageOfLink(request);
   if (locale) request.cookies.set(LOCALE_COOKIE, locale);
   const response = showInLanguage(request);
@@ -32,6 +34,10 @@ export const config = {
   // Everything but what Next serves by itself and files.
   matcher: ['/api/:path*', '/((?!_next|.*\\..*).*)'],
 };
+
+/** What makes no sense when there are no accounts. */
+const isForAccounts = (pathname: string) =>
+  /^\/(login|invitations|auth)(\/|$)/.test(pathname);
 
 /** A session lasts an hour, and only here can every page renew it. */
 async function renewSession(request: NextRequest) {

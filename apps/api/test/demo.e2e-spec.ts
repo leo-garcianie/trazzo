@@ -18,9 +18,13 @@ import { sql } from 'kysely';
 import request from 'supertest';
 import { DatabaseService } from './../src/database/database.service.js';
 import { cleanDemos } from './../src/demo/clean-demos.js';
-import { imagePath, IMAGES, type ImageName } from './../src/demo/content.js';
 import { fillWorkspace } from './../src/demo/fill-workspace.js';
 import { PORTFOLIO } from './../src/demo/portfolio-content.js';
+import {
+  findImage,
+  imagePath,
+  IMAGES,
+} from './../src/demo/portfolio-images.js';
 import { createTestApp } from './app.js';
 import { createPeople, type People } from './people.js';
 
@@ -120,32 +124,35 @@ describe('Demo (e2e)', () => {
     });
   });
 
-  it('fills the workspace of the portfolio, that stays', async () => {
-    const owner = await people.newPerson();
-    const image = { path: 'demo/x.png', width: 1, height: 1, sizeBytes: 1 };
+  it('fills the one that is published, with shared photos', async () => {
+    const visitor = await newVisitor();
     const { workspaceId } = await people.service((tx) =>
       fillWorkspace(tx, {
-        ownerId: owner.id,
+        ownerId: visitor.id,
         locale: 'en',
-        content: PORTFOLIO,
-        // One that is still missing.
-        image: (name) => (name === 'osa-peach' ? null : image),
-        expires: false,
+        demo: { content: PORTFOLIO, image: findImage },
       }),
     );
-    await cleanDemos(test.app.get(DatabaseService));
     const path = `/workspaces/${workspaceId}`;
     const projects = projectSchema
       .array()
-      .parse((await owner.get(`${path}/projects`).expect(200)).body);
+      .parse((await visitor.get(`${path}/projects`).expect(200)).body);
     // The newest goes first.
     expect(projects.map(({ name }) => name)).toEqual(
       [...PORTFOLIO.projects]
         .sort((a, b) => a.age! - b.age!)
         .map(({ name }) => name),
     );
-    const kits = await owner.get(`${path}/brand-kits`).expect(200);
+    const kits = await visitor.get(`${path}/brand-kits`).expect(200);
     expect(kits.body).toHaveLength(3);
+    const me = meSchema.parse((await visitor.get('/me').expect(200)).body);
+    expect(me.profile.photo).toBe('person-maya.jpg');
+
+    await visitor.delete('/me/photo').expect(200);
+    const queued = await people.service((tx) =>
+      tx.selectFrom('app.deleted_files').selectAll().execute(),
+    );
+    expect(queued).toEqual([]);
   });
 
   it('shows the side of the client, in the chosen language', async () => {
@@ -242,21 +249,29 @@ describe('Demo (e2e)', () => {
   });
 
   it('has the images it announces', () => {
-    for (const name of Object.keys(IMAGES) as ImageName[]) {
-      const { width, height, bytes } = IMAGES[name];
-      for (const locale of ['es', 'en'] as const) {
-        const path = join(import.meta.dirname, '..', imagePath(name, locale));
-        const file = readFileSync(path);
-        expect([
-          file.length,
-          file.readUInt32BE(16),
-          file.readUInt32BE(20),
-        ]).toEqual([
-          typeof bytes === 'number' ? bytes : bytes[locale],
-          width,
-          height,
-        ]);
-      }
+    const file = (name: string) =>
+      readFileSync(
+        join(import.meta.dirname, '..', imagePath(name).replace(/^demo\//, '')),
+      );
+    for (const [name, [width, height, bytes]] of Object.entries(IMAGES)) {
+      const data = file(name);
+      expect(data).toHaveLength(bytes);
+      // The block of a JPEG that has its size.
+      const size = Buffer.alloc(4);
+      size.writeUInt16BE(height, 0);
+      size.writeUInt16BE(width, 2);
+      expect(data.includes(size)).toBe(true);
     }
+    const used = [
+      ...Object.values(PORTFOLIO.kits).map(({ logo }) => logo),
+      ...PORTFOLIO.projects.flatMap(({ photo, pieces }) => [
+        photo,
+        ...pieces.flatMap(({ assets = [] }) => assets.map((a) => a.image)),
+      ]),
+    ].filter((name) => name !== undefined);
+    expect(Object.keys(IMAGES).sort()).toEqual([...new Set(used)].sort());
+    const { owner, team } = PORTFOLIO;
+    for (const { photo } of [owner, ...Object.values(team)])
+      expect(file(photo!.split('/')[2].replace('.jpg', ''))).toBeTruthy();
   });
 });
