@@ -161,7 +161,10 @@ describe('Documents (e2e)', () => {
     const old = await team.owner.get(`/document-versions/${first.id}`);
     expect(old.body).toMatchObject({ content: text('Uno') });
     await team.owner.post(`/document-versions/${first.id}/restore`).expect(200);
-    expect((await brief.read(team.owner)).content).toEqual(text('Uno'));
+    expect(await brief.read(team.owner)).toMatchObject({
+      content: text('Uno'),
+      editing: null,
+    });
     const versions = await brief.versions();
     expect(versions.map((v) => [v.number, v.restoredFrom])).toEqual([
       [3, 1],

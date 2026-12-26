@@ -68,7 +68,16 @@ export function Conversation({
         </p>
       )}
       {anchor.type === 'text' && (
-        <blockquote className={styles.quote}>{anchor.quote}</blockquote>
+        <blockquote className={styles.quote}>
+          {anchor.start !== null && !resolvedAt ? (
+            <a href={`#fragment-${id}`}>{anchor.quote}</a>
+          ) : (
+            anchor.quote
+          )}
+        </blockquote>
+      )}
+      {anchor.type === 'text' && anchor.start === null && (
+        <p className={styles.none}>{t('fragmentGone')}</p>
       )}
       {comments.map((comment) => (
         <CommentItem

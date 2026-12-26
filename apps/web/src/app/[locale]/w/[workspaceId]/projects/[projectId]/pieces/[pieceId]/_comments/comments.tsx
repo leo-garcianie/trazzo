@@ -3,10 +3,11 @@
 import type { Thread } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { send } from '@/browser/api';
 import { CommentForm } from './comment-form';
 import { Conversation } from './conversation';
+import { useFragment } from './fragment';
 import styles from './comments.module.css';
 
 export type Said = 'saidResolved' | 'saidReopened' | 'saidDeleted';
@@ -33,13 +34,26 @@ export function Comments({
   const t = useTranslations('comments');
   const router = useRouter();
   const title = useRef<HTMLHeadingElement>(null);
+  const form = useRef<HTMLDivElement>(null);
+  const { fragment, choose } = useFragment();
   const [said, setSaid] = useState<Said | null>(null);
+
+  // It may be far from the text, below it in a phone.
+  useEffect(() => {
+    if (fragment) form.current?.querySelector('textarea')?.focus();
+  }, [fragment]);
 
   async function start(body: string, form: FormData) {
     const visibility = form.has('share') ? 'shared' : 'internal';
     const path = `/pieces/${pieceId}/threads`;
-    const error = await send('POST', path, { body, visibility });
-    if (!error) router.refresh();
+    const error = await send('POST', path, {
+      body,
+      visibility,
+      ...(fragment && { anchor: { type: 'text', ...fragment } }),
+    });
+    if (!error) choose(null);
+    // If the text is another one now, they need to see it.
+    if (!error || error === 'thread.text_changed') router.refresh();
     return error;
   }
 
@@ -80,12 +94,37 @@ export function Comments({
       {alive.length === 0 && <p className={styles.none}>{t('none')}</p>}
       {open.map(show)}
       {canComment && (
-        <CommentForm label={t('new')} submit={t('comment')} onSend={start}>
-          <label className={styles.share}>
-            <input type="checkbox" name="share" />
-            {t('share')}
-          </label>
-        </CommentForm>
+        <div ref={form}>
+          <CommentForm
+            label={t('new')}
+            submit={t('comment')}
+            onSend={start}
+            about={
+              fragment && (
+                <div className={styles.fragment}>
+                  <blockquote className={styles.quote}>
+                    {fragment.quote}
+                  </blockquote>
+                  <button
+                    type="button"
+                    className={styles.link}
+                    onClick={() => {
+                      choose(null);
+                      form.current?.querySelector('textarea')?.focus();
+                    }}
+                  >
+                    {t('wholePiece')}
+                  </button>
+                </div>
+              )
+            }
+          >
+            <label className={styles.share}>
+              <input type="checkbox" name="share" />
+              {t('share')}
+            </label>
+          </CommentForm>
+        </div>
       )}
       {resolved.length > 0 && (
         <details className={styles.resolved}>

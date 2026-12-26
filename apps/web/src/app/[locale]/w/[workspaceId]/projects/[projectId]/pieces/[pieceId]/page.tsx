@@ -4,6 +4,7 @@ import { getMessages } from 'next-intl/server';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Icon } from '@/components/icon/icon';
+import { pieceHref } from '@/projects/piece-href';
 import { todayIn } from '@/projects/project-status';
 import {
   getAssets,
@@ -15,6 +16,7 @@ import {
   getThreads,
   getWorkspace,
 } from '@/server/api';
+import { FragmentProvider } from './_comments/fragment';
 import { Comments } from './_comments/comments';
 import { FilesContent, TextContent } from './_review/content';
 import { Decisions } from './_review/decisions';
@@ -91,36 +93,41 @@ export default async function PiecePage({ params }: Props) {
           today={todayIn(profile.timezone)}
           canEdit={canEdit}
         >
-          <div className={styles.body}>
-            <div className={styles.work}>
-              {document ? (
-                <TextContent
-                  {...review}
-                  document={document}
-                  status={piece.status}
-                  canWrite={canEdit && piece.status !== 'delivered'}
-                  me={profile.id}
+          <FragmentProvider>
+            <div className={styles.body}>
+              <div className={styles.work}>
+                {document ? (
+                  <TextContent
+                    {...review}
+                    document={document}
+                    status={piece.status}
+                    canWrite={canEdit && piece.status !== 'delivered'}
+                    me={profile.id}
+                    timezone={profile.timezone}
+                    threads={threads}
+                    canComment={isActive}
+                    versionsHref={`${pieceHref(workspaceId, projectId, pieceId)}/versions`}
+                  />
+                ) : (
+                  <FilesContent {...review} assets={assets} />
+                )}
+                <Decisions
+                  reviews={reviews}
+                  names={names}
                   timezone={profile.timezone}
                 />
-              ) : (
-                <FilesContent {...review} assets={assets} />
-              )}
-              <Decisions
-                reviews={reviews}
+              </div>
+              <Comments
+                pieceId={pieceId}
+                threads={threads}
                 names={names}
+                me={profile.id}
                 timezone={profile.timezone}
+                canComment={isActive}
+                canResolve={canEdit}
               />
             </div>
-            <Comments
-              pieceId={pieceId}
-              threads={threads}
-              names={names}
-              me={profile.id}
-              timezone={profile.timezone}
-              canComment={isActive}
-              canResolve={canEdit}
-            />
-          </div>
+          </FragmentProvider>
         </PieceDetail>
       </NextIntlClientProvider>
     </div>

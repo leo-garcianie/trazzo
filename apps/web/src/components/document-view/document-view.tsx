@@ -1,19 +1,43 @@
 import type { DocumentContent, DocumentNode } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
-import { createElement, Fragment, type ReactNode } from 'react';
+import { createElement, type ReactNode } from 'react';
+import { cutText, type Note, type Piece } from './notes';
 import styles from './document-view.module.css';
 
 /** A text of the editor, only to read. */
-export function DocumentView({ content }: { content: DocumentContent }) {
+export function DocumentView({
+  content,
+  notes = [],
+}: {
+  content: DocumentContent;
+  /** What to point out. What was removed has to come in order. */
+  notes?: Note[];
+}) {
+  const { pieces, rest } = cutText(content, notes);
   return (
     <div className={styles.document}>
-      <Nodes nodes={content.content} />
+      <Nodes nodes={content.content} pieces={pieces} />
+      {rest.length > 0 && (
+        <p>
+          <del>{rest.join('')}</del>
+        </p>
+      )}
     </div>
   );
 }
 
-function Nodes({ nodes = [] }: { nodes?: DocumentNode[] }) {
-  return nodes.map((node, index) => <Node key={index} node={node} />);
+type Pieces = Map<DocumentNode, Piece[]>;
+
+function Nodes({
+  nodes = [],
+  pieces,
+}: {
+  nodes?: DocumentNode[];
+  pieces: Pieces;
+}) {
+  return nodes.map((node, index) => (
+    <Node key={index} node={node} pieces={pieces} />
+  ));
 }
 
 const TAGS = {
@@ -27,12 +51,18 @@ const TAGS = {
   tableCell: 'td',
 } as const;
 
-function Node({ node }: { node: DocumentNode }): ReactNode {
+function Node({
+  node,
+  pieces,
+}: {
+  node: DocumentNode;
+  pieces: Pieces;
+}): ReactNode {
   const { type, attrs, content } = node;
-  const children = <Nodes nodes={content} />;
+  const children = <Nodes nodes={content} pieces={pieces} />;
   switch (type) {
     case 'text':
-      return <Text node={node} />;
+      return <Text node={node} pieces={pieces.get(node)} />;
     case 'heading':
       // The page already has a title, and this section another one.
       return createElement(
@@ -89,7 +119,13 @@ const MARKS = {
   code: 'code',
 } as const;
 
-function Text({ node: { text, marks = [] } }: { node: DocumentNode }) {
+function Text({
+  node: { marks = [] },
+  pieces = [],
+}: {
+  node: DocumentNode;
+  pieces?: Piece[];
+}) {
   return marks.reduce<ReactNode>(
     (inside, mark) =>
       mark.type === 'link' ? (
@@ -99,6 +135,22 @@ function Text({ node: { text, marks = [] } }: { node: DocumentNode }) {
       ) : (
         createElement(MARKS[mark.type], null, inside)
       ),
-    <Fragment>{text}</Fragment>,
+    pieces.map((piece, index) => <Part key={index} piece={piece} />),
+  );
+}
+
+function Part({ piece: { type, text, start, ids } }: { piece: Piece }) {
+  if (type === 'removed') return <del>{text}</del>;
+  // To know what someone selects: read-selection.ts.
+  const part = <span data-start={start}>{text}</span>;
+  if (type === 'added') return <ins>{part}</ins>;
+  if (type !== 'comment') return part;
+  return (
+    <mark className={styles.comment}>
+      {ids.map((id) => (
+        <span key={id} id={`fragment-${id}`} />
+      ))}
+      {part}
+    </mark>
   );
 }

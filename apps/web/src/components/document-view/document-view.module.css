@@ -81,3 +81,21 @@
 .document p:empty::before {
   content: '\200b';
 }
+
+.comment {
+  background: var(--review-pale);
+  color: inherit;
+}
+
+/* The one they came to see from its conversation. */
+.comment:has(:target) {
+  outline: 2px solid var(--review);
+}
+
+.comment > span {
+  scroll-margin-top: var(--space-14);
+}
+
+.document :is(ins, del) {
+  white-space: pre-line;
+}
