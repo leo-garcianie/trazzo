@@ -14,10 +14,10 @@
     "lint": "pnpm build:contracts && pnpm -r run lint",
     "typecheck": "pnpm build:contracts && pnpm -r run typecheck",
     "test": "pnpm build:contracts && pnpm -r run test",
-    "test:e2e": "pnpm build:contracts && pnpm -r --workspace-concurrency=1 run test:e2e"
+    "test:e2e": "pnpm build:contracts && pnpm -r --workspace-concurrency=1 run test:e2e",
     "test:e2e:api": "pnpm build:contracts && pnpm --filter api test:e2e",
     "test:e2e:computer": "pnpm build:contracts && pnpm --filter web test:e2e --project computer",
-    "test:e2e:phone": "pnpm build:contracts && pnpm --filter web test:e2e --project phone",
+    "test:e2e:phone": "pnpm build:contracts && pnpm --filter web test:e2e --project phone"
   },
   "devDependencies": {
     "prettier": "^3.10.3"
