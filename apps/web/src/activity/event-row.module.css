@@ -1,0 +1,62 @@
+.list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+/* All of it is the link, but only its text reads as one. */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.row:has(a):hover {
+  background: var(--paper);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.what {
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.what a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.what strong {
+  color: var(--ink);
+  font-weight: var(--medium);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.unread {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--clay);
+}
+
+.more {
+  color: var(--green);
+  font-weight: var(--medium);
+}

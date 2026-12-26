@@ -4,6 +4,9 @@ import {
   briefSchema,
   creativesPageSchema,
   searchResultsSchema,
+  activityPageSchema,
+  notificationsPageSchema,
+  type ListActivity,
   documentSchema,
   documentVersionDetailSchema,
   documentVersionSchema,
@@ -144,6 +147,31 @@ export const search = (workspaceId: string, words: string) =>
     `/workspaces/${workspaceId}/search?${new URLSearchParams({ q: words })}`,
     searchResultsSchema,
   );
+
+export const getActivity = (
+  workspaceId: string,
+  filters: Omit<ListActivity, 'limit'>,
+) => {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(filters))
+    if (value) query.set(name, value);
+  return api(
+    `/workspaces/${workspaceId}/activity?${query}`,
+    activityPageSchema,
+  );
+};
+
+export const getNotifications = (cursor?: string) =>
+  api(
+    `/me/notifications?${new URLSearchParams(cursor ? { cursor } : {})}`,
+    notificationsPageSchema,
+  );
+
+/** How many, for the menus. */
+export const getUnread = cache(
+  async () =>
+    (await api('/me/notifications?limit=1', notificationsPageSchema)).unread,
+);
 
 export const getMembers = async (workspaceId: string) =>
   (await api(`/workspaces/${workspaceId}/members`, membersSchema)).members;

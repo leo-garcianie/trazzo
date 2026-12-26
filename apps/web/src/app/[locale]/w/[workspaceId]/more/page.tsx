@@ -41,6 +41,10 @@ export default async function MorePage({
           <SectionIcon name="creative" size={20} />
           {t('creatives.title')}
         </Link>
+        <Link href={`/w/${workspaceId}/activity`} className={styles.section}>
+          <Icon name="activity" size={20} />
+          {t('activity.title')}
+        </Link>
       </nav>
       <WorkspaceList workspaces={workspaces} current={workspaceId} />
       <LanguageSelect
