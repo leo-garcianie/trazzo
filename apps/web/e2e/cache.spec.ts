@@ -65,6 +65,8 @@ test('a piece with nothing new is not asked for twice', async ({ page }) => {
       .poll(() => realtime.countJoins(`project:${project}`))
       .toBeGreaterThan(0);
     await page.waitForLoadState('networkidle');
+    // In a phone, the board only shows one column.
+    await page.getByRole('button', { name: 'Lista', exact: true }).click();
     const before = realtime.countJoins(`project:${project}`);
     await page.getByRole('main').getByRole('link', { name }).first().click();
     await expect(title(page, name)).toBeVisible();
