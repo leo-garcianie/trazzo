@@ -148,17 +148,6 @@ export const FormLoading = () => (
   </Loading>
 );
 
-export const NewProjectLoading = () => (
-  <Loading>
-    <Title />
-    <div className={styles.form}>
-      <Field />
-      <Bone height={9} />
-      <Bone height={5} />
-    </div>
-  </Loading>
-);
-
 /** These two are next to a page that already says that it loads. */
 export const ProjectsLoading = () => (
   <div aria-hidden="true" className={styles.side}>

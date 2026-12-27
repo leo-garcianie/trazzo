@@ -7,6 +7,7 @@ export function Dialog({
   title,
   describedBy,
   onClose,
+  wide,
   children,
 }: {
   /** To close it: that gives the focus back, and then calls `onClose`. */
@@ -14,6 +15,7 @@ export function Dialog({
   title: string;
   describedBy?: string;
   onClose: () => void;
+  wide?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
@@ -33,7 +35,7 @@ export function Dialog({
         // In development, React opens it twice.
         if (!ref.current?.open) onClose();
       }}
-      className={styles.dialog}
+      className={wide ? `${styles.dialog} ${styles.large}` : styles.dialog}
     >
       <h2 id={id} className={styles.title}>
         {title}

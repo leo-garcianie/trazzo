@@ -32,11 +32,14 @@ export default async function ActivityPage({
   searchParams,
 }: PageProps<'/[locale]/w/[workspaceId]/activity'>) {
   const { workspaceId } = await params;
-  const { who, project, cursor } = await searchParams;
-  const [{ profile }, projects, members] = await Promise.all([
+  const { who, project, cursor: from } = await searchParams;
+  const cursor = typeof from === 'string' ? from : undefined;
+  const [{ profile }, projects, members, everything] = await Promise.all([
     getWorkspace(workspaceId),
     getProjects(workspaceId),
     getMembers(workspaceId),
+    // Without filters, there is nothing to check before asking.
+    who || project ? null : getActivity(workspaceId, { cursor }),
   ]);
   // What is not one of theirs is left out.
   const projectId = projects.find(({ id }) => id === project)?.id;
@@ -44,12 +47,14 @@ export default async function ActivityPage({
     (member) => member.profileId === who,
   )?.profileId;
   const actor = who === CLIENTS ? CLIENTS : undefined;
-  const { items, nextCursor } = await getActivity(workspaceId, {
-    projectId,
-    profileId,
-    actor,
-    cursor: typeof cursor === 'string' ? cursor : undefined,
-  });
+  const { items, nextCursor } =
+    everything ??
+    (await getActivity(workspaceId, {
+      projectId,
+      profileId,
+      actor,
+      cursor,
+    }));
   const t = await getTranslations('activity');
   const format = await getFormatter();
   const { timezone } = profile;

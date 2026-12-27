@@ -19,7 +19,7 @@
     },
     "another": "Usar otra cuenta de Google",
     "demoTitle": "Prueba Trazzo",
-    "demoText": "Abre un espacio lleno de proyectos, sin registrarte. Es solo tuyo: cambia lo que quieras, se borra en 24 horas.",
+    "demoText": "Abre un espacio lleno de proyectos, sin registrarte. Es solo tuyo: cambia lo que quieras.",
     "demoError": "No pudimos abrir la demo",
     "retry": "Intentar de nuevo"
   },
@@ -34,7 +34,7 @@
     "more": "Más",
     "account": "Cuenta",
     "workspaces": "Espacios",
-    "demo": "Esto es una demo. Se borra el {date}.",
+    "demo": "Esto es una demo. Prueba lo que quieras: tus cambios solo los ves tú.",
     "search": "Buscar",
     "sections": "Secciones"
   },

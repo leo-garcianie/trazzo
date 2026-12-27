@@ -1,5 +1,6 @@
 import { errorSchema } from '@trazzo/contracts';
 import type { z } from 'zod';
+import { markChanged } from './changes';
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -47,13 +48,13 @@ export async function send(
   }
 }
 
-const request = (
+const request = async (
   method: Method,
   path: string,
   body?: object,
   headers?: Record<string, string>,
-) =>
-  fetch(`/api/v1${path}`, {
+) => {
+  const response = await fetch(`/api/v1${path}`, {
     method,
     headers: {
       ...(body && { 'content-type': 'application/json' }),
@@ -62,3 +63,6 @@ const request = (
     body: body && JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),
   });
+  if (method !== 'GET') markChanged();
+  return response;
+};
