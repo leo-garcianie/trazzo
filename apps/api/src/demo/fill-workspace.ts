@@ -1,8 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { extname } from 'node:path';
 import { plainText, type Locale } from '@trazzo/contracts';
-import { sql, type Insertable } from 'kysely';
+import { sql, type Compilable, type Insertable } from 'kysely';
 import type { Database, Tx } from '../database/schema.js';
+import { sendTogether } from '../database/send-together.js';
 import { inLocale, toContent, type DemoContent, type Text } from './content.js';
 
 type Rows = {
@@ -33,9 +34,9 @@ const ORDER = [
 type Options = { ownerId: string; locale: Locale; demo: DemoContent };
 
 /**
- * Creates a workspace full of work. Everything is prepared first and saved
- * with one query per table, because someone is waiting. Needs the service
- * role.
+ * Creates a workspace full of work. Everything is prepared first and saved in
+ * one trip, with one query per table, because someone is waiting. Needs the
+ * service role.
  */
 export async function fillWorkspace(
   tx: Tx,
@@ -50,51 +51,49 @@ export async function fillWorkspace(
   const ago = (days: number) => new Date(now - days * 86_400_000);
   const day = (days: number) => ago(-days).toISOString().slice(0, 10);
 
-  await tx
-    .insertInto('app.profiles')
-    .values([
-      {
-        id: ownerId,
-        full_name: owner.name,
-        job_title: say(owner.job),
-        avatar_path: owner.photo,
-        locale,
-      },
-      ...Object.values(team).map(({ id, name, job, photo }) => ({
-        id,
-        full_name: name,
-        job_title: job && say(job),
-        avatar_path: photo,
-      })),
-    ])
-    .onConflict((conflict) => conflict.doNothing())
-    .execute();
-  const workspace = await tx
-    .insertInto('app.workspaces')
-    .values({
+  const workspaceId = randomUUID();
+  const { currency = 'MXN' } = content;
+  const expiresAt = new Date(now + 86_400_000);
+  const queries: Compilable[] = [];
+
+  queries.push(
+    tx
+      .insertInto('app.profiles')
+      .values([
+        {
+          id: ownerId,
+          full_name: owner.name,
+          job_title: say(owner.job),
+          avatar_path: owner.photo,
+          locale,
+        },
+        ...Object.values(team).map(({ id, name, job, photo }) => ({
+          id,
+          full_name: name,
+          job_title: job && say(job),
+          avatar_path: photo,
+        })),
+      ])
+      .onConflict((conflict) => conflict.doNothing()),
+    tx.insertInto('app.workspaces').values({
+      id: workspaceId,
       name: say(content.workspace),
-      currency: content.currency,
+      currency,
       created_by: ownerId,
-      demo_expires_at: sql<Date>`now() + interval '24 hours'`,
-    })
-    .returning(['id', 'currency', 'demo_expires_at'])
-    .executeTakeFirstOrThrow();
-  const { id: workspaceId, currency } = workspace;
-  await tx
-    .insertInto('app.memberships')
-    .values([
+      demo_expires_at: expiresAt,
+    }),
+    tx.insertInto('app.memberships').values([
       { workspace_id: workspaceId, profile_id: ownerId, role: 'owner' },
       ...Object.values(team).map(({ id }) => ({
         workspace_id: workspaceId,
         profile_id: id,
         role: 'editor' as const,
       })),
-    ])
-    .execute();
-  await tx
-    .insertInto('app.subscriptions')
-    .values({ workspace_id: workspaceId, plan: 'team', seats: 6 })
-    .execute();
+    ]),
+    tx
+      .insertInto('app.subscriptions')
+      .values({ workspace_id: workspaceId, plan: 'team', seats: 6 }),
+  );
 
   const rows: Rows = {};
   const add = <T extends keyof Database>(
@@ -359,35 +358,34 @@ export async function fillWorkspace(
   rows['app.activity_events']?.sort((a, b) => when(a) - when(b));
 
   // A file may belong to a project, and a kit has a logo: the logos go first.
-  const save = async (some: typeof files) => {
+  const save = (some: typeof files) => {
     if (some.length === 0) return;
-    await tx.insertInto('app.files').values(some).execute();
+    queries.push(tx.insertInto('app.files').values(some));
   };
-  await save(files.filter((file) => !file.project_id));
+  save(files.filter((file) => !file.project_id));
   for (const table of ORDER) {
     const values = rows[table] ?? [];
     if (values.length === 0) continue;
-    await tx
-      .insertInto(table)
-      .values(values as never)
-      .execute();
+    queries.push(tx.insertInto(table).values(values as never));
     if (table === 'app.projects') {
-      await save(files.filter((file) => file.project_id));
+      save(files.filter((file) => file.project_id));
     }
   }
 
   // What the owner finds in their notifications.
-  await sql`
+  const notify = sql`
     insert into app.notifications (profile_id, event_id, kind, created_at)
     select ${ownerId}, id, 'review', created_at from app.activity_events
     where workspace_id = ${workspaceId}
       and actor_profile_id is distinct from ${ownerId}
       and (type = 'piece.moved' or (type = 'comment.created' and actor_kind = 'client'))
-  `.execute(tx);
+  `;
+  queries.push({ compile: () => notify.compile(tx) });
+  await sendTogether(tx, queries);
   return {
     workspaceId,
     projectId: ids[0],
     shareLinkId,
-    expiresAt: workspace.demo_expires_at!,
+    expiresAt,
   };
 }
