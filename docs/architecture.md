@@ -183,11 +183,11 @@ Flare es el más barato de los que escriben bien dentro de la imagen. Antes de p
 ### 9. Alojamiento
 | Parte | Dónde | Costo base |
 |---|---|---|
-| Web | AWS Amplify, plan Basic | $0. Si se pasa del límite, se pausa hasta el mes siguiente |
+| Web | Railway, en su propio servicio | El uso se suma al de la API |
 | API y tareas | Railway, plan Hobby, en un solo servicio con dos procesos | $5 al mes, con $5 de uso incluido |
 | Datos, cuentas y archivos | Supabase | Falta revisar los límites del plan gratis |
 
-La etapa 2 empieza por el backend. Al llegar a sus pantallas se prueba que el chat llegue poco a poco al pasar `/api` por Amplify. Si no, el navegador llama a la API en su propio subdominio. Se usa Next 16.2 o posterior, que es lo que recomienda Amplify.
+La web se publicó primero en AWS Amplify. Se cambió porque sumaba unos 0.4 segundos a cada petición: ver [publicación](deployment.md#3-web-en-railway).
 
 ## Seguridad
 
