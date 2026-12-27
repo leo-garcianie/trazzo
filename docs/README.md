@@ -56,6 +56,6 @@ Confirmadas el 21 dic 2026. No estaban en los requerimientos originales.
 | Eliminar la cuenta siendo único propietario | Primero se cede el espacio a otra persona o se confirma que se borra con todo |
 | IA para textos | Claude Sonnet 5.6 para el chat y los planes, Claude Haiku 5.5 para reescribir fragmentos |
 | IA para imágenes | GPT Image 2.6 Flare en calidad media. Reserva: Nano Banana 3 |
-| Alojamiento | Web en AWS Amplify, API y tareas en Railway, datos en Supabase |
+| Alojamiento | Web, API y tareas en Railway, datos en Supabase |
 
 Los motivos y lo que falta probar están en [Arquitectura](architecture.md#8-proveedores-intercambiables).

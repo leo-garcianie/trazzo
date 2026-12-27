@@ -1,7 +1,4 @@
 {
   "singleQuote": true,
-  "trailingComma": "all",
-  "overrides": [
-    { "files": "amplify.jsonc", "options": { "trailingComma": "none" } }
-  ]
+  "trailingComma": "all"
 }
