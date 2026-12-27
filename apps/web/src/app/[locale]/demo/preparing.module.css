@@ -1,0 +1,87 @@
+.preparing {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  text-align: center;
+}
+
+.mark {
+  width: 5.75rem;
+  height: 5.75rem;
+}
+
+.tile {
+  fill: var(--green);
+}
+
+.stroke {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dot {
+  fill: var(--clay-light);
+  transform-origin: 82px 74px;
+}
+
+.title {
+  font-size: var(--text-lg);
+  font-weight: var(--medium);
+  letter-spacing: -0.02em;
+}
+
+.text {
+  color: var(--ink-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stroke {
+    stroke-dasharray: 1;
+    animation: draw 1.8s ease-in-out infinite;
+  }
+
+  .dot {
+    animation: land 1.8s ease-out infinite;
+  }
+}
+
+@keyframes draw {
+  0% {
+    stroke-dashoffset: 1;
+  }
+
+  60%,
+  85% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes land {
+  0%,
+  55% {
+    transform: scale(0);
+  }
+
+  68% {
+    transform: scale(1.25);
+  }
+
+  76%,
+  85% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
