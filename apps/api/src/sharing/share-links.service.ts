@@ -21,7 +21,7 @@ export class ShareLinksService {
   ) {}
 
   get(session: Session, projectId: string): Promise<ShareLink> {
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await readableProject(tx, projectId, session.profileId, 'editor');
       return this.read(tx, projectId);
     });

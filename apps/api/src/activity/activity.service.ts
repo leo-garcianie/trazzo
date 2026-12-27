@@ -25,7 +25,7 @@ export class ActivityService {
     { projectId, profileId, actor, cursor, limit }: ListActivity,
   ): Promise<Page<ActivityEntry>> {
     const after = readCursor(cursor, [NUMBER]);
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await requireRole(tx, workspaceId, session.profileId, 'viewer');
       const rows = await entryRows(tx)
         .where('e.workspace_id', '=', workspaceId)
@@ -50,7 +50,7 @@ export class ActivityService {
     { cursor, limit }: PageQuery,
   ): Promise<NotificationsPage> {
     const after = readCursor(cursor, [NUMBER]);
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       const rows = await entryRows(tx)
         .innerJoin('app.notifications as n', 'n.event_id', 'e.id')
         .select([

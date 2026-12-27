@@ -19,7 +19,7 @@ export class BrandKitsService {
   constructor(private readonly database: DatabaseService) {}
 
   list(session: Session, workspaceId: string): Promise<BrandKit[]> {
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await requireRole(tx, workspaceId, session.profileId, 'viewer');
       const rows = await kitRows(tx)
         .where('workspace_id', '=', workspaceId)

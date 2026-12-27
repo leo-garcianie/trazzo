@@ -29,7 +29,7 @@ export class AssetsService {
   constructor(private readonly database: DatabaseService) {}
 
   list(session: Session, pieceId: string): Promise<Asset[]> {
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await readablePiece(tx, pieceId, session.profileId);
       return readAssets(tx, { pieceId });
     });
@@ -42,7 +42,7 @@ export class AssetsService {
     { format, cursor, limit }: ListCreatives,
   ): Promise<Page<Creative>> {
     const after = readCursor(cursor, [DATE, UUID]);
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await requireRole(tx, workspaceId, session.profileId, 'viewer');
       const rows = await tx
         .selectFrom('app.assets as a')
