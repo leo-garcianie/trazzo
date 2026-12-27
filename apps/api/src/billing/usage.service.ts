@@ -4,7 +4,6 @@ import { sql } from 'kysely';
 import type { Session } from '../access/session.js';
 import { DatabaseService } from '../database/database.service.js';
 import { NUMBER, readCursor, toPage } from '../database/pages.js';
-import type { Tx } from '../database/schema.js';
 import { limitOf, usedBytes } from '../files/files.service.js';
 import { toPerson } from '../projects/person.js';
 import { activeProjects } from '../projects/projects.service.js';
@@ -18,27 +17,31 @@ export class UsageService {
   constructor(private readonly database: DatabaseService) {}
 
   async get(session: Session, workspaceId: string): Promise<Usage> {
-    await this.as(session, (tx) =>
+    await this.database.read(session, (tx) =>
       requireRole(tx, workspaceId, session.profileId, 'editor'),
     );
     // Editors see the totals, but not the subscription or who is invited.
-    return this.database.actAs({ role: 'app_service' }, async (tx) => {
-      const { plan, ...credits } = await readCredits(tx, workspaceId);
-      const { people, activeProjects: projects } = PLANS[plan];
-      return {
-        plan,
-        people: { used: await usedSeats(tx, workspaceId), limit: people },
-        activeProjects: {
-          used: await activeProjects(tx, workspaceId),
-          limit: projects === Infinity ? null : projects,
-        },
-        storage: {
-          usedBytes: await usedBytes(tx, workspaceId),
-          limitBytes: await limitOf(tx, workspaceId),
-        },
-        credits,
-      };
-    });
+    return this.database.actAs(
+      { role: 'app_service' },
+      async (tx) => {
+        const { plan, ...credits } = await readCredits(tx, workspaceId);
+        const { people, activeProjects: projects } = PLANS[plan];
+        return {
+          plan,
+          people: { used: await usedSeats(tx, workspaceId), limit: people },
+          activeProjects: {
+            used: await activeProjects(tx, workspaceId),
+            limit: projects === Infinity ? null : projects,
+          },
+          storage: {
+            usedBytes: await usedBytes(tx, workspaceId),
+            limitBytes: await limitOf(tx, workspaceId),
+          },
+          credits,
+        };
+      },
+      'read only',
+    );
   }
 
   entries(
@@ -47,7 +50,7 @@ export class UsageService {
     { cursor, limit }: PageQuery,
   ): Promise<Page<CreditEntry>> {
     const after = readCursor(cursor, [NUMBER]);
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await requireRole(tx, workspaceId, session.profileId, 'owner');
       // Each request belongs to whoever made it: here only what it cost.
       const rows = await sql<EntryRow>`
@@ -76,10 +79,6 @@ export class UsageService {
         }),
       );
     });
-  }
-
-  private as<T>({ profileId }: Session, run: (tx: Tx) => Promise<T>) {
-    return this.database.actAs({ role: 'app_member', profileId }, run);
   }
 }
 

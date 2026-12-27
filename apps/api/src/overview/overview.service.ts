@@ -21,7 +21,7 @@ export class OverviewService {
 
   home(session: Session, workspaceId: string): Promise<Home> {
     const { profileId } = session;
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       const role = await requireRole(tx, workspaceId, profileId, 'viewer');
       const projects = await projectRows(tx)
         .where('p.workspace_id', '=', workspaceId)
@@ -66,7 +66,7 @@ export class OverviewService {
   ): Promise<SearchResults> {
     // What the person writes is text, never a pattern.
     const pattern = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await requireRole(tx, workspaceId, session.profileId, 'viewer');
       const projects = await tx
         .selectFrom('app.projects as p')
@@ -133,10 +133,6 @@ export class OverviewService {
         files: files.map(toFoundFile),
       };
     });
-  }
-
-  private as<T>({ profileId }: Session, run: (tx: Tx) => Promise<T>) {
-    return this.database.actAs({ role: 'app_member', profileId }, run);
   }
 }
 

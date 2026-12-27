@@ -35,6 +35,8 @@ export function createPool(options: PoolConfig) {
     // whoever stops to read a page would wait for it in the next one.
     idleTimeoutMillis: 5 * 60_000,
     keepAlive: true,
+    // For QuickPostgresDialect: a query does not wait for the one before.
+    pipeline: true,
     types: {
       getTypeParser: (oid, format) =>
         PARSERS[oid] ?? types.getTypeParser(oid, format),

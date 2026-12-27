@@ -12,7 +12,10 @@ export class AccountService {
   constructor(private readonly database: DatabaseService) {}
 
   get(session: Session): Promise<Me> {
-    return this.as(session, (tx) => readMe(tx, session));
+    // The first visit of someone with an account creates it.
+    return session.anonymous
+      ? this.database.read(session, (tx) => readMe(tx, session))
+      : this.as(session, (tx) => readMe(tx, session));
   }
 
   update(session: Session, changes: UpdateMe): Promise<Me> {

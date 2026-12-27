@@ -45,15 +45,13 @@ export class PhotosService {
   }
 
   /** The row permissions decide who sees it: the ones who share a workspace. */
-  async url({ profileId }: Session, id: string): Promise<FileUrl> {
-    const person = await this.database.actAs(
-      { role: 'app_member', profileId },
-      (tx) =>
-        tx
-          .selectFrom('app.profiles')
-          .where('id', '=', id)
-          .select('avatar_path')
-          .executeTakeFirst(),
+  async url(session: Session, id: string): Promise<FileUrl> {
+    const person = await this.database.read(session, (tx) =>
+      tx
+        .selectFrom('app.profiles')
+        .where('id', '=', id)
+        .select('avatar_path')
+        .executeTakeFirst(),
     );
     if (!person?.avatar_path) throw notFound('Photo');
     return {

@@ -110,12 +110,12 @@ export class FilesService {
   }
 
   async url(session: Session, id: string, download: boolean): Promise<FileUrl> {
-    const file = await this.as(session, (tx) => findFile(tx, id));
+    const file = await this.database.read(session, (tx) => findFile(tx, id));
     return this.link(file, download);
   }
 
   async urls(session: Session, ids: string[]): Promise<FileUrls> {
-    const files = await this.as(session, (tx) =>
+    const files = await this.database.read(session, (tx) =>
       tx
         .selectFrom('app.files')
         .where('id', 'in', ids)
