@@ -10,8 +10,9 @@ import { DemoService } from './demo.service.js';
 export class DemoController {
   constructor(private readonly demo: DemoService) {}
 
-  // Each visit is a new session, so only the address tells who repeats.
-  @LimitByAddress({ limit: 10, minutes: 60 })
+  // Each visit is a new session, so only the address tells who repeats. It is
+  // wide because behind some hosts all the visitors share the one of the web.
+  @LimitByAddress({ limit: 100, minutes: 60 })
   @Post()
   @HttpCode(HttpStatus.OK)
   start(

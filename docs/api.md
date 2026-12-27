@@ -41,7 +41,7 @@ Al pasarse, la API responde 429 con `request.rate_limited` y el encabezado `Retr
 | Preguntar a la IA y reescribir | 20 por minuto por persona, cada una |
 | Generar imágenes | 10 por minuto por persona |
 | Abrir un enlace de cliente | 60 por minuto por dirección |
-| Probar la demo | 10 por hora por dirección |
+| Probar la demo | 100 por hora por dirección. Publicada, los visitantes comparten la de la web |
 
 Los intentos de entrar los limita Supabase. La cuenta vive en la memoria de la API, porque hay un solo proceso: si algún día hay varios, hay que compartirla.
 

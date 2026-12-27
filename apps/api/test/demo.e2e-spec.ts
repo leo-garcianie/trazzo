@@ -192,7 +192,9 @@ describe('Demo (e2e)', () => {
   });
 
   it('limits how many each address opens', async () => {
-    for (let i = 0; i < 10; i++) await enter(await newVisitor()).expect(200);
+    // Coming back also counts, and does not fill another workspace.
+    const visitor = await newVisitor();
+    for (let i = 0; i < 100; i++) await enter(visitor).expect(200);
     const res = await enter(await newVisitor()).expect(429);
     expect(res.body).toMatchObject({ code: 'request.rate_limited' });
     expect(res.headers).toHaveProperty('retry-after');
