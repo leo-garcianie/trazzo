@@ -33,7 +33,7 @@ export class ProjectsService {
     workspaceId: string,
     state: ProjectState,
   ): Promise<Project[]> {
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       const role = await requireRole(
         tx,
         workspaceId,
@@ -51,7 +51,7 @@ export class ProjectsService {
   }
 
   get(session: Session, id: string): Promise<Project> {
-    return this.as(session, (tx) => readProject(tx, session, id));
+    return this.database.read(session, (tx) => readProject(tx, session, id));
   }
 
   create(

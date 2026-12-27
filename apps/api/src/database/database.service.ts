@@ -1,5 +1,7 @@
 import { Inject, Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import { sql, type Kysely, type Transaction } from 'kysely';
+import type { Session } from '../access/session.js';
+import { IDENTITY } from './quick-dialect.js';
 import type { Database } from './schema.js';
 
 export const KYSELY = Symbol('KYSELY');
@@ -26,18 +28,29 @@ const SETTINGS: Record<string, string> = {
 export class DatabaseService implements OnApplicationShutdown {
   constructor(@Inject(KYSELY) private readonly db: Kysely<Database>) {}
 
+  /** A person who only reads: it is quicker, and PostgreSQL makes sure. */
+  read<T>(
+    { profileId }: Session,
+    run: (tx: Transaction<Database>) => Promise<T>,
+  ): Promise<T> {
+    return this.actAs({ role: 'app_member', profileId }, run, 'read only');
+  }
+
   actAs<T>(
     { role, ...ids }: Identity,
     run: (tx: Transaction<Database>) => Promise<T>,
+    mode: 'read only' | 'read write' = 'read write',
   ): Promise<T> {
-    return this.db.transaction().execute(async (tx) => {
+    const transaction = this.db.transaction().setAccessMode(mode);
+    return transaction.execute(async (tx) => {
       // All of it lasts until the transaction ends, so a pooled connection
       // never carries someone's identity into the next request. In one query,
       // because every request does this first.
       const settings = Object.entries({ ...ids, role }).map(
-        ([key, value]) => sql`set_config(${SETTINGS[key]}, ${value}, true)`,
+        ([key, value]) => sql`${SETTINGS[key]}, ${value}, true)`,
       );
-      await sql`select ${sql.join(settings)}`.execute(tx);
+      const and = sql`, set_config(`;
+      await sql`${sql.raw(IDENTITY)}${sql.join(settings, and)}`.execute(tx);
       return run(tx);
     });
   }

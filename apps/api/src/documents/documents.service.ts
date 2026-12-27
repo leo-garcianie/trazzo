@@ -33,7 +33,7 @@ export class DocumentsService {
 
   briefs(session: Session, workspaceId: string): Promise<Brief[]> {
     const { profileId } = session;
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       const role = await requireRole(tx, workspaceId, profileId, 'viewer');
       const rows = await pieceRows(tx)
         .innerJoin('app.projects as project', 'project.id', 'p.project_id')
@@ -68,7 +68,7 @@ export class DocumentsService {
   }
 
   get(session: Session, pieceId: string): Promise<Document> {
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await readablePiece(tx, pieceId, session.profileId);
       return readDocument(tx, pieceId);
     });
@@ -120,7 +120,7 @@ export class DocumentsService {
   }
 
   versions(session: Session, pieceId: string): Promise<DocumentVersion[]> {
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await readablePiece(tx, pieceId, session.profileId);
       const rows = await versionRows(tx)
         .where('v.piece_id', '=', pieceId)
@@ -131,7 +131,7 @@ export class DocumentsService {
   }
 
   version(session: Session, id: string): Promise<DocumentVersionDetail> {
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       const row = await findVersion(tx, id);
       await readablePiece(tx, row.piece_id, session.profileId);
       return { ...toVersion(row), content: row.content };

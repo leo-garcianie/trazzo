@@ -61,7 +61,7 @@ export class WorkspacesService {
   }
 
   listMembers(session: Session, workspaceId: string): Promise<Members> {
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await requireRole(tx, workspaceId, session.profileId, 'viewer');
       const members = await tx
         .selectFrom('app.memberships as m')

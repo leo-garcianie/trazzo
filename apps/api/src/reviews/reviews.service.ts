@@ -28,7 +28,7 @@ export class ReviewsService {
   constructor(private readonly database: DatabaseService) {}
 
   reviews(session: Session, pieceId: string): Promise<Review[]> {
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await readablePiece(tx, pieceId, session.profileId);
       return readReviews(tx, pieceId);
     });
@@ -47,7 +47,7 @@ export class ReviewsService {
   }
 
   threads(session: Session, pieceId: string): Promise<Thread[]> {
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await readablePiece(tx, pieceId, session.profileId);
       return readThreads(tx, { pieceId });
     });
