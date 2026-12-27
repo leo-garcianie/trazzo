@@ -32,7 +32,7 @@ export class PiecesService {
 
   list(session: Session, projectId: string): Promise<Piece[]> {
     const { profileId } = session;
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       const project = await readableProject(tx, projectId, profileId);
       const role = await requireRole(
         tx,
@@ -53,7 +53,7 @@ export class PiecesService {
 
   /** The ones that can still be recovered, last deleted first. */
   listDeleted(session: Session, projectId: string): Promise<DeletedPiece[]> {
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await editableProject(tx, projectId, session.profileId);
       const rows = await tx
         .selectFrom('app.pieces')
@@ -71,7 +71,7 @@ export class PiecesService {
   }
 
   get(session: Session, id: string): Promise<Piece> {
-    return this.as(session, (tx) => readPiece(tx, session, id));
+    return this.database.read(session, (tx) => readPiece(tx, session, id));
   }
 
   create(

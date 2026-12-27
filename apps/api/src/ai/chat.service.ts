@@ -63,7 +63,7 @@ export class ChatService implements BeforeApplicationShutdown {
   /** Each conversation belongs to one person: the database hides the rest. */
   conversations(session: Session, projectId: string): Promise<Conversation[]> {
     const { profileId } = session;
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await readableProject(tx, projectId, profileId, 'editor');
       const rows = await conversationRows(tx)
         .where('project_id', '=', projectId)
@@ -94,7 +94,7 @@ export class ChatService implements BeforeApplicationShutdown {
     { cursor, limit }: PageQuery,
   ): Promise<Page<AiMessage>> {
     const after = readCursor(cursor, [DATE, UUID]);
-    return this.as(session, async (tx) => {
+    return this.database.read(session, async (tx) => {
       await findConversation(tx, conversationId);
       const rows = await messageRows(tx)
         .where('conversation_id', '=', conversationId)
