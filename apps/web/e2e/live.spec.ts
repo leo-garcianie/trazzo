@@ -31,7 +31,7 @@ test('shows at once what someone else changes', async ({ page }) => {
     },
   });
 
-  // Connecting also asks for everything again. After that, only a message does.
+  // Connecting also looks for changes. After that, only a message does.
   await page.waitForLoadState('networkidle');
 
   type Piece = { id: string; title: string; revision: number };

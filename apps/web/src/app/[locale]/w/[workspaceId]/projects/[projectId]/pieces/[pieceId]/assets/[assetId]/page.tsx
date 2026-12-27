@@ -25,27 +25,34 @@ type Props =
 
 async function getAsset(params: Props['params']) {
   const { pieceId, assetId } = await params;
-  const asset = (await getAssets(pieceId)).find(({ id }) => id === assetId);
+  const assets = await getAssets(pieceId);
+  const asset = assets.find(({ id }) => id === assetId);
   if (!asset) notFound();
-  return asset;
+  return { asset, assets };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: (await getAsset(params)).name };
+  return { title: (await getAsset(params)).asset.name };
 }
 
 export default async function AssetPage({ params, searchParams }: Props) {
   const { workspaceId, projectId, pieceId, assetId } = await params;
   const { version: wanted } = await searchParams;
-  const [{ profile, workspace }, project, piece, asset, threads, members] =
-    await Promise.all([
-      getWorkspace(workspaceId),
-      getProject(projectId),
-      getPiece(pieceId),
-      getAsset(params),
-      getThreads(pieceId),
-      getMembers(workspaceId),
-    ]);
+  const [
+    { profile, workspace },
+    project,
+    piece,
+    { asset, assets },
+    threads,
+    members,
+  ] = await Promise.all([
+    getWorkspace(workspaceId),
+    getProject(projectId),
+    getPiece(pieceId),
+    getAsset(params),
+    getThreads(pieceId),
+    getMembers(workspaceId),
+  ]);
   if (project.workspaceId !== workspaceId || piece.projectId !== projectId)
     notFound();
   const { name, format, status, versions } = asset;
@@ -95,7 +102,12 @@ export default async function AssetPage({ params, searchParams }: Props) {
           review: texts.review,
         }}
       >
-        <LiveAsset pieceId={pieceId} projectId={projectId} />
+        <LiveAsset
+          pieceId={pieceId}
+          projectId={projectId}
+          assets={assets}
+          threads={threads}
+        />
         <AssetReview
           pieceId={pieceId}
           name={name}
