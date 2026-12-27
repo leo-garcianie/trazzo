@@ -20,6 +20,8 @@
     "another": "Use another Google account",
     "demoTitle": "Try Trazzo",
     "demoText": "Open a workspace full of projects, without signing up. It is only yours: change anything.",
+    "preparing": "Preparing your workspace",
+    "preparingText": "A copy of the demo, only for you",
     "demoError": "We could not open the demo",
     "retry": "Try again"
   },
