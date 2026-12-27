@@ -1,6 +1,17 @@
 'use client';
 
-import { PIECE_MOVES, type Member, type Piece } from '@trazzo/contracts';
+import {
+  assetSchema,
+  documentSchema,
+  PIECE_MOVES,
+  pieceSchema,
+  threadSchema,
+  type Asset,
+  type Document,
+  type Member,
+  type Piece,
+  type Thread,
+} from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Avatar } from '@/components/avatar/avatar';
@@ -24,6 +35,10 @@ type Props = {
   /** YYYY-MM-DD, where the person is. */
   today: string;
   canEdit: boolean;
+  threads: Thread[];
+  /** Only a text or a brief has one. The others have assets. */
+  document: Document | null;
+  assets: Asset[];
   /** What it has inside, and what people say about it. */
   children: ReactNode;
 };
@@ -43,6 +58,9 @@ function Detail({
   members,
   today,
   canEdit,
+  threads,
+  document,
+  assets,
   children,
   onDeleted,
 }: Props & { onDeleted: () => void }) {
@@ -54,12 +72,34 @@ function Detail({
   const setWriting = useCallback((now: boolean) => {
     writing.current = now;
   }, []);
-  useLiveProject(piece.projectId, {
-    'piece.changed': (change) =>
-      change.id === id && Number(change.revision) > piece.revision,
-    'document.changed': (change) => change.id === id && !writing.current,
-    'thread.changed': ({ pieceId }) => pieceId === id,
-  });
+  useLiveProject(
+    piece.projectId,
+    {
+      'piece.changed': (change) =>
+        change.id === id && Number(change.revision) > piece.revision,
+      'document.changed': (change) => change.id === id && !writing.current,
+      'thread.changed': ({ pieceId }) => pieceId === id,
+    },
+    [
+      { path: `/pieces/${id}`, schema: pieceSchema, data: saved },
+      {
+        path: `/pieces/${id}/threads`,
+        schema: threadSchema.array(),
+        data: threads,
+      },
+      document
+        ? {
+            path: `/pieces/${id}/document`,
+            schema: documentSchema,
+            data: document,
+          }
+        : {
+            path: `/pieces/${id}/assets`,
+            schema: assetSchema.array(),
+            data: assets,
+          },
+    ],
+  );
   // Approving is below, next to what is approved.
   const inReview = status === 'in_review';
   const moves = PIECE_MOVES[status].filter(

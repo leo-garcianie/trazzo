@@ -112,6 +112,9 @@ export default async function PiecePage({ params }: Props) {
           members={members}
           today={todayIn(profile.timezone)}
           canEdit={canEdit}
+          threads={threads}
+          document={document}
+          assets={assets}
         >
           <TargetProvider>
             <div className={styles.body}>

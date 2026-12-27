@@ -1,6 +1,6 @@
 'use client';
 
-import type { Member, Piece } from '@trazzo/contracts';
+import { pieceSchema, type Member, type Piece } from '@trazzo/contracts';
 import { useTranslations } from 'next-intl';
 import { Icon } from '@/components/icon/icon';
 import { AddPiece } from './add-piece';
@@ -37,12 +37,22 @@ export function ProjectPieces({
   const t = useTranslations('board');
   const { pieces, move, setDates, outcome } = useChanges(saved);
   // Their own changes also come back, and are already on the screen.
-  useLiveProject(projectId, {
-    'piece.changed': ({ id, revision }) =>
-      !pieces.some(
-        (piece) => piece.id === id && piece.revision >= Number(revision),
-      ),
-  });
+  useLiveProject(
+    projectId,
+    {
+      'piece.changed': ({ id, revision }) =>
+        !pieces.some(
+          (piece) => piece.id === id && piece.revision >= Number(revision),
+        ),
+    },
+    [
+      {
+        path: `/projects/${projectId}/pieces`,
+        schema: pieceSchema.array(),
+        data: saved,
+      },
+    ],
+  );
   const [address, setAddress] = useAddress();
   const view = VIEWS.find((view) => view === address.view) ?? 'board';
   const found = filterPieces(pieces, address);
