@@ -2,6 +2,7 @@ import { Kysely, sql } from 'kysely';
 import { DatabaseService } from './database.service.js';
 import { QuickPostgresDialect } from './quick-dialect.js';
 import type { Database } from './schema.js';
+import { sendTogether } from './send-together.js';
 
 /** A server that answers only when the test says so. */
 function openDatabase() {
@@ -80,6 +81,29 @@ describe('QuickPostgresDialect', () => {
     begin.answer();
     identity.answer(new Error('no such role'));
     query.answer(new Error('aborted'));
+    await settle();
+    expect(waiting.map(({ text }) => text)).toEqual(['rollback']);
+    waiting[0].answer();
+    await failed;
+  });
+
+  it('sends several queries in one trip, and fails with the first error', async () => {
+    const { database, sent, waiting, settle } = openDatabase();
+    const saved = database.actAs({ role: 'app_service' }, (tx) =>
+      sendTogether(
+        tx,
+        ['one', 'two', 'three'].map((text) => ({
+          compile: () => sql.raw(text).compile(tx),
+        })),
+      ),
+    );
+    const failed = expect(saved).rejects.toThrow('duplicate');
+    await settle();
+    expect(sent).toEqual(['start', 'select', 'one', 'two', 'three']);
+    const [begin, identity, one, two, three] = waiting.splice(0);
+    [begin, identity, one].forEach(({ answer }) => answer());
+    two.answer(new Error('duplicate'));
+    three.answer(new Error('aborted'));
     await settle();
     expect(waiting.map(({ text }) => text)).toEqual(['rollback']);
     waiting[0].answer();
