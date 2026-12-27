@@ -7,6 +7,10 @@
   color: inherit;
 }
 
+.large {
+  width: min(40rem, calc(100% - 2rem));
+}
+
 .dialog::backdrop {
   background: var(--backdrop);
 }
