@@ -55,6 +55,24 @@ test.describe('without accounts', () => {
     ).toHaveCount(0);
   });
 
+  test('says that the copy is being made', async ({ page }) => {
+    await page.setExtraHTTPHeaders(newAddress());
+    let open = () => {};
+    const wait = new Promise<void>((resolve) => (open = resolve));
+    await page.route('**/demo', async (route) => {
+      if (route.request().method() === 'POST') await wait;
+      await route.continue();
+    });
+    await page.goto('/');
+    await expect(page.getByRole('status')).toContainText(
+      'Preparando tu espacio',
+    );
+    await checkPage(page);
+    open();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Hola/);
+    await expect(page.getByText('Preparando tu espacio')).toBeHidden();
+  });
+
   test('says so when the demo does not open', async ({ page }) => {
     await page.setExtraHTTPHeaders(newAddress());
     // What the server answers when the API is not there.
