@@ -7,8 +7,10 @@ test.use({ locale: 'es-MX' });
 test('creates a project, and it shows everywhere', async ({ page }) => {
   await enterWithGoogle(page);
   const main = page.getByRole('main');
-  await main.getByRole('link', { name: 'Nuevo proyecto' }).click();
-  await expect(page).toHaveTitle('Nuevo proyecto | Trazzo');
+  await main.getByRole('button', { name: 'Nuevo proyecto' }).click();
+  await expect(
+    page.getByRole('dialog', { name: 'Nuevo proyecto' }),
+  ).toBeVisible();
   await expect(main.getByRole('radio', { name: 'Sello' })).toBeChecked();
   await checkPage(page);
 
@@ -41,7 +43,10 @@ test('says so when the plan has no room for more', async ({ page }) => {
       201,
     );
   }
-  await page.goto(`${page.url()}/projects/new`);
+  await page
+    .getByRole('main')
+    .getByRole('button', { name: 'Nuevo proyecto' })
+    .click();
   await page.getByRole('textbox', { name: 'Nombre' }).fill('Cuatro');
   await page.getByRole('button', { name: 'Crear proyecto' }).click();
   await expect(page.getByText(/^Tu plan no tiene lugar/)).toBeVisible();
@@ -147,7 +152,7 @@ test('going back with a window open does not block the page', async ({
 test('uses an own photo as the cover', async ({ page }) => {
   await enterWithGoogle(page);
   const main = page.getByRole('main');
-  await main.getByRole('link', { name: 'Nuevo proyecto' }).click();
+  await main.getByRole('button', { name: 'Nuevo proyecto' }).click();
   await page.getByRole('textbox', { name: 'Nombre' }).fill('Con foto');
   await chooseFile(
     page,
@@ -158,7 +163,9 @@ test('uses an own photo as the cover', async ({ page }) => {
   await checkPage(page);
   await main.getByRole('button', { name: 'Crear proyecto' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Con foto');
-  await expect(main.locator('[style*="/storage/"]')).toBeVisible();
+  await expect(
+    main.locator('[style*="/storage/"]').filter({ visible: true }),
+  ).toBeVisible();
 
   // Back to an illustration.
   await choose(page, 'Editar proyecto');
@@ -168,7 +175,9 @@ test('uses an own photo as the cover', async ({ page }) => {
   await expect(dialog.getByRole('img', { name: 'Tu foto' })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(dialog).toBeHidden();
-  await expect(main.locator('[style*="/storage/"]')).toHaveCount(0);
+  await expect(
+    main.locator('[style*="/storage/"]').filter({ visible: true }),
+  ).toHaveCount(0);
 });
 
 test('finds a deleted piece again, and recovers it', async ({ page }) => {

@@ -5,6 +5,7 @@ import { Logo } from '@/components/logo/logo';
 import { PhotosProvider, type Photos } from '@/people/photos';
 import { getMembers, getWorkspace } from '@/server/api';
 import { DemoNotice } from './_shell/demo-notice';
+import { KeepFresh } from './_shell/keep-fresh';
 import { PhoneBar } from './_shell/phone-bar';
 import { Sidebar } from './_shell/sidebar';
 import { LiveNotifications } from './_shell/live-notifications';
@@ -40,6 +41,9 @@ export default function WorkspaceLayout({ children, params }: Props) {
         </Suspense>
         <Suspense>
           <Live params={params} />
+        </Suspense>
+        <Suspense>
+          <KeepFresh />
         </Suspense>
       </div>
     </PhotosProvider>

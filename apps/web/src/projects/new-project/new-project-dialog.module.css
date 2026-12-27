@@ -1,22 +1,5 @@
-.form {
-  max-width: 40rem;
-  margin: 0 auto;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-}
-
-.header {
-  padding: var(--space-5) var(--space-5) 0;
-}
-
-.title {
-  margin-bottom: var(--space-1);
-  font-size: var(--text-lg);
-  letter-spacing: -0.03em;
-}
-
 .intro {
+  padding: var(--space-1) var(--space-5) 0;
   color: var(--ink-muted);
 }
 

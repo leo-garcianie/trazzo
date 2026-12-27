@@ -1,14 +1,19 @@
 import type { Home } from '@trazzo/contracts';
 import type { Metadata } from 'next';
-import { useTranslations } from 'next-intl';
-import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
+import { NextIntlClientProvider, useTranslations } from 'next-intl';
+import {
+  getFormatter,
+  getLocale,
+  getMessages,
+  getTranslations,
+} from 'next-intl/server';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { ButtonLink } from '@/components/button/button';
 import { FilePreview } from '@/components/file-preview/file-preview';
 import { Icon } from '@/components/icon/icon';
 import { isNearlyFull, megas } from '@/files/room';
 import { formatNumber } from '@/i18n/numbers';
+import { NewProject } from '@/projects/new-project/new-project';
 import { ProjectCard } from '@/projects/project-card';
 import { pieceHref } from '@/projects/piece-href';
 import { PieceList } from '@/projects/piece-list';
@@ -30,6 +35,7 @@ export default async function HomePage({
   const [{ profile, workspace }, { projects, toReview, files }] =
     await Promise.all([getWorkspace(workspaceId), getHome(workspaceId)]);
   const t = await getTranslations();
+  const { newProject, cover } = await getMessages();
   const format = await getFormatter();
   const today = todayIn(profile.timezone);
   return (
@@ -51,10 +57,12 @@ export default async function HomePage({
           </p>
         </div>
         {workspace.role !== 'viewer' && (
-          <ButtonLink href={`/w/${workspaceId}/projects/new`}>
-            <Icon name="plus" />
-            {t('newProject.title')}
-          </ButtonLink>
+          <NextIntlClientProvider messages={{ newProject, cover }}>
+            <NewProject workspaceId={workspaceId}>
+              <Icon name="plus" />
+              {t('newProject.title')}
+            </NewProject>
+          </NextIntlClientProvider>
         )}
       </header>
 

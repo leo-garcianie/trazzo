@@ -2,20 +2,29 @@ import type { NewProject } from '@trazzo/contracts';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
-import messages from '../../../../../../../messages/en.json';
-import { NewProjectForm } from './new-project-form';
+import messages from '../../../messages/en.json';
+import { NewProjectDialog } from './new-project-dialog';
 
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 const router = { push: vi.fn() };
+vi.mock('@/server/actions', () => ({ createProject: vi.fn() }));
+
+// The browser of the tests does not have windows.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
 
 const sent: NewProject[] = [];
 beforeEach(() => {
   sent.length = 0;
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <NewProjectForm
+      <NewProjectDialog
         workspaceId="w1"
-        back="/"
+        onClose={() => {}}
         create={(_last, project) => {
           sent.push(project);
           return Promise.resolve('limit');
@@ -29,7 +38,7 @@ const radio = (name: string) => screen.getByRole('radio', { name });
 const create = () =>
   userEvent.click(screen.getByRole('button', { name: 'Create project' }));
 
-describe('NewProjectForm', () => {
+describe('NewProjectDialog', () => {
   it('needs a name', async () => {
     await create();
     await userEvent.type(screen.getByRole('textbox'), '   ');
