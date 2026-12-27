@@ -1,11 +1,11 @@
-import { useTranslations } from 'next-intl';
-import { getTranslations } from 'next-intl/server';
-import Link from 'next/link';
+import { NextIntlClientProvider, useTranslations } from 'next-intl';
+import { getMessages } from 'next-intl/server';
 import { Suspense, use, type ReactNode } from 'react';
 import { Cover } from '@/components/cover/cover';
 import { Icon } from '@/components/icon/icon';
 import { AccountLoading, ProjectsLoading } from '@/components/loading/shapes';
 import { SectionIcon } from '@/components/section-icon/section-icon';
+import { NewProject } from '@/projects/new-project/new-project';
 import { countPieces } from '@/projects/project-status';
 import { getProjects, getWorkspace } from '@/server/api';
 import { AccountMenu } from './account-menu';
@@ -76,7 +76,7 @@ export function Menu({ workspaceId }: { workspaceId?: string }) {
           </h2>
           {workspaceId && (
             <Suspense>
-              <NewProject workspaceId={workspaceId} />
+              <AddProject workspaceId={workspaceId} />
             </Suspense>
           )}
         </div>
@@ -122,18 +122,20 @@ function Item({
   );
 }
 
-async function NewProject({ workspaceId }: { workspaceId: string }) {
-  const t = await getTranslations('newProject');
+async function AddProject({ workspaceId }: { workspaceId: string }) {
   const { workspace } = await getWorkspace(workspaceId);
   if (workspace.role === 'viewer') return null;
+  const { newProject, cover } = await getMessages();
   return (
-    <Link
-      href={`/w/${workspaceId}/projects/new`}
-      aria-label={t('title')}
-      className={styles.add}
-    >
-      <Icon name="plus" size={14} />
-    </Link>
+    <NextIntlClientProvider messages={{ newProject, cover }}>
+      <NewProject
+        workspaceId={workspaceId}
+        label={newProject.title}
+        className={styles.add}
+      >
+        <Icon name="plus" size={14} />
+      </NewProject>
+    </NextIntlClientProvider>
   );
 }
 

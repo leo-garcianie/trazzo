@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { ListLink } from '@/components/list-link/list-link';
@@ -23,14 +22,14 @@ export function NavLink({
 }) {
   const path = usePathname();
   const current = section ? path.startsWith(section) : path === href;
-  const Go = inList ? ListLink : Link;
   return (
-    <Go
+    <ListLink
+      alone={!inList}
       href={href}
       className={className}
       aria-current={current ? 'page' : undefined}
     >
       {children}
-    </Go>
+    </ListLink>
   );
 }

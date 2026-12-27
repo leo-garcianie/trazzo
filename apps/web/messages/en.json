@@ -19,7 +19,7 @@
     },
     "another": "Use another Google account",
     "demoTitle": "Try Trazzo",
-    "demoText": "Open a workspace full of projects, without signing up. It is only yours: change anything, it is deleted in 24 hours.",
+    "demoText": "Open a workspace full of projects, without signing up. It is only yours: change anything.",
     "demoError": "We could not open the demo",
     "retry": "Try again"
   },
@@ -34,7 +34,7 @@
     "more": "More",
     "account": "Account",
     "workspaces": "Workspaces",
-    "demo": "This is a demo. It is deleted on {date}.",
+    "demo": "This is a demo. Try anything: only you see your changes.",
     "search": "Search",
     "sections": "Sections"
   },
